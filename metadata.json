@@ -1,0 +1,6 @@
+{
+  "name": "TDMYMB Merkez Birliği",
+  "description": "Türkiye Damızlık Manda Yetiştiricileri Merkez Birliği Resmi Web Sayfası.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
