@@ -19,7 +19,8 @@ export function NewsTicker() {
   useEffect(() => {
     const fetchNews = async () => {
       try {
-        const response = await fetch('https://api.rss2json.com/v1/api.json?rss_url=https://fetchrss.com/feed/1wac2F5ii9PX1wac4g1Gz8FG.rss');
+        const noCache = new Date().getTime();
+        const response = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=https://fetchrss.com/feed/1wac2F5ii9PX1wac4g1Gz8FG.rss&_nocache=${noCache}`);
         const data = await response.json();
         if (data.status === 'ok') {
           const formattedItems = data.items.map((item: any) => {
@@ -28,7 +29,7 @@ export function NewsTicker() {
             if (item.description) {
               const lines = item.description.split(/<br\s*\/?>|\n/i)
                 .map((l: string) => l.replace(/<!\[CDATA\[/gi, '').replace(/\]\]>/gi, '').replace(/<[^>]*>?/gm, '').trim())
-                .filter((l: string) => l.length > 0 && !l.includes('(Feed generated with FetchRSS)'));
+                .filter((l: string) => l.length > 0 && !/Feed generated with FetchRSS/i.test(l));
               
               if (lines.length > 0) {
                 tickerTitle = lines[0];
@@ -119,7 +120,14 @@ export function NewsTicker() {
                     __html: selectedNews.content
                       .replace(/<!\[CDATA\[/gi, '')
                       .replace(/\]\]>/gi, '')
-                      .replace(/<span.*?\(Feed generated with FetchRSS\)<\/span>/gi, '')
+                      .replace(/<span.*?\(Feed generated with FetchRSS\)<\/span>/gi, (match) => {
+                        return `<span class="text-transparent select-none opacity-0 pointer-events-none h-0 w-0 inline-block overflow-hidden" style="color: transparent !important; opacity: 0 !important; font-size: 0px !important;">${match.replace(/<[^>]*>?/gm, '')}</span>`;
+                      })
+                      .replace(/<span.*?Feed generated with FetchRSS<\/span>/gi, (match) => {
+                        return `<span class="text-transparent select-none opacity-0 pointer-events-none h-0 w-0 inline-block overflow-hidden" style="color: transparent !important; opacity: 0 !important; font-size: 0px !important;">${match.replace(/<[^>]*>?/gm, '')}</span>`;
+                      })
+                      .replace(/\(Feed generated with FetchRSS\)/gi, '<span class="text-transparent select-none opacity-0 pointer-events-none h-0 w-0 inline-block overflow-hidden" style="color: transparent !important; opacity: 0 !important; font-size: 0px !important;">(Feed generated with FetchRSS)</span>')
+                      .replace(/Feed generated with FetchRSS/gi, '<span class="text-transparent select-none opacity-0 pointer-events-none h-0 w-0 inline-block overflow-hidden" style="color: transparent !important; opacity: 0 !important; font-size: 0px !important;">Feed generated with FetchRSS</span>')
                   }} 
                 />
               )}
@@ -178,7 +186,14 @@ export function NewsTicker() {
                         __html: item.content
                           .replace(/<!\[CDATA\[/gi, '')
                           .replace(/\]\]>/gi, '')
-                          .replace(/<span.*?\(Feed generated with FetchRSS\)<\/span>/gi, '')
+                          .replace(/<span.*?\(Feed generated with FetchRSS\)<\/span>/gi, (match) => {
+                            return `<span class="text-transparent select-none opacity-0 pointer-events-none h-0 w-0 inline-block overflow-hidden" style="color: transparent !important; opacity: 0 !important; font-size: 0px !important;">${match.replace(/<[^>]*>?/gm, '')}</span>`;
+                          })
+                          .replace(/<span.*?Feed generated with FetchRSS<\/span>/gi, (match) => {
+                            return `<span class="text-transparent select-none opacity-0 pointer-events-none h-0 w-0 inline-block overflow-hidden" style="color: transparent !important; opacity: 0 !important; font-size: 0px !important;">${match.replace(/<[^>]*>?/gm, '')}</span>`;
+                          })
+                          .replace(/\(Feed generated with FetchRSS\)/gi, '<span class="text-transparent select-none opacity-0 pointer-events-none h-0 w-0 inline-block overflow-hidden" style="color: transparent !important; opacity: 0 !important; font-size: 0px !important;">(Feed generated with FetchRSS)</span>')
+                          .replace(/Feed generated with FetchRSS/gi, '<span class="text-transparent select-none opacity-0 pointer-events-none h-0 w-0 inline-block overflow-hidden" style="color: transparent !important; opacity: 0 !important; font-size: 0px !important;">Feed generated with FetchRSS</span>')
                       }} 
                     />
                   )}

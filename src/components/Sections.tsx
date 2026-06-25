@@ -207,7 +207,7 @@ export const SocialMediaSection = memo(({ t }: { t: any }) => {
     const fetchNews = async () => {
       try {
         const rssUrl1 = encodeURIComponent("https://news.google.com/rss/search?q=manda+yetiştiriciliği&hl=tr&gl=TR&ceid=TR:tr");
-        const rssUrl2 = encodeURIComponent("https://fetchrss.com/feed/1waTFND7d01b1waXirEl73z2.rss");
+        const rssUrl2 = encodeURIComponent("https://news.google.com/rss/search?q=damızlık+manda+yetiştirici&hl=tr&gl=TR&ceid=TR:tr");
         
         const [res1, res2] = await Promise.all([
           fetch(`https://api.rss2json.com/v1/api.json?rss_url=${rssUrl1}`),
