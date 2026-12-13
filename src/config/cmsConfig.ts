@@ -9,10 +9,10 @@ export interface CmsConnectionConfig {
 // Yönetim panelinden (#admin) bağlandıktan sonra "Yapılandırma Kodunu Kopyala" ile
 // kalıcı olarak buraya yapıştırabilir veya doğrudan Yönetim Panelinde tarayıcıya kaydedebilirsiniz.
 export const DEFAULT_CMS_CONFIG: CmsConnectionConfig = {
-  appsScriptUrl: '',
-  googleClientId: '',
-  googleFormUrl: '',
-  driveFolderUrl: '',
+  appsScriptUrl: 'https://script.google.com/macros/s/AKfycbxxZPwTzf3wHqCidOTTBafoBsdruwlfJALzKYziLIH6Zd1GRvu00onSlHbYI9Uf-mB0/exec',
+  googleClientId: '642018111702-dih36icbnh6di03ob3rqs3jbv88k34na.apps.googleusercontent.com',
+  googleFormUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSdhegDG3aoQCwPEKeP0E4YssH-ijj4kN6w9LBa5ftm0jy_cBg/viewform',
+  driveFolderUrl: 'https://drive.google.com/drive/folders/1lrGvPPvonNok3pbvtDVeyVYlQXZpTWhi',
 };
 
 const STORAGE_KEY = 'tdmymb_cms_connection_v1';
