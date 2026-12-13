@@ -737,6 +737,18 @@ export default function App() {
           <div className="pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400 pb-10">
             <span>{t.footer.copyright}</span>
             <div className="flex flex-wrap items-center gap-3">
+              <a
+                href="./privacy.html"
+                className="text-slate-400 hover:text-emerald-400 transition-colors"
+              >
+                Gizlilik Politikası
+              </a>
+              <a
+                href="./terms.html"
+                className="text-slate-400 hover:text-emerald-400 transition-colors"
+              >
+                Kullanım Koşulları
+              </a>
               {formPublicUrl && (
                 <a
                   href={formPublicUrl}
