@@ -647,7 +647,7 @@ export const boardMembers = [
   { name: 'Muzaffer KESER', roleKey: 'president', img: 'MK', province: 'Tokat' },
   { name: 'Haşim HATİPOĞULLARI', roleKey: 'vp', img: 'HH', province: 'Amasya' },
   { name: 'İsmail METİN', roleKey: 'accountant', img: 'İM', province: 'Samsun' },
-  { name: 'İsmet ÇALIŞIR', roleKey: 'member', img: 'İÇ', province: 'Bitlis' },
+  { name: 'Yusuf SELVİ', roleKey: 'member', img: 'YS', province: 'Yozgat' },
   { name: 'Ali ERBETUN', roleKey: 'member', img: 'AE', province: '' },
   { name: 'Şaban SARICA', roleKey: 'member', img: 'ŞS', province: 'Çorum' },
   { name: 'Hakkı PELTEK', roleKey: 'member', img: 'HP', province: 'Balıkesir' },
