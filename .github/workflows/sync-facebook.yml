@@ -1,0 +1,65 @@
+name: Sync TDMYMB Facebook Page to Hero Slider
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'pages'
+  cancel-in-progress: false
+
+jobs:
+  sync-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright & Chromium
+        run: npx playwright install chromium && npm install --no-save playwright
+
+      - name: Sync latest Facebook posts
+        run: node scripts/sync-facebook.mjs
+
+      - name: Commit updated Facebook feed if changed
+        id: commit_feed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/fb-feed.json public/fb-media
+          if git diff --staged --quiet; then
+            echo "changed=false" >> $GITHUB_OUTPUT
+          else
+            git commit -m "chore(fb-sync): update official Facebook feed posts"
+            git push
+            echo "changed=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Build site
+        if: steps.commit_feed.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        run: npm run build
+
+      - name: Upload Pages artifact
+        if: steps.commit_feed.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+      - name: Deploy to GitHub Pages
+        if: steps.commit_feed.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        uses: actions/deploy-pages@v4

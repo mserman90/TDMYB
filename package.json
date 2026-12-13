@@ -7,6 +7,7 @@
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build && node make-blogger.js",
     "preview": "vite preview",
+    "sync:fb": "node scripts/sync-facebook.mjs",
     "clean": "node -e \"const fs=require('fs');['dist','release','stats.html'].forEach(p=>fs.rmSync(p,{recursive:true,force:true}))\"",
     "lint": "tsc --noEmit"
   },
