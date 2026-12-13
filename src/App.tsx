@@ -3,19 +3,17 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Menu as MenuIcon,
   X,
   Globe,
-  ArrowRight,
   MapPin,
   Phone,
   Mail,
   Users,
   Facebook,
-  Twitter,
-  Instagram,
+  Youtube,
   BarChart3,
   FileText,
   Activity,
@@ -29,14 +27,17 @@ import {
   HelpCircle,
   ChevronUp,
   Download,
-  Smile
+  Smile,
+  Calculator,
 } from 'lucide-react';
 import {
   content,
   HERO_BG_SRC,
-  CSV_DATA,
+  FB_PAGE_URL,
+  YOUTUBE_CHANNEL_URL,
   boardMembers,
   supervisoryMembers,
+  Lang,
 } from './data';
 import {
   OfficialLogo,
@@ -49,153 +50,185 @@ import {
 import { Members } from './components/Members';
 import { NewsTicker } from './components/NewsTicker';
 import { HeroCarousel } from './components/HeroCarousel';
+import { StatsAtlas } from './components/StatsAtlas';
+import { SubsidyCalculator } from './components/SubsidyCalculator';
 
-const Navbar = ({ t, lang, setLang, isScrolled }: any) => {
+const MENU_ITEMS = [
+  'home',
+  'corporate',
+  'activities',
+  'stats',
+  'calculator',
+  'education',
+  'collaborations',
+  'legislation',
+  'members',
+  'board',
+  'faq',
+  'contact',
+] as const;
+
+function renderMenuIcon(item: string, size: number) {
+  const cls = size >= 20 ? 'mb-1 text-emerald-600' : 'text-emerald-600 shrink-0';
+  switch (item) {
+    case 'home':
+      return <Home size={size} className={cls} />;
+    case 'corporate':
+      return <Building2 size={size} className={cls} />;
+    case 'activities':
+      return <Activity size={size} className={cls} />;
+    case 'stats':
+      return <BarChart3 size={size} className={cls} />;
+    case 'calculator':
+      return <Calculator size={size} className={cls} />;
+    case 'education':
+      return <GraduationCap size={size} className={cls} />;
+    case 'collaborations':
+      return <Handshake size={size} className={cls} />;
+    case 'legislation':
+      return <Scale size={size} className={cls} />;
+    case 'members':
+      return <Users size={size} className={cls} />;
+    case 'board':
+      return <Briefcase size={size} className={cls} />;
+    case 'contact':
+      return <Phone size={size} className={cls} />;
+    case 'faq':
+      return <HelpCircle size={size} className={cls} />;
+    default:
+      return <FileText size={size} className={cls} />;
+  }
+}
+
+const Navbar = ({
+  t,
+  lang,
+  setLang,
+  isScrolled,
+}: {
+  t: any;
+  lang: Lang;
+  setLang: (l: Lang) => void;
+  isScrolled: boolean;
+}) => {
   const [isOpen, setIsOpen] = useState(false);
-  const menuItems = [
-    'home',
-    'corporate',
-    'activities',
-    'education',
-    'collaborations',
-    'legislation',
-    'stats',
-    'members',
-    'board',
-    'contact',
-    'faq',
-  ];
 
   return (
     <nav
+      aria-label="Ana Gezinti Menüsü"
       className={`fixed w-full z-50 transition-all duration-300 ${
         isScrolled
-          ? 'bg-white/70 backdrop-blur-lg shadow-sm border-b border-gray-100 py-3'
-          : 'bg-transparent py-5'
+          ? 'bg-white/85 backdrop-blur-lg shadow-sm border-b border-gray-100 py-2.5'
+          : 'bg-white/70 backdrop-blur-md py-4'
       }`}
     >
-      <div className="container mx-auto px-4 flex justify-between items-center">
-        <div className="flex items-center gap-3">
-          <OfficialLogo className="w-12 h-12 rounded-full bg-white shadow-sm" />
+      <div className="container mx-auto px-4 flex justify-between items-center gap-2">
+        <a href="#home" className="flex items-center gap-3 shrink-0">
+          <OfficialLogo className="w-11 h-11 rounded-full bg-white shadow-sm" />
           <div>
-            <h1 className="font-bold text-xl leading-none">TDMYMB</h1>
+            <span className="font-bold text-xl leading-none block text-gray-900">TDMYMB</span>
             <span className="text-[10px] font-bold text-emerald-700 uppercase">
-              Merkez Birliği
+              {t.brand_sub}
             </span>
           </div>
-        </div>
-        <div className="hidden xl:flex items-center gap-5">
-          {menuItems.map((item) => {
-            const Icon = () => {
-              switch (item) {
-                case 'home': return <Home size={20} className="mb-1 text-emerald-600" />;
-                case 'corporate': return <Building2 size={20} className="mb-1 text-emerald-600" />;
-                case 'activities': return <Activity size={20} className="mb-1 text-emerald-600" />;
-                case 'education': return <GraduationCap size={20} className="mb-1 text-emerald-600" />;
-                case 'collaborations': return <Handshake size={20} className="mb-1 text-emerald-600" />;
-                case 'legislation': return <Scale size={20} className="mb-1 text-emerald-600" />;
-                case 'stats': return <BarChart3 size={20} className="mb-1 text-emerald-600" />;
-                case 'members': return <Users size={20} className="mb-1 text-emerald-600" />;
-                case 'board': return <Briefcase size={20} className="mb-1 text-emerald-600" />;
-                case 'contact': return <Phone size={20} className="mb-1 text-emerald-600" />;
-                case 'faq': return <HelpCircle size={20} className="mb-1 text-emerald-600" />;
-                default: return <FileText size={20} className="mb-1 text-emerald-600" />;
-              }
-            };
-            
-            return item === 'education' ? (
+        </a>
+
+        <div className="hidden xl:flex items-center gap-4">
+          {MENU_ITEMS.map((item) =>
+            item === 'education' ? (
               <a
                 key={item}
                 href="https://tdmymb-egitim.blogspot.com/"
                 target="_blank"
-                rel="noreferrer"
-                className="flex flex-col items-center justify-center text-xs font-semibold text-emerald-700 hover:text-emerald-800 transition-colors"
+                rel="noopener noreferrer"
+                className="flex flex-col items-center justify-center text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 transition-colors"
                 title={t.nav[item]}
               >
-                <Icon />
-                <span className="flex items-center gap-1">{t.nav[item]} <ExternalLink size={10} /></span>
+                {renderMenuIcon(item, 19)}
+                <span className="flex items-center gap-0.5">
+                  {t.nav[item]} <ExternalLink size={10} />
+                </span>
               </a>
             ) : (
               <a
                 key={item}
                 href={`#${item}`}
-                className="flex flex-col items-center justify-center text-xs font-semibold text-gray-700 hover:text-emerald-700 transition-colors"
+                className="flex flex-col items-center justify-center text-[11px] font-semibold text-gray-700 hover:text-emerald-700 transition-colors"
                 title={t.nav[item]}
               >
-                <Icon />
+                {renderMenuIcon(item, 19)}
                 <span>{t.nav[item]}</span>
               </a>
-            );
-          })}
+            )
+          )}
         </div>
-        <div className="hidden xl:flex items-center gap-4">
+
+        <div className="hidden xl:flex items-center gap-3 shrink-0">
           <a
             href="https://tdmymbcocuk.blogspot.com/"
             target="_blank"
-            rel="noreferrer"
-            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-orange-400 via-pink-500 to-purple-500 text-white rounded-full font-bold text-sm shadow-md hover:shadow-lg hover:scale-105 transition-all animate-bounce-slow border-2 border-white"
-            title="Çocuklar İçin"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-orange-500 via-pink-500 to-purple-600 text-white rounded-full font-bold text-xs shadow-md hover:shadow-lg hover:scale-105 transition-all border-2 border-white"
+            title={t.for_kids}
           >
-            <Smile size={18} className="animate-pulse" />
-            Çocuklar İçin
+            <Smile size={16} />
+            {t.for_kids}
           </a>
           <button
+            type="button"
             onClick={() => setLang(lang === 'tr' ? 'en' : 'tr')}
-            className="text-sm font-bold flex items-center gap-1 bg-gray-100 px-3 py-1.5 rounded-full hover:bg-gray-200 transition-colors"
+            aria-label={lang === 'tr' ? 'Switch language to English' : 'Dili Türkçe yap'}
+            className="text-xs font-bold flex items-center gap-1.5 bg-gray-100 px-3 py-2 rounded-full hover:bg-gray-200 transition-colors cursor-pointer"
           >
-            <Globe size={16} /> {lang.toUpperCase()}
+            <Globe size={15} /> {lang.toUpperCase()}
           </button>
         </div>
-        <button className="xl:hidden p-2" onClick={() => setIsOpen(!isOpen)}>
-          {isOpen ? <X /> : <MenuIcon />}
-        </button>
-      </div>
-      {isOpen && (
-        <div className="absolute top-full left-0 w-full bg-white shadow-xl border-t border-gray-100 p-6 flex flex-col gap-4 xl:hidden max-h-[80vh] overflow-y-auto z-50">
-          {menuItems.map((item) => {
-            const Icon = () => {
-              switch (item) {
-                case 'home': return <Home size={18} className="text-emerald-600" />;
-                case 'corporate': return <Building2 size={18} className="text-emerald-600" />;
-                case 'activities': return <Activity size={18} className="text-emerald-600" />;
-                case 'education': return <GraduationCap size={18} className="text-emerald-600" />;
-                case 'collaborations': return <Handshake size={18} className="text-emerald-600" />;
-                case 'legislation': return <Scale size={18} className="text-emerald-600" />;
-                case 'stats': return <BarChart3 size={18} className="text-emerald-600" />;
-                case 'members': return <Users size={18} className="text-emerald-600" />;
-                case 'board': return <Briefcase size={18} className="text-emerald-600" />;
-                case 'contact': return <Phone size={18} className="text-emerald-600" />;
-                case 'faq': return <HelpCircle size={18} className="text-emerald-600" />;
-                default: return <FileText size={18} className="text-emerald-600" />;
-              }
-            };
 
-            return (
-              <a
-                key={item}
-                href={
-                  item === 'education'
-                    ? 'https://tdmymb-egitim.blogspot.com/'
-                    : `#${item}`
-                }
-                onClick={() => setIsOpen(false)}
-                className="text-gray-800 font-medium py-3 border-b border-gray-50 flex items-center gap-3"
-              >
-                <Icon />
-                <span>{t.nav[item]}</span>
-                {item === 'education' && <ExternalLink size={14} className="ml-auto text-emerald-700" />}
-              </a>
-            );
-          })}
+        <div className="flex items-center gap-2 xl:hidden">
+          <button
+            type="button"
+            onClick={() => setLang(lang === 'tr' ? 'en' : 'tr')}
+            className="text-xs font-bold flex items-center gap-1 bg-gray-100 px-2.5 py-1.5 rounded-full hover:bg-gray-200 transition-colors cursor-pointer"
+          >
+            <Globe size={14} /> {lang.toUpperCase()}
+          </button>
+          <button
+            type="button"
+            className="p-2 rounded-lg hover:bg-gray-100 cursor-pointer"
+            aria-label={isOpen ? 'Menüyü Kapat' : 'Menüyü Aç'}
+            aria-expanded={isOpen}
+            onClick={() => setIsOpen(!isOpen)}
+          >
+            {isOpen ? <X /> : <MenuIcon />}
+          </button>
+        </div>
+      </div>
+
+      {isOpen && (
+        <div className="absolute top-full left-0 w-full bg-white shadow-xl border-t border-gray-100 p-6 flex flex-col gap-2 xl:hidden max-h-[80vh] overflow-y-auto z-50">
+          {MENU_ITEMS.map((item) => (
+            <a
+              key={item}
+              href={item === 'education' ? 'https://tdmymb-egitim.blogspot.com/' : `#${item}`}
+              target={item === 'education' ? '_blank' : undefined}
+              rel={item === 'education' ? 'noopener noreferrer' : undefined}
+              onClick={() => setIsOpen(false)}
+              className="text-gray-800 font-medium py-2.5 border-b border-gray-50 flex items-center gap-3 hover:text-emerald-700"
+            >
+              {renderMenuIcon(item, 18)}
+              <span>{t.nav[item]}</span>
+              {item === 'education' && <ExternalLink size={14} className="ml-auto text-emerald-700" />}
+            </a>
+          ))}
           <a
             href="https://tdmymbcocuk.blogspot.com/"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             onClick={() => setIsOpen(false)}
-            className="flex items-center gap-3 py-3 px-4 bg-gradient-to-r from-orange-400 via-pink-500 to-purple-500 text-white rounded-xl font-bold shadow-sm mt-2"
+            className="flex items-center gap-3 py-3 px-4 bg-gradient-to-r from-orange-500 via-pink-500 to-purple-600 text-white rounded-xl font-bold shadow-sm mt-2"
           >
             <Smile size={18} />
-            <span>Çocuklar İçin</span>
+            <span>{t.for_kids}</span>
             <ExternalLink size={14} className="ml-auto" />
           </a>
         </div>
@@ -204,19 +237,36 @@ const Navbar = ({ t, lang, setLang, isScrolled }: any) => {
   );
 };
 
+function downloadTextTemplate(filename: string, body: string) {
+  const blob = new Blob(['\uFEFF' + body], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 export default function App() {
-  const [lang, setLang] = useState('tr');
+  const [lang, setLang] = useState<Lang>('tr');
   const [isScrolled, setIsScrolled] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [selectedUnionCity, setSelectedUnionCity] = useState<string>('');
 
   const t = content[lang];
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
       setShowScrollTop(window.scrollY > 300);
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -224,48 +274,69 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleSelectUnionCityFromAtlas = useCallback((cityName: string) => {
+    setSelectedUnionCity(cityName);
+    document.getElementById('members')?.scrollIntoView({ behavior: 'smooth' });
+  }, []);
+
   return (
     <div className="font-sans text-gray-800 selection:bg-emerald-100 overflow-x-hidden min-h-screen">
       <Navbar lang={lang} setLang={setLang} t={t} isScrolled={isScrolled} />
       <main>
         <section
           id="home"
-          className="relative pt-32 pb-16 lg:pt-48 bg-cover bg-center"
+          className="relative pt-28 pb-16 lg:pt-36 bg-cover bg-center"
           style={{ backgroundImage: `url(${HERO_BG_SRC})` }}
         >
-          <div className="absolute inset-0 bg-gradient-to-b from-white/85 via-white/60 to-white/95"></div>
+          <div className="absolute inset-0 bg-gradient-to-b from-white/90 via-white/70 to-white/95"></div>
           <div className="container mx-auto px-4 relative z-10">
             <div className="max-w-5xl mx-auto w-full mb-12">
-              <HeroCarousel />
+              <HeroCarousel t={t} />
             </div>
 
             <div className="flex flex-col items-center text-center">
               <OfficialLogo className="w-24 h-24 mx-auto mb-6 shadow-2xl rounded-full bg-white p-1 border-4 border-emerald-50 animate-fade-in-up" />
-              <h1 className="text-4xl lg:text-5xl xl:text-6xl font-extrabold mb-6 text-gray-900 tracking-tight leading-tight">
-                Türkiye Damızlık Manda Yetiştiricileri <br className="hidden md:block" />
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-extrabold mb-6 text-gray-900 tracking-tight leading-tight">
+                {t.hero.title_top} <br className="hidden md:block" />
                 <span className="text-emerald-700 block md:inline mt-2 md:mt-0">
-                  Merkez Birliği
+                  {t.hero.title_accent}
                 </span>
               </h1>
-              <p className="text-xl text-gray-600 mb-10 max-w-2xl mx-auto">
+              <p className="text-lg sm:text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
                 {t.hero.subtitle}
               </p>
+
+              <div className="flex flex-wrap justify-center gap-3">
+                <a
+                  href="#members"
+                  className="px-6 py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl shadow-lg transition-colors"
+                >
+                  {t.hero.cta_primary}
+                </a>
+                <a
+                  href="#calculator"
+                  className="px-6 py-3 bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-sm rounded-xl shadow-sm transition-colors inline-flex items-center gap-2"
+                >
+                  <Calculator size={16} />
+                  {t.hero.cta_secondary}
+                </a>
+              </div>
             </div>
 
-            <div className="mt-16 grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="mt-14 grid grid-cols-2 lg:grid-cols-4 gap-4">
               {[
-                { i: Users, v: '5,856', l: t.stats.breeders },
-                { i: OfficialLogo, v: '160K+', l: t.stats.buffalo },
+                { i: Users, v: '5.856+', l: t.stats.breeders },
+                { i: OfficialLogo, v: '161.7K', l: t.stats.buffalo },
                 { i: MapPin, v: '25', l: t.stats.provinces },
-                { i: BarChart3, v: '%25', l: t.stats.efficiency },
+                { i: BarChart3, v: '+%91', l: t.stats.efficiency },
               ].map((s, i) => (
                 <div
                   key={i}
-                  className="bg-white/60 backdrop-blur-md p-6 border-t-4 border-emerald-600 rounded-2xl shadow-xl border border-white/40 flex flex-col items-center justify-center"
+                  className="bg-white/75 backdrop-blur-md p-6 border-t-4 border-emerald-600 rounded-2xl shadow-xl border border-white/50 flex flex-col items-center justify-center"
                 >
                   <s.i className="w-8 h-8 text-emerald-700 mb-2" />
                   <div className="text-3xl font-bold text-gray-900">{s.v}</div>
-                  <div className="text-xs font-bold text-gray-500 uppercase mt-1 text-center">
+                  <div className="text-xs font-bold text-gray-600 uppercase mt-1 text-center">
                     {s.l}
                   </div>
                 </div>
@@ -276,76 +347,103 @@ export default function App() {
 
         <PresidentMessage t={t} />
 
-        <HeritageBanner />
+        <HeritageBanner quote={t.heritage_quote} />
 
         <Corporate t={t} />
 
         <section id="activities" className="py-16 bg-slate-50">
           <div className="container mx-auto px-4 text-center">
-            <h2 className="text-3xl font-bold mb-8">{t.activities.title}</h2>
-            <div className="grid md:grid-cols-3 gap-6">
+            <h2 className="text-3xl font-bold mb-3">{t.activities.title}</h2>
+            <p className="text-gray-600 mb-10">{t.activities.subtitle}</p>
+            <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
               {t.activities.items.map((item: any, i: number) => {
                 const isEducation =
                   item.title.includes('Eğitim') || item.title.includes('Training');
-                const Wrapper: any = isEducation ? 'a' : 'div';
-                const props = isEducation
-                  ? {
-                      href: 'https://tdmymb-egitim.blogspot.com/',
-                      target: '_blank',
-                      rel: 'noopener noreferrer',
-                      className:
-                        'p-6 border border-gray-200 bg-white rounded-xl hover:shadow-lg transition-all block cursor-pointer group hover:border-emerald-300',
-                    }
-                  : {
-                      className:
-                        'p-6 border border-gray-200 bg-white rounded-xl hover:shadow-lg transition-all',
-                    };
-                return (
-                  <Wrapper key={i} {...props}>
+                return isEducation ? (
+                  <a
+                    key={i}
+                    href="https://tdmymb-egitim.blogspot.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-6 border border-gray-200 bg-white rounded-xl hover:shadow-lg transition-all block group hover:border-emerald-300"
+                  >
                     <h3 className="font-bold text-emerald-800 mb-2 flex items-center justify-center gap-2">
-                      {item.title} {isEducation && <ExternalLink size={14} />}
+                      {item.title} <ExternalLink size={14} />
                     </h3>
                     <p className="text-sm text-gray-600">{item.desc}</p>
-                  </Wrapper>
+                  </a>
+                ) : (
+                  <div
+                    key={i}
+                    className="p-6 border border-gray-200 bg-white rounded-xl hover:shadow-lg transition-all"
+                  >
+                    <h3 className="font-bold text-emerald-800 mb-2">{item.title}</h3>
+                    <p className="text-sm text-gray-600">{item.desc}</p>
+                  </div>
                 );
               })}
             </div>
           </div>
         </section>
 
+        {/* Interactive National Buffalo Atlas & Statistics (#stats) */}
+        <StatsAtlas
+          t={t}
+          lang={lang}
+          onSelectUnionCity={handleSelectUnionCityFromAtlas}
+        />
+
+        {/* Breeder Livestock Subsidy Calculator (#calculator) */}
+        <SubsidyCalculator t={t} lang={lang} />
+
         <section id="collaborations" className="py-16 bg-emerald-900 text-white">
-          <div className="container mx-auto px-4 text-center">
-            <h2 className="text-3xl font-bold mb-8">{t.collaborations.title}</h2>
+          <div className="container mx-auto px-4 text-center max-w-6xl">
+            <h2 className="text-3xl font-bold mb-3">{t.collaborations.title}</h2>
+            <p className="text-emerald-200 mb-10 text-sm sm:text-base">
+              {t.collaborations.subtitle}
+            </p>
             <div className="grid md:grid-cols-2 gap-6">
               {t.collaborations.projects.map((p: any, i: number) => (
-                <div key={i} className="bg-white/10 p-6 rounded-xl border border-white/10">
-                  <h3 className="font-bold mb-2">{p.title}</h3>
-                  <p className="text-sm opacity-80">{p.desc}</p>
-                  <span className="text-xs text-emerald-300 uppercase font-bold mt-2 block">
-                    {p.partner}
-                  </span>
+                <div
+                  key={i}
+                  className="bg-white/10 p-6 rounded-xl border border-white/15 text-left"
+                >
+                  <div className="flex justify-between items-start gap-2 mb-2">
+                    <h3 className="font-bold text-lg">{p.title}</h3>
+                    <span className="text-[11px] bg-emerald-800/80 border border-emerald-400/30 text-emerald-200 uppercase font-bold px-2.5 py-0.5 rounded-full shrink-0">
+                      {p.partner}
+                    </span>
+                  </div>
+                  <p className="text-sm text-emerald-50/85 leading-relaxed">{p.desc}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        <section id="legislation" className="py-16 bg-slate-50 border-t">
-          <div className="container mx-auto px-4">
-            <h2 className="text-3xl font-bold mb-8">{t.legislation.title}</h2>
-            <div className="grid md:grid-cols-2 gap-4">
+        {/* Legislation & Downloadable Petition Document Center */}
+        <section id="legislation" className="py-16 lg:py-20 bg-slate-50 border-t border-gray-200">
+          <div className="container mx-auto px-4 max-w-6xl">
+            <div className="text-center max-w-2xl mx-auto mb-10">
+              <h2 className="text-3xl font-bold text-gray-900 mb-3">{t.legislation.title}</h2>
+              <p className="text-gray-600 text-sm sm:text-base">{t.legislation.subtitle}</p>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-4 mb-12">
               {t.legislation.docs.map((doc: any, i: number) => (
-                <div
+                <a
                   key={i}
-                  onClick={() => window.open(doc.link, '_blank')}
-                  className="bg-white p-6 rounded-xl border hover:border-emerald-500 cursor-pointer shadow-sm flex items-center gap-4 group transition-all"
+                  href={doc.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-white p-6 rounded-xl border border-gray-200 hover:border-emerald-500 hover:shadow-md flex items-center gap-4 group transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 >
-                  <div className="bg-emerald-50 p-3 rounded-lg text-emerald-700 flex-shrink-0">
-                    <Scale />
+                  <div className="bg-emerald-50 p-3 rounded-lg text-emerald-700 shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                    <Scale size={22} />
                   </div>
-                  <div>
+                  <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <h3 className="font-bold group-hover:text-emerald-700">
+                      <h3 className="font-bold text-gray-900 group-hover:text-emerald-700">
                         {doc.name}
                       </h3>
                       <span className="text-[10px] bg-gray-100 px-2 py-0.5 rounded text-gray-600 font-bold uppercase border border-gray-200">
@@ -354,32 +452,70 @@ export default function App() {
                     </div>
                     <p className="text-sm text-gray-500">{doc.desc}</p>
                   </div>
-                </div>
+                  <ExternalLink
+                    size={16}
+                    className="text-gray-400 group-hover:text-emerald-600 shrink-0"
+                  />
+                </a>
               ))}
+            </div>
+
+            {/* Downloadable Breeder Petition Templates */}
+            <div className="bg-white rounded-2xl border border-emerald-100 p-6 sm:p-8 shadow-sm">
+              <h3 className="text-xl font-bold text-gray-900 mb-5 flex items-center gap-2">
+                <FileText size={20} className="text-emerald-600" />
+                {t.legislation.templates_title}
+              </h3>
+              <div className="grid md:grid-cols-2 gap-4">
+                {t.legislation.templates.map((tpl: any) => (
+                  <div
+                    key={tpl.id}
+                    className="p-5 rounded-xl border border-gray-100 bg-slate-50/70 flex flex-col justify-between gap-4"
+                  >
+                    <div>
+                      <h4 className="font-bold text-gray-900 mb-1.5">{tpl.name}</h4>
+                      <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">{tpl.desc}</p>
+                    </div>
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => downloadTextTemplate(tpl.filename, tpl.body)}
+                        className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                      >
+                        <Download size={14} />
+                        {t.legislation.download_template}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
-        <SocialMediaSection t={t} />
+        <SocialMediaSection t={t} lang={lang} />
 
-        <Members t={t} />
+        <Members t={t} externalCityFilter={selectedUnionCity} />
 
-        <section id="board" className="py-16 bg-white border-t">
-          <div className="container mx-auto px-4">
+        <section id="board" className="py-16 bg-white border-t border-gray-100">
+          <div className="container mx-auto px-4 max-w-6xl">
             <h2 className="text-3xl font-bold text-center mb-12">{t.board.title}</h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
               {boardMembers.map((m, i) => (
                 <div
                   key={`board-${i}`}
-                  className="text-center p-6 border rounded-xl hover:shadow-lg transition-all"
+                  className="text-center p-6 border border-gray-100 rounded-xl hover:shadow-lg hover:border-emerald-200 transition-all"
                 >
-                  <div className="w-16 h-16 bg-gray-100 rounded-full mx-auto mb-4 flex items-center justify-center font-bold text-gray-400">
+                  <div className="w-16 h-16 bg-emerald-50 rounded-full mx-auto mb-4 flex items-center justify-center font-bold text-emerald-700">
                     {m.img}
                   </div>
-                  <h3 className="font-bold">{m.name}</h3>
-                  <p className="text-xs text-emerald-600 font-bold uppercase mt-2">
-                    {(t.board.roles as any)[m.roleKey]}
+                  <h3 className="font-bold text-gray-900">{m.name}</h3>
+                  <p className="text-xs text-emerald-700 font-bold uppercase mt-2">
+                    {t.board.roles[m.roleKey]}
                   </p>
+                  {m.province && (
+                    <span className="text-[11px] text-gray-400 mt-1 block">{m.province}</span>
+                  )}
                 </div>
               ))}
             </div>
@@ -391,13 +527,16 @@ export default function App() {
                   key={`audit-${i}`}
                   className="bg-white text-center p-6 border border-gray-100 rounded-xl hover:shadow-lg hover:border-emerald-200 transition-all"
                 >
-                  <div className="w-16 h-16 bg-gray-100 rounded-full mx-auto mb-4 flex items-center justify-center font-bold text-gray-400">
+                  <div className="w-16 h-16 bg-gray-100 rounded-full mx-auto mb-4 flex items-center justify-center font-bold text-gray-600">
                     {m.img}
                   </div>
-                  <h3 className="font-bold">{m.name}</h3>
+                  <h3 className="font-bold text-gray-900">{m.name}</h3>
                   <p className="text-xs text-gray-500 font-bold uppercase mt-2">
-                    {(t.board.roles as any)[m.roleKey]}
+                    {t.board.roles[m.roleKey]}
                   </p>
+                  {m.province && (
+                    <span className="text-[11px] text-gray-400 mt-1 block">{m.province}</span>
+                  )}
                 </div>
               ))}
             </div>
@@ -407,42 +546,40 @@ export default function App() {
         <FAQ t={t} />
       </main>
 
-      <footer id="contact" className="bg-slate-900 text-slate-300 py-12 border-t border-slate-800">
+      <footer
+        id="contact"
+        className="bg-slate-900 text-slate-300 py-12 border-t border-slate-800"
+      >
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-            <div className="col-span-1 md:col-span-1">
-              <div className="flex items-center gap-2 mb-4">
+            <div>
+              <div className="flex items-center gap-2.5 mb-4">
                 <OfficialLogo className="w-10 h-10 bg-white rounded-full p-0.5" />
                 <div className="text-white font-bold leading-tight">
                   TDMYMB
                   <br />
-                  <span className="text-xs text-emerald-500">Merkez Birliği</span>
+                  <span className="text-xs text-emerald-400">{t.brand_sub}</span>
                 </div>
               </div>
-              <p className="text-sm text-slate-400 leading-relaxed mb-4">
-                Anadolu mandasının geleceği için çalışıyor, üreticimizle birlikte
-                büyüyoruz.
-              </p>
-              <div className="flex gap-4">
+              <p className="text-sm text-slate-400 leading-relaxed mb-4">{t.footer.slogan}</p>
+              <div className="flex gap-3">
                 <a
-                  href="https://www.facebook.com/profile.php?id=61586131240211"
+                  href={FB_PAGE_URL}
                   target="_blank"
-                  rel="noreferrer"
-                  className="bg-slate-700 p-2 rounded-full hover:bg-emerald-600 transition-colors text-white"
+                  rel="noopener noreferrer"
+                  aria-label="TDMYMB Resmi Facebook Sayfası"
+                  className="bg-slate-800 p-2.5 rounded-full hover:bg-[#1877F2] transition-colors text-white"
                 >
                   <Facebook size={18} />
                 </a>
                 <a
-                  href="#"
-                  className="bg-slate-700 p-2 rounded-full hover:bg-emerald-600 transition-colors text-white"
+                  href={YOUTUBE_CHANNEL_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="TDMYMB Resmi YouTube Kanalı"
+                  className="bg-slate-800 p-2.5 rounded-full hover:bg-[#FF0000] transition-colors text-white"
                 >
-                  <Twitter size={18} />
-                </a>
-                <a
-                  href="#"
-                  className="bg-slate-700 p-2 rounded-full hover:bg-emerald-600 transition-colors text-white"
-                >
-                  <Instagram size={18} />
+                  <Youtube size={18} />
                 </a>
               </div>
             </div>
@@ -454,25 +591,27 @@ export default function App() {
               <ul className="space-y-2 text-sm">
                 <li>
                   <a href="#home" className="hover:text-emerald-400 transition-colors">
-                    Ana Sayfa
+                    {t.nav.home}
                   </a>
                 </li>
                 <li>
-                  <a
-                    href="#corporate"
-                    className="hover:text-emerald-400 transition-colors"
-                  >
-                    Kurumsal
+                  <a href="#corporate" className="hover:text-emerald-400 transition-colors">
+                    {t.nav.corporate}
+                  </a>
+                </li>
+                <li>
+                  <a href="#stats" className="hover:text-emerald-400 transition-colors">
+                    {t.nav.stats}
+                  </a>
+                </li>
+                <li>
+                  <a href="#calculator" className="hover:text-emerald-400 transition-colors">
+                    {t.nav.calculator}
                   </a>
                 </li>
                 <li>
                   <a href="#members" className="hover:text-emerald-400 transition-colors">
-                    Üye Birlikler
-                  </a>
-                </li>
-                <li>
-                  <a href="#contact" className="hover:text-emerald-400 transition-colors">
-                    İletişim
+                    {t.nav.members}
                   </a>
                 </li>
               </ul>
@@ -487,17 +626,17 @@ export default function App() {
                   <a
                     href="https://www.tarimorman.gov.tr/"
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="hover:text-emerald-400 transition-colors flex items-center gap-2"
                   >
-                    Tarım ve Orman Bak. <ExternalLink size={12} />
+                    {t.footer.ministry_name} <ExternalLink size={12} />
                   </a>
                 </li>
                 <li>
                   <a
                     href="https://www.tarimorman.gov.tr/HAYGEM"
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="hover:text-emerald-400 transition-colors flex items-center gap-2"
                   >
                     HAYGEM <ExternalLink size={12} />
@@ -507,7 +646,7 @@ export default function App() {
                   <a
                     href="https://www.tarimorman.gov.tr/TRGM"
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="hover:text-emerald-400 transition-colors flex items-center gap-2"
                   >
                     TRGM <ExternalLink size={12} />
@@ -517,7 +656,7 @@ export default function App() {
                   <a
                     href="https://arastirma.tarimorman.gov.tr/tagem"
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="hover:text-emerald-400 transition-colors flex items-center gap-2"
                   >
                     TAGEM <ExternalLink size={12} />
@@ -528,47 +667,53 @@ export default function App() {
 
             <div>
               <h4 className="text-white font-bold mb-4 border-b border-slate-700 pb-2">
-                İletişim
+                {t.contact.title}
               </h4>
               <div className="space-y-3 text-sm text-slate-400">
                 <div className="flex gap-2 items-start">
                   <MapPin size={16} className="mt-1 text-emerald-500 shrink-0" />
-                  <span>
-                    Meşrutiyet Mah. Meşrutiyet Cad. No: 15/13 Çankaya/Ankara
-                  </span>
+                  <span>{t.contact.address}</span>
                 </div>
                 <div className="flex gap-2 items-center">
                   <Phone size={16} className="text-emerald-500 shrink-0" />
-                  <span>+90 312 419 60 56</span>
+                  <a href="tel:+903124196056" className="hover:text-emerald-400">
+                    {t.contact.phone}
+                  </a>
                 </div>
                 <div className="flex gap-2 items-start">
                   <Mail size={16} className="mt-1 text-emerald-500 shrink-0" />
-                  <div className="flex flex-col">
-                    <span>damizlikmandayetiştiriciligi@hs01.kep.tr</span>
-                  </div>
+                  <a
+                    href={`mailto:${t.contact.email}`}
+                    className="hover:text-emerald-400 break-all"
+                  >
+                    {t.contact.email}
+                  </a>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="pt-8 border-t border-slate-800 text-center text-xs text-slate-500 pb-10">
+          <div className="pt-8 border-t border-slate-800 text-center text-xs text-slate-400 pb-10">
             {t.footer.copyright}
           </div>
         </div>
       </footer>
-      <NewsTicker />
+
+      <NewsTicker t={t} lang={lang} />
 
       {/* Scroll to Top Button */}
       <button
+        type="button"
         onClick={scrollToTop}
-        className={`fixed bottom-[72px] lg:bottom-8 right-6 p-3 bg-emerald-600 text-white rounded-full shadow-2xl hover:bg-emerald-700 transition-all duration-300 z-50 ${
-          showScrollTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'
+        className={`fixed bottom-14 right-6 p-3 bg-emerald-600 text-white rounded-full shadow-2xl hover:bg-emerald-700 transition-all duration-300 z-40 cursor-pointer ${
+          showScrollTop
+            ? 'opacity-100 translate-y-0'
+            : 'opacity-0 translate-y-10 pointer-events-none'
         }`}
-        aria-label="Yukarı Kaydır"
+        aria-label={t.scroll_top}
       >
         <ChevronUp size={24} />
       </button>
     </div>
   );
 }
-

@@ -1,6 +1,8 @@
 node_modules/
 build/
 dist/
+release/
+stats.html
 coverage/
 .DS_Store
 *.log

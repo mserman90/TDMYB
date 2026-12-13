@@ -26,52 +26,73 @@ Adana-1|Adıyaman-2|Afyonkarahisar-3|Aksaray-68|Amasya-5|Ankara-6|Antalya-7|Arda
 2025|960.0|511.0|6507.0|1093.0|3554.0|2389.0|135.0|198.0|25.0|420.0|1194.0|7038.0|4076.0|457.0|719.0|91.0|22.0|7961.0|1312.0|104.0|2318.0|171.0|17017.0|2462.0|328.0|119.0|1550.0|1381.0|851.0|463.0|3792.0|132.0|211.0|526.0|221.0|1480.0|299.0|1316.0|0.0|87.0|1033.0|8800.0|3.0|3212.0|561.0|4079.0|1108.0|334.0|316.0|12.0|551.0|3.0|120.0|9.0|7708.0|69.0|13.0|1179.0|912.0|0.0|2618.0|19428.0|18.0|894.0|4512.0|1769.0|7923.0|214.0|14.0|26.0|696.0|3.0|2999.0|1514.0|86.0|832.0|2489.0|13911.0|757.0|315.0|255.0
 `
 
+export interface ProvinceYearStat {
+    name: string;
+    upperName: string;
+    count: number;
+    isMember: boolean;
+    history: { year: number; count: number }[];
+}
+
 export const processChartData = () => {
     const lines = RAW_CHART_DATA.trim().split('\n');
     const cols = lines[0].split('|').map(c => c.split('-')[0].trim());
     
-    const memberCities = CSV_DATA.split('\n')
-        .slice(1)
-        .map(line => {
-            const cityName = line.split(',')[0];
-            return cityName ? cityName.trim().toLocaleUpperCase('tr-TR') : null;
-        })
-        .filter(Boolean);
+    const memberCities = new Set(
+        CSV_DATA.split(/\r?\n/)
+            .slice(1)
+            .map(line => {
+                const cityName = line.split(',')[0]?.replace(/^"|"$/g, '');
+                return cityName ? cityName.trim().toLocaleUpperCase('tr-TR') : null;
+            })
+            .filter((x): x is string => Boolean(x))
+    );
     
-    const yearlyTrend = [];
-    const latestProvinces = [];
+    const yearlyTrend: { year: number; count: number }[] = [];
+    const provinceHistoryMap = new Map<string, { year: number; count: number }[]>();
+    const allProvinces2025: ProvinceYearStat[] = [];
+
+    cols.forEach(c => {
+        provinceHistoryMap.set(c, []);
+    });
 
     for (let i = 1; i < lines.length; i++) {
         const parts = lines[i].split('|');
-        const year = parseInt(parts[0]);
+        const year = parseInt(parts[0], 10);
         let total = 0;
-        let pData = [];
+
         for (let j = 1; j < parts.length; j++) {
-            if (parts[j]) {
-                const val = parseFloat(parts[j]);
-                total += val;
-                
-                if (year === 2025) {
-                    const cityName = cols[j-1];
-                    const upperCityName = cityName.toLocaleUpperCase('tr-TR');
-                    
-                    if (memberCities.includes(upperCityName)) {
-                        pData.push({ name: cityName, count: val });
-                    }
-                }
+            const cityName = cols[j - 1];
+            if (!cityName) continue;
+            const val = parts[j] ? parseFloat(parts[j]) : 0;
+            const safeVal = Number.isFinite(val) ? val : 0;
+            total += safeVal;
+
+            provinceHistoryMap.get(cityName)?.push({ year, count: safeVal });
+
+            if (year === 2025) {
+                const upperName = cityName.toLocaleUpperCase('tr-TR');
+                allProvinces2025.push({
+                    name: cityName,
+                    upperName,
+                    count: safeVal,
+                    isMember: memberCities.has(upperName),
+                    history: provinceHistoryMap.get(cityName) || []
+                });
             }
         }
-        yearlyTrend.push({ year, count: total });
-        if (year === 2025) {
-            latestProvinces.push(...pData);
-        }
+        yearlyTrend.push({ year, count: Math.round(total) });
     }
 
-    latestProvinces.sort((a, b) => b.count - a.count);
+    const memberProvinces = allProvinces2025
+        .filter(p => p.isMember)
+        .sort((a, b) => b.count - a.count);
+
+    allProvinces2025.sort((a, b) => b.count - a.count);
 
     return {
         yearlyTrend,
-        topProvinces: latestProvinces,
-        cities2025: latestProvinces
+        topProvinces: memberProvinces,
+        allProvinces2025
     };
 };
