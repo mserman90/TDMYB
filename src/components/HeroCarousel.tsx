@@ -93,6 +93,12 @@ export const HeroCarousel = ({ t }: { t: any }) => {
           referrerPolicy="no-referrer"
           fetchPriority="high"
           decoding="async"
+          onError={(e) => {
+            const img = e.currentTarget;
+            if (img.src !== FALLBACK_NEWS_ITEMS[0].image) {
+              img.src = FALLBACK_NEWS_ITEMS[0].image;
+            }
+          }}
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 z-10"
         />
 

@@ -288,8 +288,7 @@ export const SocialMediaSection = memo(({ t, lang }: { t: any; lang: string }) =
                 <div
                   className="absolute inset-0 bg-cover bg-center opacity-35"
                   style={{
-                    backgroundImage:
-                      'url("https://images.unsplash.com/photo-1700164805522-83b6f272a8cb?auto=format&fit=crop&q=80&w=800")',
+                    backgroundImage: `url("${brand.heritageBgUrl}")`,
                   }}
                 ></div>
                 <Youtube

@@ -16,7 +16,7 @@ export interface CleanNewsItem {
 }
 
 const DEFAULT_FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1700164805522-83b6f272a8cb?auto=format&fit=crop&q=80&w=1200';
+  'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg4ULDhFIx2x2Y5DZWyxaEBQXTxzPFuBTk_QOeOR4Ducpw3J_pcAC1Cpyiy2eMsoE-kaDWIwLjRGYm5uZ4f2B-rS6jPGnYUeB3g55DoOH1eiaEd94JxmrJlm58IN_Xe4YYYtNwV8YqRhkvfrC7-YF5ycpG33cmWk1V1JA5c34tktljXiTi9GTqacOgWaOk/w1600/thumbs_b_c_8d9a6d4e50b9d3440e3e048efacf7c09.jpg';
 
 export const FALLBACK_NEWS_ITEMS: CleanNewsItem[] = [
   {
