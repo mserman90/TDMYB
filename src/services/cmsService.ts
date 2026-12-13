@@ -1,0 +1,290 @@
+import { getCmsConnectionConfig } from '../config/cmsConfig';
+import { MemberUnion } from '../data';
+
+export interface CmsNewsItem {
+  id: string;
+  title: string;
+  summary: string;
+  content: string;
+  category: string;
+  imageUrl: string;
+  videoUrl: string;
+  externalLink: string;
+  featured: boolean;
+  status: 'published' | 'draft';
+  publishedAt: string;
+  authorEmail?: string;
+}
+
+export interface CmsAdminUser {
+  email: string;
+  name: string;
+  role: 'admin' | 'editor';
+  active: boolean;
+  addedAt?: string;
+}
+
+export interface CmsBrandOverrides {
+  logoUrl?: string;
+  heroBgUrl?: string;
+  presidentPhotoUrl?: string;
+  heritageBgUrl?: string;
+  facebookUrl?: string;
+  youtubeUrl?: string;
+  educationUrl?: string;
+  kidsUrl?: string;
+  statsBreeders?: string;
+  statsBuffalo?: string;
+  statsProvinces?: string;
+  statsEfficiency?: string;
+}
+
+export interface BoardMemberItem {
+  name: string;
+  roleKey: string;
+  img: string;
+  province?: string;
+}
+
+export interface CmsOverrides {
+  brand?: CmsBrandOverrides;
+  tr?: Record<string, any>;
+  en?: Record<string, any>;
+  boardMembers?: BoardMemberItem[];
+  supervisoryMembers?: BoardMemberItem[];
+}
+
+export interface CmsAuthSession {
+  idToken: string;
+  email: string;
+  name: string;
+  picture?: string;
+  role: 'admin' | 'editor';
+  resources: {
+    spreadsheetUrl?: string;
+    driveFolderUrl?: string;
+    formPublicUrl?: string;
+    formEditUrl?: string;
+  };
+}
+
+export interface PublicCmsPayload {
+  ok: boolean;
+  contentOverrides: CmsOverrides;
+  news: CmsNewsItem[];
+  members: MemberUnion[];
+  formPublicUrl?: string;
+}
+
+const SESSION_KEY = 'tdmymb_google_cms_session_v1';
+const PUBLIC_CACHE_KEY = 'tdmymb_public_cms_cache_v1';
+
+let gsiScriptPromise: Promise<void> | null = null;
+
+export function loadGoogleIdentityScript(): Promise<void> {
+  if (typeof window === 'undefined') return Promise.resolve();
+  if ((window as any).google?.accounts?.id) return Promise.resolve();
+  if (gsiScriptPromise) return gsiScriptPromise;
+
+  gsiScriptPromise = new Promise((resolve, reject) => {
+    const existing = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
+    if (existing) {
+      existing.addEventListener('load', () => resolve());
+      existing.addEventListener('error', () => reject(new Error('Google Giriş kütüphanesi yüklenemedi.')));
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error('Google Giriş kütüphanesi yüklenemedi.'));
+    document.head.appendChild(script);
+  });
+
+  return gsiScriptPromise;
+}
+
+export function getStoredSession(): CmsAuthSession | null {
+  try {
+    const raw = sessionStorage.getItem(SESSION_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function storeSession(session: CmsAuthSession | null): void {
+  try {
+    if (session) {
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    } else {
+      sessionStorage.removeItem(SESSION_KEY);
+    }
+  } catch {
+    // ignore
+  }
+}
+
+export function normalizeDriveImageUrl(url: string): string {
+  if (!url) return '';
+  const trimmed = url.trim();
+  if (trimmed.includes('drive.google.com')) {
+    const match =
+      trimmed.match(/drive\.google\.com\/file\/d\/([^/]+)/i) ||
+      trimmed.match(/[?&]id=([^&]+)/i);
+    if (match && match[1]) {
+      return `https://lh3.googleusercontent.com/d/${match[1]}`;
+    }
+  }
+  return trimmed;
+}
+
+export async function fetchPublicCmsData(): Promise<PublicCmsPayload | null> {
+  const { appsScriptUrl } = getCmsConnectionConfig();
+  if (!appsScriptUrl) return null;
+
+  try {
+    const sep = appsScriptUrl.includes('?') ? '&' : '?';
+    const response = await fetch(`${appsScriptUrl}${sep}action=publicData&_t=${Date.now()}`);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    if (data && data.ok) {
+      try {
+        sessionStorage.setItem(PUBLIC_CACHE_KEY, JSON.stringify({ ts: Date.now(), data }));
+      } catch {
+        // ignore
+      }
+      return data as PublicCmsPayload;
+    }
+  } catch (err) {
+    console.warn('CMS publicData fetch failed, checking cache:', err);
+    try {
+      const cached = sessionStorage.getItem(PUBLIC_CACHE_KEY);
+      if (cached) {
+        return JSON.parse(cached).data as PublicCmsPayload;
+      }
+    } catch {
+      // ignore
+    }
+  }
+  return null;
+}
+
+async function callAppsScriptPost<T = any>(
+  body: Record<string, any>,
+  overrideUrl?: string
+): Promise<T> {
+  const { appsScriptUrl } = getCmsConnectionConfig();
+  const targetUrl = (overrideUrl || appsScriptUrl).trim();
+  if (!targetUrl) {
+    throw new Error('Google Apps Script Web Uygulaması URL adresi tanımlı değil.');
+  }
+
+  // text/plain avoids CORS preflight OPTIONS failure on Google Apps Script web apps
+  const response = await fetch(targetUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(body),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Sunucu yanıt hatası: HTTP ${response.status}`);
+  }
+  const json = await response.json();
+  if (!json.ok) {
+    throw new Error(json.error || 'İşlem başarısız oldu.');
+  }
+  return json as T;
+}
+
+export async function verifyGoogleSignInWithCms(
+  idToken: string,
+  appsScriptUrlOverride?: string
+): Promise<CmsAuthSession> {
+  const res = await callAppsScriptPost(
+    { action: 'verifyAuth', idToken },
+    appsScriptUrlOverride
+  );
+  const session: CmsAuthSession = {
+    idToken,
+    email: res.user.email,
+    name: res.user.name,
+    picture: res.user.picture,
+    role: res.user.role,
+    resources: res.resources || {},
+  };
+  storeSession(session);
+  return session;
+}
+
+export async function fetchAdminDashboardData(idToken: string) {
+  return callAppsScriptPost<{
+    ok: boolean;
+    user: { email: string; name: string; role: 'admin' | 'editor' };
+    resources: CmsAuthSession['resources'];
+    contentOverrides: CmsOverrides;
+    news: CmsNewsItem[];
+    members: MemberUnion[];
+    admins: CmsAdminUser[];
+  }>({ action: 'getAdminData', idToken });
+}
+
+export async function saveCmsSiteContent(idToken: string, contentOverrides: CmsOverrides) {
+  return callAppsScriptPost({ action: 'saveSiteContent', idToken, contentOverrides });
+}
+
+export async function upsertCmsNews(idToken: string, item: Partial<CmsNewsItem>) {
+  return callAppsScriptPost<{ ok: boolean; item: CmsNewsItem }>({
+    action: 'upsertNews',
+    idToken,
+    item,
+  });
+}
+
+export async function deleteCmsNews(idToken: string, id: string) {
+  return callAppsScriptPost({ action: 'deleteNews', idToken, id });
+}
+
+export async function saveCmsMembers(idToken: string, members: MemberUnion[]) {
+  return callAppsScriptPost({ action: 'saveMembers', idToken, members });
+}
+
+export async function saveCmsAdmins(idToken: string, admins: CmsAdminUser[]) {
+  return callAppsScriptPost({ action: 'saveAdmins', idToken, admins });
+}
+
+export async function uploadMediaToGoogleDrive(idToken: string, file: File) {
+  // Apps Script handles POST payloads cleanly up to ~15-20MB
+  if (file.size > 15 * 1024 * 1024) {
+    throw new Error(
+      'Doğrudan yükleme limiti 15 MB’tır. Büyük videoları önce Google Drive veya YouTube’a yükleyip bağlantısını yapıştırabilirsiniz.'
+    );
+  }
+
+  const base64Data = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Dosya okunamadı.'));
+    reader.readAsDataURL(file);
+  });
+
+  return callAppsScriptPost<{
+    ok: boolean;
+    media: {
+      id: string;
+      name: string;
+      mimeType: string;
+      isVideo: boolean;
+      viewUrl: string;
+      imageUrl: string;
+      videoEmbedUrl: string;
+    };
+  }>({
+    action: 'uploadMedia',
+    idToken,
+    fileName: file.name,
+    mimeType: file.type,
+    base64Data,
+  });
+}

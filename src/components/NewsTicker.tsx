@@ -1,11 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { ExternalLink, Rss, Pause, Play } from 'lucide-react';
-import { CleanNewsItem, fetchPrimaryUnionNews } from '../services/newsService';
+import {
+  CleanNewsItem,
+  fetchPrimaryUnionNews,
+  mapCmsNewsToCleanItems,
+} from '../services/newsService';
+import { useCms } from '../context/CmsContext';
 import { ModalDialog } from './ModalDialog';
+import { MediaEmbed } from './MediaEmbed';
 
 export function NewsTicker({ t, lang }: { t: any; lang: string }) {
-  const [news, setNews] = useState<CleanNewsItem[]>([]);
-  const [allNews, setAllNews] = useState<CleanNewsItem[]>([]);
+  const { cmsNews } = useCms();
+  const [rssNews, setRssNews] = useState<CleanNewsItem[]>([]);
   const [selectedNews, setSelectedNews] = useState<CleanNewsItem | null>(null);
   const [showAllNews, setShowAllNews] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -15,14 +21,19 @@ export function NewsTicker({ t, lang }: { t: any; lang: string }) {
   useEffect(() => {
     let mounted = true;
     fetchPrimaryUnionNews().then((items) => {
-      if (!mounted) return;
-      setAllNews(items);
-      setNews(items.slice(0, 5));
+      if (mounted) setRssNews(items);
     });
     return () => {
       mounted = false;
     };
   }, []);
+
+  const allNews = useMemo(() => {
+    const mappedCms = mapCmsNewsToCleanItems(cmsNews);
+    return [...mappedCms, ...rssNews];
+  }, [cmsNews, rssNews]);
+
+  const news = useMemo(() => allNews.slice(0, 6), [allNews]);
 
   if (news.length === 0) {
     return null;
@@ -68,7 +79,6 @@ export function NewsTicker({ t, lang }: { t: any; lang: string }) {
         </button>
       </div>
 
-      {/* Selected News Detail Native Modal */}
       <ModalDialog
         open={Boolean(selectedNews)}
         onClose={() => setSelectedNews(null)}
@@ -91,15 +101,19 @@ export function NewsTicker({ t, lang }: { t: any; lang: string }) {
                   })}
                 </p>
               )}
-              {selectedNews.image && (
-                <img
-                  src={selectedNews.image}
-                  alt={selectedNews.title}
-                  loading="lazy"
-                  fetchPriority="low"
-                  referrerPolicy="no-referrer"
-                  className="w-full max-h-64 object-cover rounded-xl mb-4 border border-gray-100"
-                />
+              {selectedNews.videoUrl ? (
+                <MediaEmbed videoUrl={selectedNews.videoUrl} title={selectedNews.title} />
+              ) : (
+                selectedNews.image && (
+                  <img
+                    src={selectedNews.image}
+                    alt={selectedNews.title}
+                    loading="lazy"
+                    fetchPriority="low"
+                    referrerPolicy="no-referrer"
+                    className="w-full max-h-64 object-cover rounded-xl mb-4 border border-gray-100"
+                  />
+                )
               )}
               <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
                 {selectedNews.fullText}
@@ -136,7 +150,6 @@ export function NewsTicker({ t, lang }: { t: any; lang: string }) {
         )}
       </ModalDialog>
 
-      {/* All News List Native Modal */}
       <ModalDialog
         open={showAllNews}
         onClose={() => setShowAllNews(false)}

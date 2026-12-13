@@ -1,15 +1,18 @@
-import React, { useState, useEffect } from 'react';
-import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { ArrowLeft, ArrowRight, ExternalLink, Video } from 'lucide-react';
 import {
   CleanNewsItem,
   FALLBACK_NEWS_ITEMS,
   fetchPrimaryUnionNews,
+  mapCmsNewsToCleanItems,
 } from '../services/newsService';
+import { useCms } from '../context/CmsContext';
 import { ModalDialog } from './ModalDialog';
+import { MediaEmbed } from './MediaEmbed';
 
 export const HeroCarousel = ({ t }: { t: any }) => {
-  const [items, setItems] = useState<CleanNewsItem[]>(FALLBACK_NEWS_ITEMS);
-  const [allItems, setAllItems] = useState<CleanNewsItem[]>(FALLBACK_NEWS_ITEMS);
+  const { cmsNews } = useCms();
+  const [rssItems, setRssItems] = useState<CleanNewsItem[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isAllNewsModalOpen, setIsAllNewsModalOpen] = useState(false);
@@ -21,10 +24,7 @@ export const HeroCarousel = ({ t }: { t: any }) => {
     fetchPrimaryUnionNews()
       .then((fetched) => {
         if (!mounted) return;
-        const activeList = fetched.length > 0 ? fetched : FALLBACK_NEWS_ITEMS;
-        setAllItems(activeList);
-        setItems(activeList.slice(0, 5));
-        setCurrentIndex(0);
+        setRssItems(fetched.length > 0 ? fetched : FALLBACK_NEWS_ITEMS);
       })
       .finally(() => {
         if (mounted) setIsLoading(false);
@@ -35,15 +35,30 @@ export const HeroCarousel = ({ t }: { t: any }) => {
     };
   }, []);
 
+  const allItems = useMemo(() => {
+    const mappedCms = mapCmsNewsToCleanItems(cmsNews);
+    const merged = [...mappedCms, ...(rssItems.length > 0 ? rssItems : FALLBACK_NEWS_ITEMS)];
+    return merged;
+  }, [cmsNews, rssItems]);
+
+  const items = useMemo(() => {
+    const featuredCms = allItems.filter((i) => i.featured !== false);
+    return (featuredCms.length > 0 ? featuredCms : allItems).slice(0, 6);
+  }, [allItems]);
+
+  useEffect(() => {
+    if (currentIndex >= items.length) setCurrentIndex(0);
+  }, [items.length, currentIndex]);
+
   useEffect(() => {
     if (items.length <= 1 || isModalOpen || isAllNewsModalOpen) return;
     const timer = setInterval(() => {
       setCurrentIndex((p) => (p + 1) % items.length);
     }, 5500);
     return () => clearInterval(timer);
-  }, [items, isModalOpen, isAllNewsModalOpen]);
+  }, [items.length, isModalOpen, isAllNewsModalOpen]);
 
-  if (isLoading) {
+  if (isLoading && cmsNews.length === 0) {
     return (
       <div className="relative w-full mx-auto rounded-2xl sm:rounded-3xl overflow-hidden bg-gray-100 animate-pulse flex items-center justify-center aspect-[4/3] sm:aspect-video lg:aspect-[21/9]">
         <div className="w-10 h-10 sm:w-12 sm:h-12 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
@@ -72,7 +87,6 @@ export const HeroCarousel = ({ t }: { t: any }) => {
         }}
         className="relative w-full mx-auto rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl bg-emerald-950 aspect-[4/3] sm:aspect-video lg:aspect-[21/9] group cursor-pointer focus:outline-none focus:ring-4 focus:ring-emerald-500/50"
       >
-        {/* Main LCP Image: fetchpriority="high", no lazy loading */}
         <img
           src={currentItem?.image || FALLBACK_NEWS_ITEMS[0].image}
           alt={currentItem?.title || 'TDMYMB'}
@@ -82,19 +96,24 @@ export const HeroCarousel = ({ t }: { t: any }) => {
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 z-10"
         />
 
-        {/* News Info Overlay */}
         <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-emerald-950/95 via-emerald-900/65 to-transparent p-4 sm:p-6 md:p-8 pt-16 sm:pt-24 text-white z-20 flex flex-col justify-end">
           <div className="max-w-4xl text-left">
-            <span className="inline-block bg-emerald-600 text-white text-[9px] sm:text-[11px] md:text-xs font-bold tracking-wider uppercase px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full mb-1.5 sm:mb-2 shadow-sm">
-              {t.hero.featured_badge}
-            </span>
+            <div className="flex flex-wrap items-center gap-2 mb-1.5 sm:mb-2">
+              <span className="inline-block bg-emerald-600 text-white text-[9px] sm:text-[11px] md:text-xs font-bold tracking-wider uppercase px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full shadow-sm">
+                {currentItem?.category || t.hero.featured_badge}
+              </span>
+              {currentItem?.videoUrl && (
+                <span className="inline-flex items-center gap-1 bg-red-600 text-white text-[9px] sm:text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full shadow-sm">
+                  <Video size={11} /> Video
+                </span>
+              )}
+            </div>
             <h2 className="text-sm sm:text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold line-clamp-2 sm:line-clamp-3 text-white drop-shadow-md leading-tight sm:leading-snug">
               {currentItem?.title}
             </h2>
           </div>
         </div>
 
-        {/* Navigation Controls */}
         {items.length > 1 && (
           <>
             <button
@@ -139,7 +158,6 @@ export const HeroCarousel = ({ t }: { t: any }) => {
         )}
       </div>
 
-      {/* View All News Button */}
       {allItems.length > 0 && (
         <div className="mt-4 sm:mt-6 flex justify-center">
           <button
@@ -160,26 +178,32 @@ export const HeroCarousel = ({ t }: { t: any }) => {
         titleId="hero-news-detail-title"
         maxWidthClass="max-w-3xl"
       >
-        <div className="relative w-full aspect-video bg-black flex items-center justify-center overflow-hidden">
-          <img
-            src={currentItem?.image}
-            referrerPolicy="no-referrer"
-            fetchPriority="low"
-            loading="lazy"
-            decoding="async"
-            alt=""
-            className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-50 scale-125"
-          />
-          <img
-            src={currentItem?.image}
-            referrerPolicy="no-referrer"
-            fetchPriority="low"
-            loading="lazy"
-            decoding="async"
-            className="relative max-w-full max-h-[46vh] object-contain z-10"
-            alt={currentItem?.title || ''}
-          />
-        </div>
+        {currentItem?.videoUrl ? (
+          <div className="p-4 pb-0">
+            <MediaEmbed videoUrl={currentItem.videoUrl} title={currentItem.title} />
+          </div>
+        ) : (
+          <div className="relative w-full aspect-video bg-black flex items-center justify-center overflow-hidden">
+            <img
+              src={currentItem?.image}
+              referrerPolicy="no-referrer"
+              fetchPriority="low"
+              loading="lazy"
+              decoding="async"
+              alt=""
+              className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-50 scale-125"
+            />
+            <img
+              src={currentItem?.image}
+              referrerPolicy="no-referrer"
+              fetchPriority="low"
+              loading="lazy"
+              decoding="async"
+              className="relative max-w-full max-h-[46vh] object-contain z-10"
+              alt={currentItem?.title || ''}
+            />
+          </div>
+        )}
 
         <div className="p-5 sm:p-6">
           <p className="text-gray-800 whitespace-pre-wrap leading-relaxed text-sm sm:text-base">
@@ -225,7 +249,7 @@ export const HeroCarousel = ({ t }: { t: any }) => {
               key={item.id}
               className="flex flex-col md:flex-row gap-4 sm:gap-6 bg-white border border-gray-100 rounded-2xl p-3.5 sm:p-4 shadow-sm hover:shadow-md transition-shadow"
             >
-              <div className="w-full md:w-1/3 aspect-video bg-gray-100 rounded-xl overflow-hidden shrink-0">
+              <div className="w-full md:w-1/3 aspect-video bg-gray-100 rounded-xl overflow-hidden shrink-0 relative">
                 <img
                   src={item.image}
                   alt={item.title}
@@ -233,6 +257,11 @@ export const HeroCarousel = ({ t }: { t: any }) => {
                   fetchPriority="low"
                   loading="lazy"
                 />
+                {item.videoUrl && (
+                  <span className="absolute top-2 left-2 inline-flex items-center gap-1 bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow">
+                    <Video size={10} /> Video
+                  </span>
+                )}
               </div>
               <div className="flex flex-col flex-1">
                 <h2 className="font-bold text-sm sm:text-base md:text-lg text-gray-900 mb-2 leading-snug">

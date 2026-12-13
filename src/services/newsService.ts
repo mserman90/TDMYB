@@ -1,13 +1,41 @@
+import type { CmsNewsItem } from './cmsService';
+
 export interface CleanNewsItem {
   id: string;
   title: string;
   tickerTitle: string;
   image: string;
+  videoUrl?: string;
+  category?: string;
+  featured?: boolean;
   cleanDesc: string;
   fullText: string;
   link: string;
   pubDate?: string;
   source?: string;
+}
+
+export function mapCmsNewsToCleanItems(cmsNews: CmsNewsItem[]): CleanNewsItem[] {
+  return cmsNews
+    .filter((n) => n.status === 'published' && n.title)
+    .map((n) => {
+      const fullText = n.content || n.summary || n.title;
+      const cleanDesc =
+        n.summary || (fullText.length > 160 ? `${fullText.slice(0, 157)}...` : fullText);
+      return {
+        id: n.id,
+        title: n.title,
+        tickerTitle: n.category ? `[${n.category}] ${n.title}` : n.title,
+        image: sanitizeExternalUrl(n.imageUrl) !== '#' ? n.imageUrl : DEFAULT_FALLBACK_IMAGE,
+        videoUrl: n.videoUrl || '',
+        category: n.category || 'Haber',
+        featured: Boolean(n.featured),
+        cleanDesc,
+        fullText,
+        link: sanitizeExternalUrl(n.externalLink || '#'),
+        pubDate: n.publishedAt,
+      };
+    });
 }
 
 const DEFAULT_FALLBACK_IMAGE =

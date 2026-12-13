@@ -1,0 +1,175 @@
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import {
+  content as defaultContent,
+  LOGO_SRC,
+  HERO_BG_SRC,
+  FB_PAGE_URL,
+  YOUTUBE_CHANNEL_URL,
+  CSV_DATA,
+  parseMembersCsv,
+  MemberUnion,
+  boardMembers as defaultBoardMembers,
+  supervisoryMembers as defaultSupervisoryMembers,
+  Lang,
+} from '../data';
+import {
+  CmsBrandOverrides,
+  CmsNewsItem,
+  CmsOverrides,
+  BoardMemberItem,
+  fetchPublicCmsData,
+} from '../services/cmsService';
+import { getCmsConnectionConfig } from '../config/cmsConfig';
+
+export const DEFAULT_PRESIDENT_PHOTO =
+  'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEizrzG1Ze2uWwh7H3GeviQsRohFxNQtRjnOmytAfZSSo4cof7hamTLhyam9OtWw_CPlLc2ghqepRSNRtGmt3EyHoohxL1EAZ3RWLX2Ymsj5Y0yt4UWcvP0rn7YxOe4tbCrhhJLy3e8l4mpb1mngOHd0GKI10M4FGk6rjTCaAL-3atNCfA/w640/PhotoshopExtension_Image%20(1).jpeg';
+
+export const DEFAULT_HERITAGE_BG =
+  'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg4kVPCpu6S7shyphenhyphenHxxoz9xZmXBicKRhU39D5i2OkEFHLW2KctnNNarA0x2b9v0BoHUh1cMhc8_pN2owhwyDfKxjwl-UZ5ZETG2v1QOdnIaYX4bSIqOmS3aBRqYielyLMOLtGei3Jq10hUgmXuhcl1h-XpYcCvK7IyNoFqg5zVv1O-v6fw/s1600/videosuda.gif';
+
+const DEFAULT_BRAND: Required<CmsBrandOverrides> = {
+  logoUrl: LOGO_SRC,
+  heroBgUrl: HERO_BG_SRC,
+  presidentPhotoUrl: DEFAULT_PRESIDENT_PHOTO,
+  heritageBgUrl: DEFAULT_HERITAGE_BG,
+  facebookUrl: FB_PAGE_URL,
+  youtubeUrl: YOUTUBE_CHANNEL_URL,
+  educationUrl: 'https://tdmymb-egitim.blogspot.com/',
+  kidsUrl: 'https://tdmymbcocuk.blogspot.com/',
+  statsBreeders: '5.856+',
+  statsBuffalo: '161.7K',
+  statsProvinces: '25',
+  statsEfficiency: '+%91',
+};
+
+function deepMerge<T extends Record<string, any>>(base: T, override?: Record<string, any>): T {
+  if (!override || typeof override !== 'object') return base;
+  const output: Record<string, any> = { ...base };
+  for (const key of Object.keys(override)) {
+    const val = override[key];
+    if (val === undefined || val === null) continue;
+    if (Array.isArray(val)) {
+      output[key] = val;
+    } else if (
+      typeof val === 'object' &&
+      typeof output[key] === 'object' &&
+      !Array.isArray(output[key])
+    ) {
+      output[key] = deepMerge(output[key], val);
+    } else if (val !== '') {
+      output[key] = val;
+    }
+  }
+  return output as T;
+}
+
+interface CmsContextValue {
+  overrides: CmsOverrides;
+  brand: Required<CmsBrandOverrides>;
+  getTranslatedContent: (lang: Lang) => any;
+  boardMembers: BoardMemberItem[];
+  supervisoryMembers: BoardMemberItem[];
+  cmsNews: CmsNewsItem[];
+  cmsMembers: MemberUnion[] | null;
+  formPublicUrl: string;
+  isCmsConnected: boolean;
+  refreshPublicCms: () => Promise<void>;
+  applyLocalPreviewOverrides: (next: CmsOverrides, nextNews?: CmsNewsItem[], nextMembers?: MemberUnion[]) => void;
+}
+
+const CmsContext = createContext<CmsContextValue | null>(null);
+
+export function CmsProvider({ children }: { children: React.ReactNode }) {
+  const [overrides, setOverrides] = useState<CmsOverrides>({});
+  const [cmsNews, setCmsNews] = useState<CmsNewsItem[]>([]);
+  const [cmsMembers, setCmsMembers] = useState<MemberUnion[] | null>(null);
+  const [formPublicUrl, setFormPublicUrl] = useState<string>(
+    () => getCmsConnectionConfig().googleFormUrl
+  );
+  const [isCmsConnected, setIsCmsConnected] = useState<boolean>(
+    () => Boolean(getCmsConnectionConfig().appsScriptUrl)
+  );
+
+  const refreshPublicCms = useCallback(async () => {
+    const cfg = getCmsConnectionConfig();
+    setIsCmsConnected(Boolean(cfg.appsScriptUrl));
+    if (cfg.googleFormUrl) setFormPublicUrl(cfg.googleFormUrl);
+
+    if (!cfg.appsScriptUrl) return;
+    const payload = await fetchPublicCmsData();
+    if (payload) {
+      setOverrides(payload.contentOverrides || {});
+      setCmsNews(Array.isArray(payload.news) ? payload.news : []);
+      if (Array.isArray(payload.members) && payload.members.length > 0) {
+        setCmsMembers(payload.members);
+      }
+      if (payload.formPublicUrl) {
+        setFormPublicUrl(payload.formPublicUrl);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshPublicCms();
+  }, [refreshPublicCms]);
+
+  const applyLocalPreviewOverrides = useCallback(
+    (next: CmsOverrides, nextNews?: CmsNewsItem[], nextMembers?: MemberUnion[]) => {
+      setOverrides(next);
+      if (nextNews) setCmsNews(nextNews);
+      if (nextMembers) setCmsMembers(nextMembers);
+    },
+    []
+  );
+
+  const brand = useMemo(
+    () => ({
+      ...DEFAULT_BRAND,
+      ...(overrides.brand || {}),
+    }),
+    [overrides.brand]
+  );
+
+  const getTranslatedContent = useCallback(
+    (lang: Lang) => deepMerge(defaultContent[lang], overrides[lang]),
+    [overrides]
+  );
+
+  const boardMembers = useMemo(
+    () =>
+      overrides.boardMembers && overrides.boardMembers.length > 0
+        ? overrides.boardMembers
+        : defaultBoardMembers,
+    [overrides.boardMembers]
+  );
+
+  const supervisoryMembers = useMemo(
+    () =>
+      overrides.supervisoryMembers && overrides.supervisoryMembers.length > 0
+        ? overrides.supervisoryMembers
+        : defaultSupervisoryMembers,
+    [overrides.supervisoryMembers]
+  );
+
+  const value: CmsContextValue = {
+    overrides,
+    brand,
+    getTranslatedContent,
+    boardMembers,
+    supervisoryMembers,
+    cmsNews,
+    cmsMembers: cmsMembers || parseMembersCsv(CSV_DATA),
+    formPublicUrl,
+    isCmsConnected,
+    refreshPublicCms,
+    applyLocalPreviewOverrides,
+  };
+
+  return <CmsContext.Provider value={value}>{children}</CmsContext.Provider>;
+}
+
+export function useCms() {
+  const ctx = useContext(CmsContext);
+  if (!ctx) throw new Error('useCms must be used inside CmsProvider');
+  return ctx;
+}

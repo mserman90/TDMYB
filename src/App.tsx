@@ -29,16 +29,11 @@ import {
   Download,
   Smile,
   Calculator,
+  Lock,
 } from 'lucide-react';
-import {
-  content,
-  HERO_BG_SRC,
-  FB_PAGE_URL,
-  YOUTUBE_CHANNEL_URL,
-  boardMembers,
-  supervisoryMembers,
-  Lang,
-} from './data';
+import { Lang } from './data';
+import { useCms } from './context/CmsContext';
+import { AdminPortal } from './components/AdminPortal';
 import {
   OfficialLogo,
   PresidentMessage,
@@ -105,11 +100,15 @@ const Navbar = ({
   lang,
   setLang,
   isScrolled,
+  educationUrl,
+  kidsUrl,
 }: {
   t: any;
   lang: Lang;
   setLang: (l: Lang) => void;
   isScrolled: boolean;
+  educationUrl: string;
+  kidsUrl: string;
 }) => {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -138,7 +137,7 @@ const Navbar = ({
             item === 'education' ? (
               <a
                 key={item}
-                href="https://tdmymb-egitim.blogspot.com/"
+                href={educationUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex flex-col items-center justify-center text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 transition-colors"
@@ -165,7 +164,7 @@ const Navbar = ({
 
         <div className="hidden xl:flex items-center gap-3 shrink-0">
           <a
-            href="https://tdmymbcocuk.blogspot.com/"
+            href={kidsUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-orange-500 via-pink-500 to-purple-600 text-white rounded-full font-bold text-xs shadow-md hover:shadow-lg hover:scale-105 transition-all border-2 border-white"
@@ -209,7 +208,7 @@ const Navbar = ({
           {MENU_ITEMS.map((item) => (
             <a
               key={item}
-              href={item === 'education' ? 'https://tdmymb-egitim.blogspot.com/' : `#${item}`}
+              href={item === 'education' ? educationUrl : `#${item}`}
               target={item === 'education' ? '_blank' : undefined}
               rel={item === 'education' ? 'noopener noreferrer' : undefined}
               onClick={() => setIsOpen(false)}
@@ -221,7 +220,7 @@ const Navbar = ({
             </a>
           ))}
           <a
-            href="https://tdmymbcocuk.blogspot.com/"
+            href={kidsUrl}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => setIsOpen(false)}
@@ -250,12 +249,43 @@ function downloadTextTemplate(filename: string, body: string) {
 }
 
 export default function App() {
+  const { brand, getTranslatedContent, boardMembers, supervisoryMembers, formPublicUrl } = useCms();
   const [lang, setLang] = useState<Lang>('tr');
   const [isScrolled, setIsScrolled] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [selectedUnionCity, setSelectedUnionCity] = useState<string>('');
+  const [isAdminOpen, setIsAdminOpen] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return (
+      window.location.hash === '#admin' ||
+      new URLSearchParams(window.location.search).get('admin') === '1'
+    );
+  });
 
-  const t = content[lang];
+  const t = getTranslatedContent(lang);
+
+  useEffect(() => {
+    const syncHash = () => {
+      if (window.location.hash === '#admin') {
+        setIsAdminOpen(true);
+      }
+    };
+    window.addEventListener('hashchange', syncHash);
+    return () => window.removeEventListener('hashchange', syncHash);
+  }, []);
+
+  const openAdminPortal = useCallback(() => {
+    window.history.replaceState(null, '', '#admin');
+    setIsAdminOpen(true);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const closeAdminPortal = useCallback(() => {
+    if (window.location.hash === '#admin') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    setIsAdminOpen(false);
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -279,14 +309,25 @@ export default function App() {
     document.getElementById('members')?.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
+  if (isAdminOpen) {
+    return <AdminPortal onClosePortal={closeAdminPortal} />;
+  }
+
   return (
     <div className="font-sans text-gray-800 selection:bg-emerald-100 overflow-x-hidden min-h-screen">
-      <Navbar lang={lang} setLang={setLang} t={t} isScrolled={isScrolled} />
+      <Navbar
+        lang={lang}
+        setLang={setLang}
+        t={t}
+        isScrolled={isScrolled}
+        educationUrl={brand.educationUrl}
+        kidsUrl={brand.kidsUrl}
+      />
       <main>
         <section
           id="home"
           className="relative pt-28 pb-16 lg:pt-36 bg-cover bg-center"
-          style={{ backgroundImage: `url(${HERO_BG_SRC})` }}
+          style={{ backgroundImage: `url(${brand.heroBgUrl})` }}
         >
           <div className="absolute inset-0 bg-gradient-to-b from-white/90 via-white/70 to-white/95"></div>
           <div className="container mx-auto px-4 relative z-10">
@@ -325,10 +366,10 @@ export default function App() {
 
             <div className="mt-14 grid grid-cols-2 lg:grid-cols-4 gap-4">
               {[
-                { i: Users, v: '5.856+', l: t.stats.breeders },
-                { i: OfficialLogo, v: '161.7K', l: t.stats.buffalo },
-                { i: MapPin, v: '25', l: t.stats.provinces },
-                { i: BarChart3, v: '+%91', l: t.stats.efficiency },
+                { i: Users, v: brand.statsBreeders, l: t.stats.breeders },
+                { i: OfficialLogo, v: brand.statsBuffalo, l: t.stats.buffalo },
+                { i: MapPin, v: brand.statsProvinces, l: t.stats.provinces },
+                { i: BarChart3, v: brand.statsEfficiency, l: t.stats.efficiency },
               ].map((s, i) => (
                 <div
                   key={i}
@@ -362,7 +403,7 @@ export default function App() {
                 return isEducation ? (
                   <a
                     key={i}
-                    href="https://tdmymb-egitim.blogspot.com/"
+                    href={brand.educationUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-6 border border-gray-200 bg-white rounded-xl hover:shadow-lg transition-all block group hover:border-emerald-300"
@@ -564,7 +605,7 @@ export default function App() {
               <p className="text-sm text-slate-400 leading-relaxed mb-4">{t.footer.slogan}</p>
               <div className="flex gap-3">
                 <a
-                  href={FB_PAGE_URL}
+                  href={brand.facebookUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="TDMYMB Resmi Facebook Sayfası"
@@ -573,7 +614,7 @@ export default function App() {
                   <Facebook size={18} />
                 </a>
                 <a
-                  href={YOUTUBE_CHANNEL_URL}
+                  href={brand.youtubeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="TDMYMB Resmi YouTube Kanalı"
@@ -693,8 +734,29 @@ export default function App() {
             </div>
           </div>
 
-          <div className="pt-8 border-t border-slate-800 text-center text-xs text-slate-400 pb-10">
-            {t.footer.copyright}
+          <div className="pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400 pb-10">
+            <span>{t.footer.copyright}</span>
+            <div className="flex flex-wrap items-center gap-3">
+              {formPublicUrl && (
+                <a
+                  href={formPublicUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-slate-300 hover:text-emerald-400 transition-colors"
+                >
+                  <FileText size={13} />
+                  Google Form Haber Girişi
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={openAdminPortal}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-800 text-slate-200 hover:text-white border border-slate-700 transition-colors cursor-pointer"
+              >
+                <Lock size={12} />
+                Yetkili Girişi (Google CMS)
+              </button>
+            </div>
           </div>
         </div>
       </footer>

@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect, memo } from 'react';
 import { Search, User, Phone, MapPin, Globe, Mail, X } from 'lucide-react';
 import { CSV_DATA, MemberUnion, parseMembersCsv } from '../data';
+import { useCms } from '../context/CmsContext';
 
 interface MembersProps {
   t: any;
@@ -13,9 +14,17 @@ const MEMBERS_CACHE_KEY = 'tdmymb_members_csv_v2';
 const MEMBERS_CACHE_TTL = 60 * 60 * 1000; // 1 hour
 
 export const Members = memo(({ t, externalCityFilter }: MembersProps) => {
+  const { cmsMembers, isCmsConnected } = useCms();
   const [searchTerm, setSearchTerm] = useState('');
   const [membersData, setMembersData] = useState<MemberUnion[]>(() => parseMembersCsv(CSV_DATA));
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (isCmsConnected && cmsMembers && cmsMembers.length > 0) {
+      setMembersData(cmsMembers);
+      setLoading(false);
+    }
+  }, [isCmsConnected, cmsMembers]);
 
   useEffect(() => {
     if (externalCityFilter) {

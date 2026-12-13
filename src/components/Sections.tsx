@@ -8,10 +8,11 @@ import {
   Newspaper,
   Youtube,
 } from 'lucide-react';
-import { LOGO_SRC, FB_PAGE_URL, YOUTUBE_CHANNEL_URL } from '../data';
+import { useCms } from '../context/CmsContext';
 import { CleanNewsItem, fetchSectorPressNews } from '../services/newsService';
 
 export const OfficialLogo = memo(({ className = 'w-12 h-12' }: { className?: string }) => {
+  const { brand } = useCms();
   const [imgError, setImgError] = useState(false);
   if (imgError)
     return (
@@ -32,8 +33,9 @@ export const OfficialLogo = memo(({ className = 'w-12 h-12' }: { className?: str
     );
   return (
     <img
-      src={LOGO_SRC}
+      src={brand.logoUrl}
       alt="TDMYMB Resmi Logosu"
+      referrerPolicy="no-referrer"
       className={`${className} object-contain`}
       onError={() => setImgError(true)}
     />
@@ -41,7 +43,9 @@ export const OfficialLogo = memo(({ className = 'w-12 h-12' }: { className?: str
 });
 OfficialLogo.displayName = 'OfficialLogo';
 
-export const PresidentMessage = memo(({ t }: { t: any }) => (
+export const PresidentMessage = memo(({ t }: { t: any }) => {
+  const { brand } = useCms();
+  return (
   <section className="py-16 bg-white border-b border-gray-100">
     <div className="container mx-auto px-4">
       <div className="flex flex-col md:flex-row items-center gap-8 md:gap-16 max-w-6xl mx-auto">
@@ -50,8 +54,9 @@ export const PresidentMessage = memo(({ t }: { t: any }) => (
             <div className="absolute inset-0 bg-emerald-500 rounded-full blur opacity-20 group-hover:opacity-40 transition-opacity duration-500"></div>
             <div className="w-48 h-48 md:w-64 md:h-64 bg-gray-50 rounded-full flex items-center justify-center border-4 border-white shadow-xl overflow-hidden relative z-10">
               <img
-                src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEizrzG1Ze2uWwh7H3GeviQsRohFxNQtRjnOmytAfZSSo4cof7hamTLhyam9OtWw_CPlLc2ghqepRSNRtGmt3EyHoohxL1EAZ3RWLX2Ymsj5Y0yt4UWcvP0rn7YxOe4tbCrhhJLy3e8l4mpb1mngOHd0GKI10M4FGk6rjTCaAL-3atNCfA/w640/PhotoshopExtension_Image%20(1).jpeg"
+                src={brand.presidentPhotoUrl}
                 alt={t.president_msg.name}
+                referrerPolicy="no-referrer"
                 loading="lazy"
                 decoding="async"
                 className="w-full h-full object-cover object-top transform group-hover:scale-105 transition-transform duration-700"
@@ -87,7 +92,8 @@ export const PresidentMessage = memo(({ t }: { t: any }) => (
       </div>
     </div>
   </section>
-));
+  );
+});
 PresidentMessage.displayName = 'PresidentMessage';
 
 export const FAQ = memo(({ t }: { t: any }) => {
@@ -158,6 +164,7 @@ export const FAQ = memo(({ t }: { t: any }) => {
 FAQ.displayName = 'FAQ';
 
 export const HeritageBanner = memo(({ quote }: { quote: string }) => {
+  const { brand } = useCms();
   return (
     <section className="py-16 bg-white overflow-hidden">
       <div className="container mx-auto px-4 flex justify-center">
@@ -165,8 +172,7 @@ export const HeritageBanner = memo(({ quote }: { quote: string }) => {
           <div
             className="absolute inset-0 bg-cover bg-center transition-transform duration-1000 group-hover:scale-105"
             style={{
-              backgroundImage:
-                'url("https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg4kVPCpu6S7shyphenhyphenHxxoz9xZmXBicKRhU39D5i2OkEFHLW2KctnNNarA0x2b9v0BoHUh1cMhc8_pN2owhwyDfKxjwl-UZ5ZETG2v1QOdnIaYX4bSIqOmS3aBRqYielyLMOLtGei3Jq10hUgmXuhcl1h-XpYcCvK7IyNoFqg5zVv1O-v6fw/s1600/videosuda.gif")',
+              backgroundImage: `url("${brand.heritageBgUrl}")`,
             }}
           ></div>
           <div className="absolute inset-0 bg-emerald-900/45 backdrop-blur-[2px]"></div>
@@ -188,6 +194,7 @@ export const HeritageBanner = memo(({ quote }: { quote: string }) => {
 HeritageBanner.displayName = 'HeritageBanner';
 
 export const SocialMediaSection = memo(({ t, lang }: { t: any; lang: string }) => {
+  const { brand } = useCms();
   const [news, setNews] = useState<CleanNewsItem[]>([]);
   const [loadingNews, setLoadingNews] = useState(true);
   const locale = lang === 'en' ? 'en-US' : 'tr-TR';
@@ -243,7 +250,7 @@ export const SocialMediaSection = memo(({ t, lang }: { t: any; lang: string }) =
             <div className="w-full max-w-[450px] min-h-[450px] bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden mx-auto">
               <div
                 className="fb-page"
-                data-href={FB_PAGE_URL}
+                data-href={brand.facebookUrl}
                 data-tabs="timeline,events,messages"
                 data-width="450"
                 data-height="450"
@@ -252,9 +259,9 @@ export const SocialMediaSection = memo(({ t, lang }: { t: any; lang: string }) =
                 data-hide-cover="false"
                 data-show-facepile="true"
               >
-                <blockquote cite={FB_PAGE_URL} className="fb-xfbml-parse-ignore p-6 text-center">
+                <blockquote cite={brand.facebookUrl} className="fb-xfbml-parse-ignore p-6 text-center">
                   <a
-                    href={FB_PAGE_URL}
+                    href={brand.facebookUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-emerald-700 font-bold hover:underline"
@@ -272,7 +279,7 @@ export const SocialMediaSection = memo(({ t, lang }: { t: any; lang: string }) =
             </h3>
 
             <a
-              href={YOUTUBE_CHANNEL_URL}
+              href={brand.youtubeUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full max-w-[450px] h-[450px] bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden mx-auto flex flex-col hover:shadow-md transition-shadow group"
