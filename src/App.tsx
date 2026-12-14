@@ -29,7 +29,6 @@ import {
   Download,
   Smile,
   Calculator,
-  Lock,
 } from 'lucide-react';
 import { Lang } from './data';
 import { useCms } from './context/CmsContext';
@@ -249,7 +248,7 @@ function downloadTextTemplate(filename: string, body: string) {
 }
 
 export default function App() {
-  const { brand, getTranslatedContent, boardMembers, supervisoryMembers, formPublicUrl } = useCms();
+  const { brand, getTranslatedContent, boardMembers, supervisoryMembers } = useCms();
   const [lang, setLang] = useState<Lang>('tr');
   const [isScrolled, setIsScrolled] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -279,6 +278,17 @@ export default function App() {
     setIsAdminOpen(true);
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
+
+  useEffect(() => {
+    const handleShortcut = (e: KeyboardEvent) => {
+      if (e.altKey && e.shiftKey && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        openAdminPortal();
+      }
+    };
+    window.addEventListener('keydown', handleShortcut);
+    return () => window.removeEventListener('keydown', handleShortcut);
+  }, [openAdminPortal]);
 
   const closeAdminPortal = useCallback(() => {
     if (window.location.hash === '#admin') {
@@ -749,25 +759,6 @@ export default function App() {
               >
                 Kullanım Koşulları
               </a>
-              {formPublicUrl && (
-                <a
-                  href={formPublicUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-slate-300 hover:text-emerald-400 transition-colors"
-                >
-                  <FileText size={13} />
-                  Google Form Haber Girişi
-                </a>
-              )}
-              <button
-                type="button"
-                onClick={openAdminPortal}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-800 text-slate-200 hover:text-white border border-slate-700 transition-colors cursor-pointer"
-              >
-                <Lock size={12} />
-                Yetkili Girişi (Google CMS)
-              </button>
             </div>
           </div>
         </div>

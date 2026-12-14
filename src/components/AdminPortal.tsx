@@ -80,6 +80,8 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
 
   const [connConfig, setConnConfig] = useState(() => getCmsConnectionConfig());
   const [session, setSession] = useState<CmsAuthSession | null>(() => getStoredSession());
+  const [authVerified, setAuthVerified] = useState(false);
+  const [showAdvancedConn, setShowAdvancedConn] = useState(false);
   const [activeTab, setActiveTab] = useState<AdminTab>('news');
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState('');
@@ -147,22 +149,23 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
           setSession(updatedSession);
           storeSession(updatedSession);
           saveCmsConnectionConfig({
-            googleFormUrl: data.resources.formPublicUrl || '',
             driveFolderUrl: data.resources.driveFolderUrl || '',
           });
         }
+        setAuthVerified(true);
       } catch (err: any) {
         const msg = err?.message || 'Yönetim verileri yüklenemedi.';
         setAuthError(msg);
-        if (/oturum|token/i.test(msg)) {
+        if (!authVerified || /oturum|token|yetkili|bulunmuyor|geçersiz/i.test(msg)) {
           storeSession(null);
           setSession(null);
+          setAuthVerified(false);
         }
       } finally {
         setAuthLoading(false);
       }
     },
-    [brand, boardMembers, supervisoryMembers]
+    [authVerified, brand, boardMembers, supervisoryMembers]
   );
 
   useEffect(() => {
@@ -193,8 +196,10 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
                 response.credential,
                 connConfig.appsScriptUrl
               );
+              setAuthVerified(true);
               setSession(verified);
             } catch (err: any) {
+              setAuthVerified(false);
               setAuthError(err?.message || 'Google oturumu doğrulanamadı.');
             } finally {
               setAuthLoading(false);
@@ -224,6 +229,7 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
   const handleLogout = () => {
     storeSession(null);
     setSession(null);
+    setAuthVerified(false);
     (window as any).google?.accounts?.id?.disableAutoSelect();
   };
 
@@ -462,11 +468,17 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
       )}
 
       {/* Unauthenticated Login & Connection Setup View */}
-      {!session ? (
+      {!session || !authVerified ? (
         <div className="container mx-auto px-4 py-10 max-w-4xl">
-          <div className="grid md:grid-cols-12 gap-6">
+          <div className="grid md:grid-cols-12 gap-6 justify-center">
             {/* Google Sign-In Card */}
-            <div className="md:col-span-6 bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8 flex flex-col justify-between">
+            <div
+              className={`${
+                !connConfig.appsScriptUrl || !connConfig.googleClientId || showAdvancedConn
+                  ? 'md:col-span-6'
+                  : 'md:col-span-8 md:col-start-3'
+              } bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8 flex flex-col justify-between`}
+            >
               <div>
                 <span className="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold uppercase mb-3">
                   Yetkili Girişi
@@ -489,7 +501,7 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
 
                 {connConfig.appsScriptUrl && connConfig.googleClientId ? (
                   <div className="flex flex-col items-center justify-center py-6 bg-slate-50 rounded-xl border border-slate-200">
-                    {authLoading ? (
+                    {authLoading || (session && !authVerified) ? (
                       <div className="text-sm font-semibold text-emerald-700">
                         Google oturumu doğrulanıyor...
                       </div>
@@ -505,89 +517,73 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
                 )}
               </div>
 
-              {connConfig.googleFormUrl && (
-                <div className="mt-6 pt-5 border-t border-gray-100">
-                  <a
-                    href={connConfig.googleFormUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-2.5 px-4 bg-purple-50 hover:bg-purple-100 text-purple-900 font-bold text-xs rounded-xl border border-purple-200 flex items-center justify-center gap-2 transition-colors"
+              {connConfig.appsScriptUrl && connConfig.googleClientId && (
+                <div className="mt-6 pt-4 border-t border-gray-100 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setShowAdvancedConn((p) => !p)}
+                    className="text-xs text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
                   >
-                    <FileText size={15} />
-                    Google Form ile Hızlı Haber/Duyuru Gönder
-                    <ExternalLink size={13} />
-                  </a>
+                    {showAdvancedConn ? 'Bağlantı ayarlarını gizle' : 'Gelişmiş bağlantı ayarları'}
+                  </button>
                 </div>
               )}
             </div>
 
             {/* Connection Settings Card */}
-            <div className="md:col-span-6 bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8">
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-                <Settings size={18} className="text-emerald-600" />
-                Google Altyapı Bağlantı Ayarları
-              </h3>
-              <p className="text-xs text-gray-500 mb-5 leading-relaxed">
-                Depodaki <code>google-apps-script/Code.gs</code> kodunu Google E-Tablonuza ekleyip{' '}
-                <code>setupTDMYMBCMS()</code> çalıştırdıktan sonra aldığınız bilgileri buraya girin.
-              </p>
+            {(!connConfig.appsScriptUrl || !connConfig.googleClientId || showAdvancedConn) && (
+              <div className="md:col-span-6 bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8">
+                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
+                  <Settings size={18} className="text-emerald-600" />
+                  Google Altyapı Bağlantı Ayarları
+                </h3>
+                <p className="text-xs text-gray-500 mb-5 leading-relaxed">
+                  Depodaki <code>google-apps-script/Code.gs</code> kodunu Google E-Tablonuza ekleyip{' '}
+                  <code>setupTDMYMBCMS()</code> çalıştırdıktan sonra aldığınız bilgileri buraya girin.
+                </p>
 
-              <form onSubmit={handleSaveConnectionSettings} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">
-                    Google Apps Script Web Uygulaması URL
-                  </label>
-                  <input
-                    type="url"
-                    required
-                    placeholder="https://script.google.com/macros/s/.../exec"
-                    value={connConfig.appsScriptUrl}
-                    onChange={(e) =>
-                      setConnConfig((p) => ({ ...p, appsScriptUrl: e.target.value }))
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs bg-gray-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none"
-                  />
-                </div>
+                <form onSubmit={handleSaveConnectionSettings} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-gray-700 mb-1">
+                      Google Apps Script Web Uygulaması URL
+                    </label>
+                    <input
+                      type="url"
+                      required
+                      placeholder="https://script.google.com/macros/s/.../exec"
+                      value={connConfig.appsScriptUrl}
+                      onChange={(e) =>
+                        setConnConfig((p) => ({ ...p, appsScriptUrl: e.target.value }))
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs bg-gray-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none"
+                    />
+                  </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">
-                    Google OAuth 2.0 Client ID
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="1234567890-xxxx.apps.googleusercontent.com"
-                    value={connConfig.googleClientId}
-                    onChange={(e) =>
-                      setConnConfig((p) => ({ ...p, googleClientId: e.target.value }))
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs bg-gray-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none"
-                  />
-                </div>
+                  <div>
+                    <label className="block text-xs font-bold text-gray-700 mb-1">
+                      Google OAuth 2.0 Client ID
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="1234567890-xxxx.apps.googleusercontent.com"
+                      value={connConfig.googleClientId}
+                      onChange={(e) =>
+                        setConnConfig((p) => ({ ...p, googleClientId: e.target.value }))
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs bg-gray-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none"
+                    />
+                  </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">
-                    Google Form URL (Opsiyonel)
-                  </label>
-                  <input
-                    type="url"
-                    placeholder="https://docs.google.com/forms/d/e/.../viewform"
-                    value={connConfig.googleFormUrl}
-                    onChange={(e) =>
-                      setConnConfig((p) => ({ ...p, googleFormUrl: e.target.value }))
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs bg-gray-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full py-2.5 px-4 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded-xl shadow-sm transition-colors cursor-pointer"
-                >
-                  Bağlantı Ayarlarını Kaydet
-                </button>
-              </form>
-            </div>
+                  <button
+                    type="submit"
+                    className="w-full py-2.5 px-4 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded-xl shadow-sm transition-colors cursor-pointer"
+                  >
+                    Bağlantı Ayarlarını Kaydet
+                  </button>
+                </form>
+              </div>
+            )}
           </div>
         </div>
       ) : (

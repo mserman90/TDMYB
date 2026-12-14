@@ -14,9 +14,8 @@
  * 6. Çıkan Web Uygulaması URL'sini site yönetim paneline (#admin) yapıştırın.
  */
 
-// İsteğe bağlı güvenlik: Google Cloud Console'dan aldığınız OAuth Client ID'yi buraya yazarsanız
-// token doğrulaması yalnızca sizin uygulamanızdan gelen oturumları kabul eder.
-var EXPECTED_GOOGLE_CLIENT_ID = '';
+// Google Cloud Console'dan alınan OAuth Client ID — token doğrulaması yalnızca bu uygulamadan gelen oturumları kabul eder.
+var EXPECTED_GOOGLE_CLIENT_ID = '642018111702-dih36icbnh6di03ob3rqs3jbv88k34na.apps.googleusercontent.com';
 
 var SHEET_NAMES = {
   CONTENT: 'Site_Icerik',
@@ -175,11 +174,9 @@ function onFormSubmitHandler(e) {
     .trim()
     .toLowerCase();
 
-  // E-posta toplanıyorsa yetkili listesinde olup olmadığını kontrol et
-  var status = 'published';
-  if (submitterEmail && !isAuthorizedEmail_(ss, submitterEmail)) {
-    status = 'draft'; // Yetkisiz gönderimler güvenlik gereği taslak olarak bekler
-  }
+  // Yalnızca Yetkili_Kullanicilar listesinde yer alan doğrulanmış e-postalar otomatik yayınlanır
+  var status =
+    submitterEmail && isAuthorizedEmail_(ss, submitterEmail) ? 'published' : 'draft';
 
   var title = ((nv['Haber / Duyuru Başlığı'] || [''])[0] || '').toString().trim();
   if (!title) return;
@@ -418,14 +415,12 @@ function getResourceLinks_(ss) {
 
 function getPublicPayload_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var settingsSheet = ss.getSheetByName(SHEET_NAMES.SETTINGS);
   return {
     ok: true,
     updatedAt: new Date().toISOString(),
     contentOverrides: readSiteContentJson_(ss),
     news: readNewsRows_(ss, false),
     members: readMembersRows_(ss),
-    formPublicUrl: settingsSheet ? getSetting_(settingsSheet, 'formPublicUrl') : '',
   };
 }
 
