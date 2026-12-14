@@ -22,6 +22,8 @@ import {
   Edit3,
   Copy,
   Check,
+  MapPin,
+  Lock,
 } from 'lucide-react';
 import {
   CmsAdminUser,
@@ -49,8 +51,15 @@ import {
 import { useCms } from '../context/CmsContext';
 import { content as defaultContent, Lang, MemberUnion } from '../data';
 import { MediaEmbed } from './MediaEmbed';
+import { AdminProvinceTab } from './AdminProvinceTab';
+import { AdminPermissionsTab } from './AdminPermissionsTab';
+import {
+  canAccessProvinceNews,
+  getEffectivePermissions,
+} from '../utils/permissions';
+import { cityToSlug } from '../utils/unionSlug';
 
-type AdminTab = 'news' | 'content' | 'members' | 'admins' | 'setup';
+type AdminTab = 'news' | 'province' | 'content' | 'members' | 'admins' | 'setup';
 
 interface AdminPortalProps {
   onClosePortal: () => void;
@@ -66,6 +75,7 @@ const EMPTY_NEWS: Omit<CmsNewsItem, 'id' | 'publishedAt'> = {
   externalLink: '',
   featured: true,
   status: 'published',
+  targetProvince: '',
 };
 
 export function AdminPortal({ onClosePortal }: AdminPortalProps) {
@@ -138,6 +148,7 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
             data.contentOverrides?.supervisoryMembers?.length
               ? data.contentOverrides.supervisoryMembers
               : supervisoryMembers,
+          provinces: data.contentOverrides?.provinces || {},
         };
         setDraftOverrides(mergedOverrides);
         if (data.members && data.members.length > 0) {
@@ -145,10 +156,15 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
         }
         setAdminsDraft(data.admins || []);
 
+        const nextSession: CmsAuthSession = {
+          ...activeSession,
+          role: data.user?.role || activeSession.role,
+          permissions: data.user?.permissions || activeSession.permissions,
+          resources: data.resources || activeSession.resources,
+        };
+        setSession(nextSession);
+        storeSession(nextSession);
         if (data.resources) {
-          const updatedSession = { ...activeSession, resources: data.resources };
-          setSession(updatedSession);
-          storeSession(updatedSession);
           saveCmsConnectionConfig({
             googleFormUrl: data.resources.formPublicUrl || '',
             driveFolderUrl: data.resources.driveFolderUrl || '',
@@ -394,6 +410,38 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
 
   const currentLangObj = (draftOverrides[editLang] || defaultContent[editLang]) as any;
   const currentBrand = { ...brand, ...(draftOverrides.brand || {}) };
+  const isAdmin = session?.role === 'admin';
+  const perms = getEffectivePermissions(session);
+
+  const visibleTabs = (
+    [
+      { id: 'news' as const, label: 'Haber, Duyuru & Medya', icon: Newspaper, allowed: isAdmin || perms.pages.news },
+      { id: 'province' as const, label: 'İl Sayfaları CMS', icon: MapPin, allowed: isAdmin || perms.pages.provincePages },
+      { id: 'content' as const, label: 'Merkez Sayfa İçerikleri', icon: LayoutTemplate, allowed: isAdmin || perms.pages.centralHome },
+      { id: 'members' as const, label: 'Üye İl Birlikleri', icon: Users, allowed: isAdmin || (perms.scope === 'central' && perms.pages.membersDirectory) },
+      { id: 'admins' as const, label: 'Yetkili & İzin Yönetimi', icon: Shield, allowed: isAdmin },
+      { id: 'setup' as const, label: 'Bağlantı & Dışa Aktar', icon: Settings, allowed: true },
+    ]
+  ).filter((t) => t.allowed);
+
+  useEffect(() => {
+    if (!authVerified || visibleTabs.length === 0) return;
+    if (!visibleTabs.some((t) => t.id === activeTab)) {
+      const preferred = visibleTabs.find((t) => t.id === 'province') || visibleTabs[0];
+      setActiveTab(preferred.id);
+    }
+  }, [authVerified, activeTab, visibleTabs.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!isAdmin && !perms.provinces.includes('*') && perms.provinces.length > 0 && !newsForm.targetProvince) {
+      setNewsForm((p) => ({ ...p, targetProvince: perms.provinces[0] }));
+    }
+  }, [isAdmin, perms.provinces, newsForm.targetProvince]);
+
+  const visibleNewsList =
+    isAdmin || perms.provinces.includes('*')
+      ? newsList
+      : newsList.filter((item) => canAccessProvinceNews(perms, item.targetProvince));
 
   const permanentConfigSnippet = `export const DEFAULT_CMS_CONFIG: CmsConnectionConfig = {
   appsScriptUrl: '${connConfig.appsScriptUrl}',
@@ -656,21 +704,32 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
             )}
           </div>
 
+          {/* Non-Admin Permission Scope Summary */}
+          {!isAdmin && (
+            <div className="mb-5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <strong>Yetki Seviyeniz:</strong>{' '}
+                {perms.scope === 'province' ? 'İl Birliği Yetkilisi' : 'Merkez Editörü'} &bull;{' '}
+                <strong>Yetkili İller:</strong>{' '}
+                {perms.provinces.includes('*')
+                  ? 'Tüm İller'
+                  : perms.provinces.length > 0
+                    ? perms.provinces.join(', ')
+                    : 'Tanımlanmamış'}
+              </div>
+              <span className="text-[11px] text-emerald-700 font-semibold">
+                Yalnızca sistem yöneticisinin açtığı sayfa ve alanları düzenleyebilirsiniz.
+              </span>
+            </div>
+          )}
+
           {/* Accessible Tabs Navigation */}
           <div
             role="tablist"
             aria-label="Yönetim Paneli Sekmeleri"
             className="flex overflow-x-auto gap-1 bg-white p-1.5 rounded-2xl border border-gray-200 shadow-sm mb-6"
           >
-            {(
-              [
-                { id: 'news', label: 'Haber, Duyuru & Medya', icon: Newspaper },
-                { id: 'content', label: 'Tüm Site İçerikleri', icon: LayoutTemplate },
-                { id: 'members', label: 'Üye İl Birlikleri', icon: Users },
-                { id: 'admins', label: 'Yetkili Kullanıcılar', icon: Shield },
-                { id: 'setup', label: 'Bağlantı & Dışa Aktar', icon: Settings },
-              ] as const
-            ).map((tab) => {
+            {visibleTabs.map((tab) => {
               const Icon = tab.icon;
               const selected = activeTab === tab.id;
               return (
@@ -705,12 +764,23 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
                   <h2 className="font-bold text-lg text-gray-900">
                     {editingNewsId ? 'Haberi / Duyuruyu Düzenle' : 'Yeni Haber / Duyuru Ekle'}
                   </h2>
+                  {!isAdmin && !perms.fields.newsPublish && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
+                      <Lock size={10} /> Salt Okunur
+                    </span>
+                  )}
                   {editingNewsId && (
                     <button
                       type="button"
                       onClick={() => {
                         setEditingNewsId(null);
-                        setNewsForm(EMPTY_NEWS);
+                        setNewsForm({
+                          ...EMPTY_NEWS,
+                          targetProvince:
+                            !isAdmin && !perms.provinces.includes('*') && perms.provinces[0]
+                              ? perms.provinces[0]
+                              : '',
+                        });
                       }}
                       className="text-xs font-bold text-gray-500 hover:text-gray-800 cursor-pointer"
                     >
@@ -718,6 +788,34 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
                     </button>
                   )}
                 </div>
+
+                <fieldset disabled={!isAdmin && !perms.fields.newsPublish} className="space-y-4 disabled:opacity-60">
+                  <div>
+                    <label className="block text-xs font-bold text-gray-700 mb-1">
+                      Hedef Sayfa / İl Birliği
+                    </label>
+                    <select
+                      value={newsForm.targetProvince || ''}
+                      onChange={(e) => setNewsForm((p) => ({ ...p, targetProvince: e.target.value }))}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none"
+                    >
+                      {(isAdmin || perms.provinces.includes('*')) && (
+                        <option value="">Merkez Birliği (Genel / Tüm Site)</option>
+                      )}
+                      {membersDraft
+                        .filter(
+                          (m) =>
+                            isAdmin ||
+                            perms.provinces.includes('*') ||
+                            perms.provinces.some((p) => cityToSlug(p) === cityToSlug(m.city))
+                        )
+                        .map((m) => (
+                          <option key={m.city} value={m.city}>
+                            {m.city} İl Birliği Sayfası
+                          </option>
+                        ))}
+                    </select>
+                  </div>
 
                 <div>
                   <label className="block text-xs font-bold text-gray-700 mb-1">
@@ -902,7 +1000,7 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
 
                 <button
                   type="submit"
-                  disabled={busyAction}
+                  disabled={busyAction || (!isAdmin && !perms.fields.newsPublish)}
                   className="w-full py-3 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white font-bold text-sm rounded-xl shadow-md flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Save size={17} />
@@ -912,21 +1010,21 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
                     ? 'Değişiklikleri Kaydet'
                     : 'Haberi Yayınla'}
                 </button>
+                </fieldset>
               </form>
 
               {/* Existing News List */}
               <div className="lg:col-span-6 bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
                 <h2 className="font-bold text-lg text-gray-900 mb-4">
-                  Kayıtlı Haberler ve Duyurular ({newsList.length})
+                  Kayıtlı Haberler ve Duyurular ({visibleNewsList.length})
                 </h2>
-                {newsList.length === 0 ? (
+                {visibleNewsList.length === 0 ? (
                   <p className="text-sm text-gray-500 py-8 text-center">
-                    Henüz CMS üzerinden eklenmiş haber yok. Soldaki formdan veya Google Form’dan
-                    ilk haberi ekleyebilirsiniz.
+                    Henüz yetkili alanınız için eklenmiş haber yok.
                   </p>
                 ) : (
                   <div className="space-y-3 max-h-[750px] overflow-y-auto pr-1">
-                    {newsList.map((item) => (
+                    {visibleNewsList.map((item) => (
                       <div
                         key={item.id}
                         className="p-4 rounded-xl border border-gray-100 bg-slate-50/70 flex gap-3 items-start"
@@ -944,6 +1042,11 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
                             <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
                               {item.category}
                             </span>
+                            {item.targetProvince && (
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-100 text-purple-800">
+                                {item.targetProvince}
+                              </span>
+                            )}
                             <span
                               className={`text-[10px] font-bold px-2 py-0.5 rounded ${
                                 item.status === 'published'
@@ -963,34 +1066,39 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
                           <p className="text-xs text-gray-500 line-clamp-2 mt-0.5">
                             {item.summary || item.content}
                           </p>
-                          <div className="flex gap-2 mt-2.5">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setEditingNewsId(item.id);
-                                setNewsForm({
-                                  title: item.title,
-                                  summary: item.summary,
-                                  content: item.content,
-                                  category: item.category,
-                                  imageUrl: item.imageUrl,
-                                  videoUrl: item.videoUrl,
-                                  externalLink: item.externalLink,
-                                  featured: item.featured,
-                                  status: item.status,
-                                });
-                              }}
-                              className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:underline cursor-pointer"
-                            >
-                              <Edit3 size={12} /> Düzenle
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteNews(item.id)}
-                              className="inline-flex items-center gap-1 text-xs font-bold text-red-600 hover:underline cursor-pointer"
-                            >
-                              <Trash2 size={12} /> Sil
-                            </button>
+                          <div className="flex gap-3 mt-2.5">
+                            {(isAdmin || perms.fields.newsPublish) && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingNewsId(item.id);
+                                  setNewsForm({
+                                    title: item.title,
+                                    summary: item.summary,
+                                    content: item.content,
+                                    category: item.category,
+                                    imageUrl: item.imageUrl,
+                                    videoUrl: item.videoUrl,
+                                    externalLink: item.externalLink,
+                                    featured: item.featured,
+                                    status: item.status,
+                                    targetProvince: item.targetProvince || '',
+                                  });
+                                }}
+                                className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:underline cursor-pointer"
+                              >
+                                <Edit3 size={12} /> Düzenle
+                              </button>
+                            )}
+                            {(isAdmin || perms.fields.newsDelete) && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteNews(item.id)}
+                                className="inline-flex items-center gap-1 text-xs font-bold text-red-600 hover:underline cursor-pointer"
+                              >
+                                <Trash2 size={12} /> Sil
+                              </button>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -999,6 +1107,40 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
                 )}
               </div>
             </div>
+          )}
+
+          {/* TAB 1B: PROVINCIAL UNION SUBPAGES CMS */}
+          {activeTab === 'province' && (
+            <AdminProvinceTab
+              idToken={session.idToken}
+              perms={perms}
+              isAdmin={Boolean(isAdmin)}
+              membersDraft={membersDraft}
+              draftOverrides={draftOverrides}
+              uploadingTarget={uploadingTarget}
+              onDriveUpload={handleDriveUpload}
+              onSaved={(slug, nextOverride, updatedMember) => {
+                const nextOverrides: CmsOverrides = nextOverride
+                  ? {
+                      ...draftOverrides,
+                      provinces: {
+                        ...(draftOverrides.provinces || {}),
+                        [slug]: nextOverride,
+                      },
+                    }
+                  : draftOverrides;
+                const nextMembers = updatedMember
+                  ? membersDraft.map((m) =>
+                      cityToSlug(m.city) === slug ? updatedMember : m
+                    )
+                  : membersDraft;
+                setDraftOverrides(nextOverrides);
+                setMembersDraft(nextMembers);
+                applyLocalPreviewOverrides(nextOverrides, undefined, nextMembers);
+                refreshPublicCms();
+              }}
+              onToast={showToast}
+            />
           )}
 
           {/* TAB 2: ALL SITE CONTENT FIELDS */}
@@ -1046,10 +1188,17 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
 
               {/* 1. Brand, Images & Hero Counters */}
               <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-4">
-                <h3 className="font-bold text-lg text-gray-900 border-b border-gray-100 pb-2">
-                  1. Marka Görselleri, Linkler ve Ana Sayfa Sayaçları (Ortak)
-                </h3>
-                <div className="grid md:grid-cols-2 gap-4">
+                <div className="flex items-center justify-between gap-2 border-b border-gray-100 pb-2">
+                  <h3 className="font-bold text-lg text-gray-900">
+                    1. Marka Görselleri, Linkler ve Ana Sayfa Sayaçları (Ortak)
+                  </h3>
+                  {!isAdmin && !perms.fields.brandMedia && !perms.fields.centralHeroTexts && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
+                      <Lock size={10} /> Yetki Kısıtlı
+                    </span>
+                  )}
+                </div>
+                <fieldset disabled={!isAdmin && !perms.fields.brandMedia} className="grid md:grid-cols-2 gap-4 disabled:opacity-60">
                   {[
                     { key: 'logoUrl', label: 'Kurumsal Logo URL' },
                     { key: 'heroBgUrl', label: 'Ana Sayfa Arka Plan Görseli URL' },
@@ -1092,9 +1241,9 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
                       />
                     </div>
                   ))}
-                </div>
+                </fieldset>
 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2">
+                <fieldset disabled={!isAdmin && !perms.fields.centralHeroTexts} className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2 disabled:opacity-60">
                   {[
                     { key: 'statsBreeders', label: 'Yetiştirici Sayısı' },
                     { key: 'statsBuffalo', label: 'Manda Varlığı' },
@@ -1113,15 +1262,22 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
                       />
                     </div>
                   ))}
-                </div>
+                </fieldset>
               </div>
 
               {/* 2. Hero, President Message & Heritage Quote */}
               <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-4">
-                <h3 className="font-bold text-lg text-gray-900 border-b border-gray-100 pb-2">
-                  2. Üst Manşet, Genel Başkanın Mesajı ve Miras Sözü ({editLang.toUpperCase()})
-                </h3>
-                <div className="grid md:grid-cols-2 gap-4">
+                <div className="flex items-center justify-between gap-2 border-b border-gray-100 pb-2">
+                  <h3 className="font-bold text-lg text-gray-900">
+                    2. Üst Manşet, Genel Başkanın Mesajı ve Miras Sözü ({editLang.toUpperCase()})
+                  </h3>
+                  {!isAdmin && !perms.fields.centralHeroTexts && !perms.fields.centralCorporateTexts && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
+                      <Lock size={10} /> Yetki Kısıtlı
+                    </span>
+                  )}
+                </div>
+                <fieldset disabled={!isAdmin && !perms.fields.centralHeroTexts} className="grid md:grid-cols-2 gap-4 disabled:opacity-60">
                   <div>
                     <label className="block text-xs font-bold text-gray-700 mb-1">
                       Ana Başlık (Üst Satır)
@@ -1144,19 +1300,21 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
                       className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm"
                     />
                   </div>
-                </div>
+                </fieldset>
                 <div>
                   <label className="block text-xs font-bold text-gray-700 mb-1">
                     Üst Açıklama Metni (Hero Alt Başlık)
                   </label>
                   <textarea
                     rows={2}
+                    disabled={!isAdmin && !perms.fields.centralHeroTexts}
                     value={currentLangObj.hero?.subtitle || ''}
                     onChange={(e) => updateLangField('hero', 'subtitle', e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm"
+                    className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm disabled:opacity-60"
                   />
                 </div>
 
+                <fieldset disabled={!isAdmin && !perms.fields.centralCorporateTexts} className="space-y-4 disabled:opacity-60">
                 <div className="grid md:grid-cols-3 gap-4 pt-2 border-t border-gray-100">
                   <div>
                     <label className="block text-xs font-bold text-gray-700 mb-1">
@@ -1203,10 +1361,11 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
                     className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm"
                   />
                 </div>
+                </fieldset>
               </div>
 
               {/* 3. Corporate, Activities & Collaborations */}
-              <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-4">
+              <fieldset disabled={!isAdmin && !perms.fields.centralCorporateTexts} className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-4 disabled:opacity-60">
                 <h3 className="font-bold text-lg text-gray-900 border-b border-gray-100 pb-2">
                   3. Kurumsal Yapı, Faaliyetler ve Bakanlık İşbirlikleri ({editLang.toUpperCase()})
                 </h3>
@@ -1292,10 +1451,10 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
                     ))}
                   </div>
                 </div>
-              </div>
+              </fieldset>
 
               {/* 4. Board & Supervisory Members */}
-              <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-4">
+              <fieldset disabled={!isAdmin && !perms.fields.boardMembers} className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-4 disabled:opacity-60">
                 <div className="flex justify-between items-center border-b border-gray-100 pb-2">
                   <h3 className="font-bold text-lg text-gray-900">
                     4. Yönetim Kurulu ve Denetleme Kurulu Üyeleri
@@ -1371,10 +1530,10 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
                     </div>
                   ))}
                 </div>
-              </div>
+              </fieldset>
 
               {/* 5. Legislation Docs & FAQ */}
-              <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-4">
+              <fieldset disabled={!isAdmin && !perms.fields.centralCorporateTexts} className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-4 disabled:opacity-60">
                 <div className="flex justify-between items-center border-b border-gray-100 pb-2">
                   <h3 className="font-bold text-lg text-gray-900">
                     5. Sık Sorulan Sorular ({editLang.toUpperCase()})
@@ -1433,10 +1592,10 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
                     </div>
                   ))}
                 </div>
-              </div>
+              </fieldset>
 
               {/* 6. Contact & Footer */}
-              <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-4">
+              <fieldset disabled={!isAdmin && !perms.fields.centralCorporateTexts} className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-4 disabled:opacity-60">
                 <h3 className="font-bold text-lg text-gray-900 border-b border-gray-100 pb-2">
                   6. İletişim Bilgileri ve Alt Bilgi ({editLang.toUpperCase()})
                 </h3>
@@ -1482,7 +1641,7 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
                     />
                   </div>
                 </div>
-              </div>
+              </fieldset>
             </div>
           )}
 
@@ -1619,118 +1778,16 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
             </div>
           )}
 
-          {/* TAB 4: AUTHORIZED GOOGLE USERS */}
-          {activeTab === 'admins' && (
-            <div role="tabpanel" className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-4">
-              <div className="flex flex-wrap justify-between items-center gap-3 border-b border-gray-100 pb-4">
-                <div>
-                  <h2 className="font-bold text-lg text-gray-900">
-                    Yetkili Google Hesapları ({adminsDraft.length})
-                  </h2>
-                  <p className="text-xs text-gray-500">
-                    Buradaki e-posta adresleriyle Google Girişi yapan kullanıcılar paneli kullanabilir.
-                  </p>
-                </div>
-                {session.role === 'admin' && (
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setAdminsDraft((p) => [
-                          ...p,
-                          { email: '', name: '', role: 'editor', active: true },
-                        ])
-                      }
-                      className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Plus size={14} /> Yetkili Ekle
-                    </button>
-                    <button
-                      type="button"
-                      disabled={busyAction}
-                      onClick={handleSaveAdminsList}
-                      className="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Save size={14} />
-                      Yetkili Listesini Kaydet
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              <div className="space-y-3">
-                {adminsDraft.map((adm, idx) => (
-                  <div
-                    key={idx}
-                    className="p-4 rounded-xl bg-slate-50 border border-slate-200 grid md:grid-cols-12 gap-3 items-center"
-                  >
-                    <input
-                      type="email"
-                      value={adm.email}
-                      disabled={session.role !== 'admin'}
-                      onChange={(e) => {
-                        const next = [...adminsDraft];
-                        next[idx] = { ...next[idx], email: e.target.value };
-                        setAdminsDraft(next);
-                      }}
-                      placeholder="ornek@gmail.com"
-                      className="md:col-span-4 px-3 py-2 rounded-lg border border-gray-200 text-xs font-semibold bg-white"
-                    />
-                    <input
-                      type="text"
-                      value={adm.name}
-                      disabled={session.role !== 'admin'}
-                      onChange={(e) => {
-                        const next = [...adminsDraft];
-                        next[idx] = { ...next[idx], name: e.target.value };
-                        setAdminsDraft(next);
-                      }}
-                      placeholder="Adı Soyadı"
-                      className="md:col-span-3 px-3 py-2 rounded-lg border border-gray-200 text-xs bg-white"
-                    />
-                    <select
-                      value={adm.role}
-                      disabled={session.role !== 'admin'}
-                      onChange={(e) => {
-                        const next = [...adminsDraft];
-                        next[idx] = {
-                          ...next[idx],
-                          role: e.target.value as 'admin' | 'editor',
-                        };
-                        setAdminsDraft(next);
-                      }}
-                      className="md:col-span-2 px-2.5 py-2 rounded-lg border border-gray-200 text-xs bg-white"
-                    >
-                      <option value="editor">Editör</option>
-                      <option value="admin">Tam Yönetici</option>
-                    </select>
-                    <label className="md:col-span-2 flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={adm.active}
-                        disabled={session.role !== 'admin'}
-                        onChange={(e) => {
-                          const next = [...adminsDraft];
-                          next[idx] = { ...next[idx], active: e.target.checked };
-                          setAdminsDraft(next);
-                        }}
-                        className="w-4 h-4 accent-emerald-600"
-                      />
-                      Aktif
-                    </label>
-                    {session.role === 'admin' && (
-                      <button
-                        type="button"
-                        onClick={() => setAdminsDraft((p) => p.filter((_, i) => i !== idx))}
-                        className="md:col-span-1 text-red-500 hover:text-red-700 flex justify-center cursor-pointer"
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
+          {/* TAB 4: AUTHORIZED GOOGLE USERS & PERMISSIONS */}
+          {activeTab === 'admins' && isAdmin && (
+            <AdminPermissionsTab
+              isAdmin={Boolean(isAdmin)}
+              busyAction={busyAction}
+              adminsDraft={adminsDraft}
+              setAdminsDraft={setAdminsDraft}
+              allMembers={membersDraft}
+              onSaveAdmins={handleSaveAdminsList}
+            />
           )}
 
           {/* TAB 5: CONNECTION & PERMANENT CONFIG EXPORT */}

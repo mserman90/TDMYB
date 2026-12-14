@@ -1,5 +1,12 @@
 import { getCmsConnectionConfig } from '../config/cmsConfig';
 import { MemberUnion } from '../data';
+import {
+  ProvincePageOverride,
+  UserPermissions,
+  normalizePermissions,
+} from '../utils/permissions';
+
+export type { ProvincePageOverride, UserPermissions };
 
 export interface CmsNewsItem {
   id: string;
@@ -14,6 +21,7 @@ export interface CmsNewsItem {
   status: 'published' | 'draft';
   publishedAt: string;
   authorEmail?: string;
+  targetProvince?: string;
 }
 
 export interface CmsAdminUser {
@@ -22,6 +30,7 @@ export interface CmsAdminUser {
   role: 'admin' | 'editor';
   active: boolean;
   addedAt?: string;
+  permissions?: UserPermissions;
 }
 
 export interface CmsBrandOverrides {
@@ -52,6 +61,7 @@ export interface CmsOverrides {
   en?: Record<string, any>;
   boardMembers?: BoardMemberItem[];
   supervisoryMembers?: BoardMemberItem[];
+  provinces?: Record<string, ProvincePageOverride>;
 }
 
 export interface CmsAuthSession {
@@ -60,6 +70,7 @@ export interface CmsAuthSession {
   name: string;
   picture?: string;
   role: 'admin' | 'editor';
+  permissions?: UserPermissions;
   resources: {
     spreadsheetUrl?: string;
     driveFolderUrl?: string;
@@ -233,6 +244,7 @@ export async function verifyGoogleSignInWithCms(
     name: res.user.name,
     picture: res.user.picture,
     role: res.user.role,
+    permissions: normalizePermissions(res.user.permissions, res.user.role),
     resources: res.resources || {},
   };
   storeSession(session);
@@ -242,7 +254,12 @@ export async function verifyGoogleSignInWithCms(
 export async function fetchAdminDashboardData(idToken: string) {
   return callAppsScriptPost<{
     ok: boolean;
-    user: { email: string; name: string; role: 'admin' | 'editor' };
+    user: {
+      email: string;
+      name: string;
+      role: 'admin' | 'editor';
+      permissions?: UserPermissions;
+    };
     resources: CmsAuthSession['resources'];
     contentOverrides: CmsOverrides;
     news: CmsNewsItem[];
@@ -273,6 +290,27 @@ export async function saveCmsMembers(idToken: string, members: MemberUnion[]) {
 
 export async function saveCmsAdmins(idToken: string, admins: CmsAdminUser[]) {
   return callAppsScriptPost({ action: 'saveAdmins', idToken, admins });
+}
+
+export async function saveCmsProvinceProfile(
+  idToken: string,
+  payload: {
+    provinceSlug: string;
+    city: string;
+    provinceOverride?: ProvincePageOverride;
+    memberUpdates?: Partial<MemberUnion>;
+  }
+) {
+  return callAppsScriptPost<{
+    ok: boolean;
+    message?: string;
+    provinceOverride?: ProvincePageOverride;
+    member?: MemberUnion;
+  }>({
+    action: 'saveProvinceProfile',
+    idToken,
+    ...payload,
+  });
 }
 
 export async function uploadMediaToGoogleDrive(idToken: string, file: File) {

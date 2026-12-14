@@ -9,6 +9,7 @@ import {
   ChevronUp,
   Download,
   ExternalLink,
+  Facebook,
   FileText,
   Globe,
   GraduationCap,
@@ -24,6 +25,7 @@ import {
   User,
   Users,
   X,
+  Youtube,
 } from 'lucide-react';
 import { Lang, MemberUnion } from '../data';
 import { processChartData } from '../chartData';
@@ -65,11 +67,19 @@ export function ProvinceUnionPage({
   onOpenAdmin,
   showOwnerControls,
 }: ProvinceUnionPageProps) {
-  const { brand, getTranslatedContent, boardMembers, supervisoryMembers, cmsNews, formPublicUrl } =
-    useCms();
+  const {
+    brand,
+    getTranslatedContent,
+    boardMembers,
+    supervisoryMembers,
+    cmsNews,
+    overrides,
+    formPublicUrl,
+  } = useCms();
   const t = getTranslatedContent(lang);
   const locale = lang === 'en' ? 'en-US' : 'tr-TR';
   const isEn = lang === 'en';
+  const provOverride = (overrides.provinces || {})[cityToSlug(member.city)] || {};
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -163,16 +173,18 @@ export function ProvinceUnionPage({
     return '';
   }, [member.city, boardMembers, supervisoryMembers, t.board.roles]);
 
-  // Union-relevant news (matches city name first, followed by central union announcements)
+  // Union-relevant news (prioritize explicit targetProvince OR city name match)
   const unionNews = useMemo(() => {
     const all = [...mapCmsNewsToCleanItems(cmsNews), ...(rssNews.length > 0 ? rssNews : FALLBACK_NEWS_ITEMS)];
     const needle = member.city.toLocaleLowerCase('tr-TR');
+    const slug = cityToSlug(member.city);
     const local = all.filter(
       (n) =>
+        (n.targetProvince && cityToSlug(n.targetProvince) === slug) ||
         n.title.toLocaleLowerCase('tr-TR').includes(needle) ||
         n.fullText.toLocaleLowerCase('tr-TR').includes(needle)
     );
-    const general = all.filter((n) => !local.includes(n));
+    const general = all.filter((n) => !local.includes(n) && !n.targetProvince);
     return {
       localCount: local.length,
       items: [...local, ...general].slice(0, 4),
@@ -194,9 +206,14 @@ export function ProvinceUnionPage({
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const unionFullName = isEn
-    ? `${member.city} Water Buffalo Breeders' Association`
-    : `${member.city} İli Damızlık Manda Yetiştiricileri Birliği`;
+  const unionFullName = provOverride.heroTitle
+    ? provOverride.heroTitle
+    : isEn
+      ? `${member.city} Water Buffalo Breeders' Association`
+      : `${member.city} İli Damızlık Manda Yetiştiricileri Birliği`;
+  const displayPresidentName = provOverride.presidentName || member.president;
+  const displayPresidentTitle = provOverride.presidentTitle || `${member.city} ${t.members.president_title}`;
+  const heroBg = provOverride.heroImageUrl || brand.heroBgUrl;
 
   const foundedYear = extractYear(member.foundedDate || member.registeredDate);
   const cleanWebsite = member.website
@@ -352,7 +369,7 @@ export function ProvinceUnionPage({
         <section
           id="union-home"
           className="relative pt-24 pb-12 sm:pt-28 sm:pb-16 lg:pt-32 bg-cover bg-center"
-          style={{ backgroundImage: `url(${brand.heroBgUrl})` }}
+          style={{ backgroundImage: `url(${heroBg})` }}
         >
           <div className="absolute inset-0 bg-gradient-to-b from-white/92 via-white/80 to-white"></div>
           <div className="container mx-auto px-4 max-w-6xl relative z-10">
@@ -367,7 +384,9 @@ export function ProvinceUnionPage({
               <OfficialLogo className="w-20 h-20 sm:w-24 sm:h-24 mx-auto mb-5 shadow-xl rounded-full bg-white p-1 border-4 border-emerald-50" />
 
               <h1 className="text-[clamp(1.65rem,1.05rem+2.6vw,3.35rem)] font-extrabold mb-4 text-gray-900 tracking-tight leading-tight max-w-4xl">
-                {isEn ? (
+                {provOverride.heroTitle ? (
+                  provOverride.heroTitle
+                ) : isEn ? (
                   <>
                     <span className="text-emerald-700">{member.city}</span> Water Buffalo
                     Breeders&apos; Association
@@ -381,9 +400,11 @@ export function ProvinceUnionPage({
               </h1>
 
               <p className="text-base sm:text-lg text-gray-600 mb-6 max-w-2xl leading-relaxed">
-                {isEn
-                  ? `Official provincial breeding, pedigree registration, productivity tracking and breeder support portal serving registered buffalo farms across ${member.city}.`
-                  : `${member.city} il genelindeki kayıtlı damızlık manda işletmelerine yönelik ıslah, soy kütüğü, küpeleme, verim kaydı ve yetiştirici destek hizmetleri resmi il portalı.`}
+                {provOverride.heroSubtitle
+                  ? provOverride.heroSubtitle
+                  : isEn
+                    ? `Official provincial breeding, pedigree registration, productivity tracking and breeder support portal serving registered buffalo farms across ${member.city}.`
+                    : `${member.city} il genelindeki kayıtlı damızlık manda işletmelerine yönelik ıslah, soy kütüğü, küpeleme, verim kaydı ve yetiştirici destek hizmetleri resmi il portalı.`}
               </p>
 
               <div className="flex flex-col sm:flex-row justify-center gap-3 w-full sm:w-auto max-w-sm sm:max-w-none mx-auto">
@@ -474,20 +495,29 @@ export function ProvinceUnionPage({
                     {isEn ? 'Association Presidency' : 'İl Birliği Yönetimi'}
                   </span>
                   <div className="flex items-center gap-4 mb-5">
-                    <div className="w-16 h-16 rounded-full bg-emerald-700 text-white font-extrabold text-xl flex items-center justify-center shrink-0 shadow-md">
-                      {member.president
-                        .split(' ')
-                        .filter(Boolean)
-                        .slice(0, 2)
-                        .map((w) => w[0])
-                        .join('')}
-                    </div>
+                    {provOverride.presidentPhotoUrl ? (
+                      <img
+                        src={provOverride.presidentPhotoUrl}
+                        alt={displayPresidentName}
+                        referrerPolicy="no-referrer"
+                        className="w-16 h-16 rounded-full object-cover object-top shrink-0 border-2 border-white shadow-md bg-white"
+                      />
+                    ) : (
+                      <div className="w-16 h-16 rounded-full bg-emerald-700 text-white font-extrabold text-xl flex items-center justify-center shrink-0 shadow-md">
+                        {displayPresidentName
+                          .split(' ')
+                          .filter(Boolean)
+                          .slice(0, 2)
+                          .map((w) => w[0])
+                          .join('')}
+                      </div>
+                    )}
                     <div className="min-w-0">
                       <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900 leading-tight break-words">
-                        {member.president}
+                        {displayPresidentName}
                       </h2>
                       <p className="text-xs font-bold text-emerald-700 uppercase mt-1">
-                        {member.city} {t.members.president_title}
+                        {displayPresidentTitle}
                       </p>
                       {centralRoleBadge && (
                         <span className="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] font-bold uppercase">
@@ -496,6 +526,12 @@ export function ProvinceUnionPage({
                       )}
                     </div>
                   </div>
+
+                  {provOverride.presidentMessage && (
+                    <blockquote className="mb-5 p-4 rounded-xl bg-white/90 border border-emerald-100 text-sm text-gray-700 italic leading-relaxed shadow-sm">
+                      &ldquo;{provOverride.presidentMessage}&rdquo;
+                    </blockquote>
+                  )}
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2.5 text-sm border-t border-emerald-200/70 pt-4">
                     <div className="flex justify-between items-center bg-white/80 rounded-xl px-3.5 py-2.5 border border-emerald-100">
@@ -536,9 +572,11 @@ export function ProvinceUnionPage({
                     </h3>
                   </div>
                   <p className="text-sm sm:text-base text-gray-600 leading-relaxed mb-5">
-                    {isEn
-                      ? `Operating under Law No. 5996 in coordination with the Central Union (TDMYMB), our ${member.city} association coordinates herd-book registration, progeny testing, raw buffalo milk yield monitoring, and breeder subsidy advisory across the province.`
-                      : `5996 Sayılı Veteriner Hizmetleri, Bitki Sağlığı, Gıda ve Yem Kanunu kapsamında TDMYMB koordinasyonunda faaliyet gösteren ${member.city} Birliğimiz; ilimizdeki damızlık manda yetiştiricilerinin soy kütüğü ve ön soy kütüğü kayıtlarını yürütür, verim kontrollerini takip eder ve devlet desteklemelerinden eksiksiz yararlanmalarını sağlar.`}
+                    {provOverride.missionText
+                      ? provOverride.missionText
+                      : isEn
+                        ? `Operating under Law No. 5996 in coordination with the Central Union (TDMYMB), our ${member.city} association coordinates herd-book registration, progeny testing, raw buffalo milk yield monitoring, and breeder subsidy advisory across the province.`
+                        : `5996 Sayılı Veteriner Hizmetleri, Bitki Sağlığı, Gıda ve Yem Kanunu kapsamında TDMYMB koordinasyonunda faaliyet gösteren ${member.city} Birliğimiz; ilimizdeki damızlık manda yetiştiricilerinin soy kütüğü ve ön soy kütüğü kayıtlarını yürütür, verim kontrollerini takip eder ve devlet desteklemelerinden eksiksiz yararlanmalarını sağlar.`}
                   </p>
 
                   <div className="grid sm:grid-cols-3 gap-3">
@@ -743,6 +781,8 @@ export function ProvinceUnionPage({
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
               {unionNews.items.map((item) => {
                 const isLocalMatch =
+                  (item.targetProvince &&
+                    cityToSlug(item.targetProvince) === cityToSlug(member.city)) ||
                   item.title.toLocaleLowerCase('tr-TR').includes(member.city.toLocaleLowerCase('tr-TR')) ||
                   item.fullText.toLocaleLowerCase('tr-TR').includes(member.city.toLocaleLowerCase('tr-TR'));
                 return (
@@ -916,6 +956,30 @@ export function ProvinceUnionPage({
                       {isEn ? 'Open in Google Maps' : 'Haritada Yol Tarifi Al'}
                       <ExternalLink size={14} />
                     </a>
+                  )}
+                  {(provOverride.facebookUrl || provOverride.youtubeUrl) && (
+                    <div className="flex gap-2">
+                      {provOverride.facebookUrl && (
+                        <a
+                          href={provOverride.facebookUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 min-h-11 px-3 py-2.5 rounded-xl bg-[#1877F2] hover:opacity-90 text-white font-bold text-xs flex items-center justify-center gap-1.5"
+                        >
+                          <Facebook size={15} /> Facebook
+                        </a>
+                      )}
+                      {provOverride.youtubeUrl && (
+                        <a
+                          href={provOverride.youtubeUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 min-h-11 px-3 py-2.5 rounded-xl bg-[#FF0000] hover:opacity-90 text-white font-bold text-xs flex items-center justify-center gap-1.5"
+                        >
+                          <Youtube size={15} /> YouTube
+                        </a>
+                      )}
+                    </div>
                   )}
                 </div>
               </div>

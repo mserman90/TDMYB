@@ -13,6 +13,7 @@ export interface CleanNewsItem {
   link: string;
   pubDate?: string;
   source?: string;
+  targetProvince?: string;
 }
 
 const DEFAULT_FALLBACK_IMAGE =
@@ -124,6 +125,7 @@ export function mapCmsNewsToCleanItems(cmsNews: CmsNewsItem[]): CleanNewsItem[] 
         fullText,
         link: sanitizeExternalUrl(n.externalLink || '#'),
         pubDate: n.publishedAt,
+        targetProvince: n.targetProvince || '',
       };
     });
 }

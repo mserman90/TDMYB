@@ -51,6 +51,7 @@ function setupTDMYMBCMS() {
     'status',
     'publishedAt',
     'authorEmail',
+    'targetProvince',
   ]);
   var membersSheet = ensureSheet_(ss, SHEET_NAMES.MEMBERS, [
     'İl',
@@ -64,7 +65,7 @@ function setupTDMYMBCMS() {
     'E-posta',
     'Web Sitesi',
   ]);
-  var adminsSheet = ensureSheet_(ss, SHEET_NAMES.ADMINS, ['email', 'name', 'role', 'active', 'addedAt']);
+  var adminsSheet = ensureSheet_(ss, SHEET_NAMES.ADMINS, ['email', 'name', 'role', 'active', 'addedAt', 'permissionsJson']);
   var settingsSheet = ensureSheet_(ss, SHEET_NAMES.SETTINGS, ['key', 'value']);
 
   // 2. Kurucu kullanıcıyı otomatik yetkili yap
@@ -75,6 +76,7 @@ function setupTDMYMBCMS() {
       'admin',
       true,
       new Date().toISOString(),
+      JSON.stringify(buildDefaultPermissions_('admin')),
     ]);
   }
 
@@ -175,8 +177,12 @@ function onFormSubmitHandler(e) {
     .toLowerCase();
 
   // Yalnızca Yetkili_Kullanicilar listesinde yer alan doğrulanmış e-postalar otomatik yayınlanır
-  var status =
-    submitterEmail && isAuthorizedEmail_(ss, submitterEmail) ? 'published' : 'draft';
+  var authUser = submitterEmail ? getAuthorizedUser_(ss, submitterEmail) : null;
+  var status = authUser ? 'published' : 'draft';
+  var formTargetProvince = '';
+  if (authUser && authUser.permissions && authUser.permissions.provinces && authUser.permissions.provinces.indexOf('*') === -1 && authUser.permissions.provinces.length > 0) {
+    formTargetProvince = authUser.permissions.provinces[0];
+  }
 
   var title = ((nv['Haber / Duyuru Başlığı'] || [''])[0] || '').toString().trim();
   if (!title) return;
@@ -207,6 +213,7 @@ function onFormSubmitHandler(e) {
     status,
     new Date().toISOString(),
     submitterEmail || 'google-form',
+    formTargetProvince,
   ]);
 }
 
@@ -250,6 +257,7 @@ function doPost(e) {
           name: user.name || adminRecord.name,
           picture: user.picture || '',
           role: adminRecord.role,
+          permissions: adminRecord.permissions,
         },
         resources: getResourceLinks_(ss),
       });
@@ -258,7 +266,12 @@ function doPost(e) {
     if (action === 'getAdminData') {
       return jsonResponse_({
         ok: true,
-        user: { email: user.email, name: user.name || adminRecord.name, role: adminRecord.role },
+        user: {
+          email: user.email,
+          name: user.name || adminRecord.name,
+          role: adminRecord.role,
+          permissions: adminRecord.permissions,
+        },
         resources: getResourceLinks_(ss),
         contentOverrides: readSiteContentJson_(ss),
         news: readNewsRows_(ss, true),
@@ -268,21 +281,34 @@ function doPost(e) {
     }
 
     if (action === 'saveSiteContent') {
-      saveSiteContentJson_(ss, payload.contentOverrides || {}, user.email);
-      return jsonResponse_({ ok: true, message: 'Site içerikleri kaydedildi.' });
+      saveScopedSiteContentJson_(ss, adminRecord, payload.contentOverrides || {}, user.email);
+      return jsonResponse_({ ok: true, message: 'Yetkili olduğunuz site içerikleri kaydedildi.' });
+    }
+
+    if (action === 'saveProvinceProfile') {
+      var provResult = saveProvinceProfile_(ss, adminRecord, payload, user.email);
+      return jsonResponse_({
+        ok: true,
+        message: (payload.city || payload.provinceSlug) + ' il birliği sayfası güncellendi.',
+        provinceOverride: provResult.provinceOverride,
+        member: provResult.member,
+      });
     }
 
     if (action === 'upsertNews') {
-      var savedItem = upsertNewsRow_(ss, payload.item || {}, user.email);
+      var savedItem = upsertNewsRow_(ss, payload.item || {}, user.email, adminRecord);
       return jsonResponse_({ ok: true, item: savedItem });
     }
 
     if (action === 'deleteNews') {
-      deleteNewsRow_(ss, payload.id);
+      deleteNewsRow_(ss, payload.id, adminRecord);
       return jsonResponse_({ ok: true });
     }
 
     if (action === 'saveMembers') {
+      if (adminRecord.role !== 'admin' && !(adminRecord.permissions.scope === 'central' && adminRecord.permissions.pages.membersDirectory)) {
+        return jsonResponse_({ ok: false, error: 'Genel üye birlikler listesini değiştirme yetkiniz bulunmuyor.' });
+      }
       saveMembersRows_(ss, payload.members || []);
       return jsonResponse_({ ok: true, message: 'Üye birlikler listesi güncellendi.' });
     }
@@ -292,10 +318,20 @@ function doPost(e) {
         return jsonResponse_({ ok: false, error: 'Yetkili listesini yalnızca tam yönetici (admin) değiştirebilir.' });
       }
       saveAdminsRows_(ss, payload.admins || [], user.email);
-      return jsonResponse_({ ok: true, message: 'Yetkili kullanıcı listesi güncellendi.' });
+      return jsonResponse_({ ok: true, message: 'Yetkili kullanıcı listesi ve izin seviyeleri güncellendi.' });
     }
 
     if (action === 'uploadMedia') {
+      var p = adminRecord.permissions;
+      var canUpload = adminRecord.role === 'admin' ||
+        p.pages.news ||
+        p.fields.brandMedia ||
+        p.fields.provinceHeroTexts ||
+        p.fields.provincePresidentMsg ||
+        p.fields.provinceMediaLinks;
+      if (!canUpload) {
+        return jsonResponse_({ ok: false, error: 'Medya yükleme yetkiniz bulunmuyor.' });
+      }
       var mediaResult = saveMediaToDrive_(ss, payload.fileName, payload.mimeType, payload.base64Data);
       return jsonResponse_({ ok: true, media: mediaResult });
     }
@@ -379,6 +415,146 @@ function verifyGoogleToken_(idToken, accessToken) {
   };
 }
 
+function toCitySlug_(city) {
+  return String(city || '')
+    .trim()
+    .replace(/İ/g, 'i')
+    .replace(/I/g, 'i')
+    .replace(/ı/g, 'i')
+    .replace(/Ğ/g, 'g')
+    .replace(/ğ/g, 'g')
+    .replace(/Ü/g, 'u')
+    .replace(/ü/g, 'u')
+    .replace(/Ş/g, 's')
+    .replace(/ş/g, 's')
+    .replace(/Ö/g, 'o')
+    .replace(/ö/g, 'o')
+    .replace(/Ç/g, 'c')
+    .replace(/ç/g, 'c')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function buildDefaultPermissions_(role, scope, provinces) {
+  if (role === 'admin') {
+    return {
+      scope: 'central',
+      provinces: ['*'],
+      pages: { centralHome: true, news: true, membersDirectory: true, provincePages: true },
+      fields: {
+        brandMedia: true,
+        centralHeroTexts: true,
+        centralCorporateTexts: true,
+        boardMembers: true,
+        newsPublish: true,
+        newsDelete: true,
+        provinceHeroTexts: true,
+        provincePresidentMsg: true,
+        provinceRegistryInfo: true,
+        provinceMediaLinks: true,
+      },
+    };
+  }
+  var sc = scope === 'province' ? 'province' : 'central';
+  var provs = Array.isArray(provinces) ? provinces : sc === 'central' ? ['*'] : [];
+  if (sc === 'province') {
+    return {
+      scope: 'province',
+      provinces: provs,
+      pages: { centralHome: false, news: true, membersDirectory: false, provincePages: true },
+      fields: {
+        brandMedia: false,
+        centralHeroTexts: false,
+        centralCorporateTexts: false,
+        boardMembers: false,
+        newsPublish: true,
+        newsDelete: true,
+        provinceHeroTexts: true,
+        provincePresidentMsg: true,
+        provinceRegistryInfo: true,
+        provinceMediaLinks: true,
+      },
+    };
+  }
+  return {
+    scope: 'central',
+    provinces: provs.length > 0 ? provs : ['*'],
+    pages: { centralHome: true, news: true, membersDirectory: true, provincePages: true },
+    fields: {
+      brandMedia: true,
+      centralHeroTexts: true,
+      centralCorporateTexts: true,
+      boardMembers: true,
+      newsPublish: true,
+      newsDelete: true,
+      provinceHeroTexts: true,
+      provincePresidentMsg: true,
+      provinceRegistryInfo: true,
+      provinceMediaLinks: true,
+    },
+  };
+}
+
+function normalizePermissions_(raw, role) {
+  if (role === 'admin') return buildDefaultPermissions_('admin');
+  var parsed = raw;
+  if (typeof raw === 'string' && raw) {
+    try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
+  }
+  var sc = parsed && parsed.scope === 'province' ? 'province' : 'central';
+  var provs = parsed && Array.isArray(parsed.provinces)
+    ? parsed.provinces.map(function (p) { return String(p || '').trim(); }).filter(function (p) { return Boolean(p); })
+    : (sc === 'central' ? ['*'] : []);
+  var def = buildDefaultPermissions_('editor', sc, provs);
+  var pg = (parsed && parsed.pages) || {};
+  var fl = (parsed && parsed.fields) || {};
+  return {
+    scope: sc,
+    provinces: provs,
+    pages: {
+      centralHome: pg.centralHome !== undefined ? Boolean(pg.centralHome) : def.pages.centralHome,
+      news: pg.news !== undefined ? Boolean(pg.news) : def.pages.news,
+      membersDirectory: pg.membersDirectory !== undefined ? Boolean(pg.membersDirectory) : def.pages.membersDirectory,
+      provincePages: pg.provincePages !== undefined ? Boolean(pg.provincePages) : def.pages.provincePages,
+    },
+    fields: {
+      brandMedia: fl.brandMedia !== undefined ? Boolean(fl.brandMedia) : def.fields.brandMedia,
+      centralHeroTexts: fl.centralHeroTexts !== undefined ? Boolean(fl.centralHeroTexts) : def.fields.centralHeroTexts,
+      centralCorporateTexts: fl.centralCorporateTexts !== undefined ? Boolean(fl.centralCorporateTexts) : def.fields.centralCorporateTexts,
+      boardMembers: fl.boardMembers !== undefined ? Boolean(fl.boardMembers) : def.fields.boardMembers,
+      newsPublish: fl.newsPublish !== undefined ? Boolean(fl.newsPublish) : def.fields.newsPublish,
+      newsDelete: fl.newsDelete !== undefined ? Boolean(fl.newsDelete) : def.fields.newsDelete,
+      provinceHeroTexts: fl.provinceHeroTexts !== undefined ? Boolean(fl.provinceHeroTexts) : def.fields.provinceHeroTexts,
+      provincePresidentMsg: fl.provincePresidentMsg !== undefined ? Boolean(fl.provincePresidentMsg) : def.fields.provincePresidentMsg,
+      provinceRegistryInfo: fl.provinceRegistryInfo !== undefined ? Boolean(fl.provinceRegistryInfo) : def.fields.provinceRegistryInfo,
+      provinceMediaLinks: fl.provinceMediaLinks !== undefined ? Boolean(fl.provinceMediaLinks) : def.fields.provinceMediaLinks,
+    },
+  };
+}
+
+function canEditProvinceSlug_(perms, cityOrSlug) {
+  if (!perms || !perms.pages || !perms.pages.provincePages) return false;
+  if (!perms.provinces || perms.provinces.length === 0) return false;
+  if (perms.provinces.indexOf('*') !== -1) return true;
+  var target = toCitySlug_(cityOrSlug);
+  for (var i = 0; i < perms.provinces.length; i++) {
+    if (toCitySlug_(perms.provinces[i]) === target) return true;
+  }
+  return false;
+}
+
+function canAccessProvinceNews_(perms, targetProvince) {
+  if (!perms || !perms.pages || !perms.pages.news) return false;
+  if (perms.provinces && perms.provinces.indexOf('*') !== -1) return true;
+  if (!targetProvince) return false;
+  var target = toCitySlug_(targetProvince);
+  for (var i = 0; i < (perms.provinces || []).length; i++) {
+    if (toCitySlug_(perms.provinces[i]) === target) return true;
+  }
+  return false;
+}
+
 function getAuthorizedUser_(ss, email) {
   var sheet = ss.getSheetByName(SHEET_NAMES.ADMINS);
   if (!sheet) return null;
@@ -389,10 +565,12 @@ function getAuthorizedUser_(ss, email) {
     var rowEmail = String(rows[i][0] || '').trim().toLowerCase();
     var active = rows[i][3] === true || String(rows[i][3]).toLowerCase() === 'true';
     if (rowEmail === target && active) {
+      var role = String(rows[i][2] || 'editor') === 'admin' ? 'admin' : 'editor';
       return {
         email: rowEmail,
         name: String(rows[i][1] || ''),
-        role: String(rows[i][2] || 'editor'),
+        role: role,
+        permissions: normalizePermissions_(rows[i][5], role),
       };
     }
   }
@@ -440,6 +618,160 @@ function readSiteContentJson_(ss) {
   return {};
 }
 
+function mergeProvinceFields_(existingProv, incomingProv, perms, editorEmail) {
+  var next = Object.assign({}, existingProv || {});
+  var inc = incomingProv || {};
+  if (perms.fields.provinceHeroTexts) {
+    if (inc.heroTitle !== undefined) next.heroTitle = String(inc.heroTitle || '');
+    if (inc.heroSubtitle !== undefined) next.heroSubtitle = String(inc.heroSubtitle || '');
+    if (inc.heroImageUrl !== undefined) next.heroImageUrl = normalizeDriveImageUrl_(String(inc.heroImageUrl || ''));
+  }
+  if (perms.fields.provincePresidentMsg) {
+    if (inc.presidentName !== undefined) next.presidentName = String(inc.presidentName || '');
+    if (inc.presidentTitle !== undefined) next.presidentTitle = String(inc.presidentTitle || '');
+    if (inc.presidentPhotoUrl !== undefined) next.presidentPhotoUrl = normalizeDriveImageUrl_(String(inc.presidentPhotoUrl || ''));
+    if (inc.presidentMessage !== undefined) next.presidentMessage = String(inc.presidentMessage || '');
+    if (inc.missionText !== undefined) next.missionText = String(inc.missionText || '');
+  }
+  if (perms.fields.provinceMediaLinks) {
+    if (inc.facebookUrl !== undefined) next.facebookUrl = String(inc.facebookUrl || '');
+    if (inc.youtubeUrl !== undefined) next.youtubeUrl = String(inc.youtubeUrl || '');
+  }
+  next.updatedAt = new Date().toISOString();
+  next.updatedBy = editorEmail;
+  return next;
+}
+
+function saveScopedSiteContentJson_(ss, adminRecord, incoming, editorEmail) {
+  if (adminRecord.role === 'admin') {
+    saveSiteContentJson_(ss, incoming, editorEmail);
+    return;
+  }
+  var perms = adminRecord.permissions;
+  if (!perms.pages.centralHome && !perms.pages.provincePages) {
+    throw new Error('Site veya il sayfası içeriklerini değiştirme yetkiniz bulunmuyor.');
+  }
+
+  var existing = readSiteContentJson_(ss);
+  var next = Object.assign({}, existing);
+
+  if (perms.pages.centralHome) {
+    if (incoming.brand) {
+      var exBrand = Object.assign({}, existing.brand || {});
+      var inBrand = incoming.brand || {};
+      if (perms.fields.brandMedia) {
+        ['logoUrl', 'heroBgUrl', 'presidentPhotoUrl', 'heritageBgUrl', 'facebookUrl', 'youtubeUrl', 'educationUrl', 'kidsUrl'].forEach(function (k) {
+          if (inBrand[k] !== undefined) exBrand[k] = inBrand[k];
+        });
+      }
+      if (perms.fields.centralHeroTexts) {
+        ['statsBreeders', 'statsBuffalo', 'statsProvinces', 'statsEfficiency'].forEach(function (k) {
+          if (inBrand[k] !== undefined) exBrand[k] = inBrand[k];
+        });
+      }
+      next.brand = exBrand;
+    }
+
+    ['tr', 'en'].forEach(function (langKey) {
+      if (!incoming[langKey]) return;
+      var exLang = Object.assign({}, existing[langKey] || {});
+      var inLang = incoming[langKey] || {};
+      if (perms.fields.centralHeroTexts) {
+        if (inLang.hero !== undefined) exLang.hero = inLang.hero;
+        if (inLang.stats !== undefined) exLang.stats = inLang.stats;
+      }
+      if (perms.fields.centralCorporateTexts) {
+        ['brand_sub', 'for_kids', 'president_msg', 'heritage_quote', 'corporate', 'activities', 'collaborations', 'legislation', 'faq', 'social', 'footer', 'contact'].forEach(function (k) {
+          if (inLang[k] !== undefined) exLang[k] = inLang[k];
+        });
+      }
+      next[langKey] = exLang;
+    });
+
+    if (perms.fields.boardMembers) {
+      if (incoming.boardMembers !== undefined) next.boardMembers = incoming.boardMembers;
+      if (incoming.supervisoryMembers !== undefined) next.supervisoryMembers = incoming.supervisoryMembers;
+    }
+  }
+
+  if (perms.pages.provincePages && incoming.provinces) {
+    var nextProvinces = Object.assign({}, existing.provinces || {});
+    Object.keys(incoming.provinces).forEach(function (slug) {
+      if (canEditProvinceSlug_(perms, slug)) {
+        nextProvinces[slug] = mergeProvinceFields_(nextProvinces[slug], incoming.provinces[slug], perms, editorEmail);
+      }
+    });
+    next.provinces = nextProvinces;
+  }
+
+  saveSiteContentJson_(ss, next, editorEmail);
+}
+
+function saveProvinceProfile_(ss, adminRecord, payload, editorEmail) {
+  var city = String(payload.city || '').trim();
+  var slug = toCitySlug_(payload.provinceSlug || city);
+  if (!slug) throw new Error('İl bilgisi eksik.');
+
+  var perms = adminRecord.permissions;
+  if (adminRecord.role !== 'admin' && !canEditProvinceSlug_(perms, slug)) {
+    throw new Error('Bu il birliği sayfasını düzenleme yetkiniz bulunmuyor.');
+  }
+
+  var savedOverride = null;
+  if (payload.provinceOverride) {
+    var hasContentPerm = adminRecord.role === 'admin' ||
+      perms.fields.provinceHeroTexts ||
+      perms.fields.provincePresidentMsg ||
+      perms.fields.provinceMediaLinks;
+    if (hasContentPerm) {
+      var existing = readSiteContentJson_(ss);
+      var provincesMap = Object.assign({}, existing.provinces || {});
+      savedOverride = mergeProvinceFields_(provincesMap[slug], payload.provinceOverride, perms, editorEmail);
+      provincesMap[slug] = savedOverride;
+      existing.provinces = provincesMap;
+      saveSiteContentJson_(ss, existing, editorEmail);
+    }
+  }
+
+  var updatedMember = null;
+  if (payload.memberUpdates) {
+    if (adminRecord.role !== 'admin' && !perms.fields.provinceRegistryInfo) {
+      if (!savedOverride) {
+        throw new Error('İl birliği künye ve iletişim bilgilerini değiştirme yetkiniz bulunmuyor.');
+      }
+    } else {
+      var members = readMembersRows_(ss);
+      var foundIdx = -1;
+      for (var i = 0; i < members.length; i++) {
+        if (toCitySlug_(members[i].city) === slug) {
+          foundIdx = i;
+          break;
+        }
+      }
+      if (foundIdx >= 0) {
+        var mu = payload.memberUpdates;
+        var cur = members[foundIdx];
+        updatedMember = {
+          city: cur.city,
+          foundedDate: mu.foundedDate !== undefined ? String(mu.foundedDate || '') : cur.foundedDate,
+          registeredDate: mu.registeredDate !== undefined ? String(mu.registeredDate || '') : cur.registeredDate,
+          membersCount: mu.membersCount !== undefined ? String(mu.membersCount || '0') : cur.membersCount,
+          lastGeneralAssembly: mu.lastGeneralAssembly !== undefined ? String(mu.lastGeneralAssembly || '') : cur.lastGeneralAssembly,
+          president: mu.president !== undefined ? String(mu.president || '-') : cur.president,
+          address: mu.address !== undefined ? String(mu.address || '') : cur.address,
+          contact: mu.contact !== undefined ? String(mu.contact || '-') : cur.contact,
+          email: mu.email !== undefined ? String(mu.email || '') : cur.email,
+          website: mu.website !== undefined ? String(mu.website || '') : cur.website,
+        };
+        members[foundIdx] = updatedMember;
+        saveMembersRows_(ss, members);
+      }
+    }
+  }
+
+  return { provinceOverride: savedOverride, member: updatedMember };
+}
+
 function saveSiteContentJson_(ss, overrides, editorEmail) {
   var sheet = ensureSheet_(ss, SHEET_NAMES.CONTENT, ['key', 'jsonValue', 'updatedAt', 'updatedBy']);
   var rows = sheet.getDataRange().getValues();
@@ -478,6 +810,7 @@ function readNewsRows_(ss, includeDrafts) {
       status: status,
       publishedAt: String(r[10] || new Date().toISOString()),
       authorEmail: String(r[11] || ''),
+      targetProvince: String(r[12] || ''),
     });
   }
 
@@ -487,7 +820,14 @@ function readNewsRows_(ss, includeDrafts) {
   return result;
 }
 
-function upsertNewsRow_(ss, item, editorEmail) {
+function upsertNewsRow_(ss, item, editorEmail, adminRecord) {
+  if (adminRecord && adminRecord.role !== 'admin') {
+    var perms = adminRecord.permissions;
+    if (!perms.pages.news || !perms.fields.newsPublish) {
+      throw new Error('Haber / duyuru ekleme veya düzenleme yetkiniz bulunmuyor.');
+    }
+  }
+
   var sheet = ensureSheet_(ss, SHEET_NAMES.NEWS, [
     'id',
     'title',
@@ -501,7 +841,22 @@ function upsertNewsRow_(ss, item, editorEmail) {
     'status',
     'publishedAt',
     'authorEmail',
+    'targetProvince',
   ]);
+
+  var targetProvince = String(item.targetProvince || '').trim();
+  if (adminRecord && adminRecord.role !== 'admin') {
+    var userPerms = adminRecord.permissions;
+    if (userPerms.provinces.indexOf('*') === -1) {
+      if (!targetProvince && userPerms.provinces.length > 0) {
+        targetProvince = userPerms.provinces[0];
+      }
+      if (!canAccessProvinceNews_(userPerms, targetProvince)) {
+        throw new Error('Yalnızca yetkili olduğunuz il(ler) adına haber yayımlayabilirsiniz.');
+      }
+    }
+  }
+
   var id = item.id || 'news-' + new Date().getTime();
   var publishedAt = item.publishedAt || new Date().toISOString();
   var rowValues = [
@@ -517,26 +872,55 @@ function upsertNewsRow_(ss, item, editorEmail) {
     item.status || 'published',
     publishedAt,
     editorEmail,
+    targetProvince,
   ];
 
   var rows = sheet.getDataRange().getValues();
   for (var i = 1; i < rows.length; i++) {
     if (String(rows[i][0]) === String(id)) {
+      if (adminRecord && adminRecord.role !== 'admin' && adminRecord.permissions.provinces.indexOf('*') === -1) {
+        var existingProv = String(rows[i][12] || '').trim();
+        if (!canAccessProvinceNews_(adminRecord.permissions, existingProv)) {
+          throw new Error('Başka bir ile veya Merkez Birliğine ait haberi düzenleme yetkiniz yok.');
+        }
+      }
       sheet.getRange(i + 1, 1, 1, rowValues.length).setValues([rowValues]);
-      return Object.assign({}, item, { id: id, publishedAt: publishedAt, authorEmail: editorEmail });
+      return Object.assign({}, item, {
+        id: id,
+        publishedAt: publishedAt,
+        authorEmail: editorEmail,
+        targetProvince: targetProvince,
+      });
     }
   }
 
   sheet.appendRow(rowValues);
-  return Object.assign({}, item, { id: id, publishedAt: publishedAt, authorEmail: editorEmail });
+  return Object.assign({}, item, {
+    id: id,
+    publishedAt: publishedAt,
+    authorEmail: editorEmail,
+    targetProvince: targetProvince,
+  });
 }
 
-function deleteNewsRow_(ss, id) {
+function deleteNewsRow_(ss, id, adminRecord) {
+  if (adminRecord && adminRecord.role !== 'admin') {
+    var perms = adminRecord.permissions;
+    if (!perms.pages.news || !perms.fields.newsDelete) {
+      throw new Error('Haber / duyuru silme yetkiniz bulunmuyor.');
+    }
+  }
   var sheet = ss.getSheetByName(SHEET_NAMES.NEWS);
   if (!sheet || !id) return;
   var rows = sheet.getDataRange().getValues();
   for (var i = rows.length - 1; i >= 1; i--) {
     if (String(rows[i][0]) === String(id)) {
+      if (adminRecord && adminRecord.role !== 'admin' && adminRecord.permissions.provinces.indexOf('*') === -1) {
+        var existingProv = String(rows[i][12] || '').trim();
+        if (!canAccessProvinceNews_(adminRecord.permissions, existingProv)) {
+          throw new Error('Başka bir ile veya Merkez Birliğine ait haberi silme yetkiniz yok.');
+        }
+      }
       sheet.deleteRow(i + 1);
       return;
     }
@@ -610,19 +994,21 @@ function readAdminsRows_(ss) {
   var list = [];
   for (var i = 1; i < rows.length; i++) {
     if (!rows[i][0]) continue;
+    var role = String(rows[i][2] || 'editor') === 'admin' ? 'admin' : 'editor';
     list.push({
       email: String(rows[i][0] || '').toLowerCase(),
       name: String(rows[i][1] || ''),
-      role: String(rows[i][2] || 'editor'),
+      role: role,
       active: rows[i][3] === true || String(rows[i][3]).toLowerCase() === 'true',
       addedAt: String(rows[i][4] || ''),
+      permissions: normalizePermissions_(rows[i][5], role),
     });
   }
   return list;
 }
 
 function saveAdminsRows_(ss, admins, currentAdminEmail) {
-  var headers = ['email', 'name', 'role', 'active', 'addedAt'];
+  var headers = ['email', 'name', 'role', 'active', 'addedAt', 'permissionsJson'];
   var sheet = ensureSheet_(ss, SHEET_NAMES.ADMINS, headers);
   sheet.clearContents();
   var rows = [headers];
@@ -633,18 +1019,28 @@ function saveAdminsRows_(ss, admins, currentAdminEmail) {
     var email = String(a.email || '').trim().toLowerCase();
     if (!email) continue;
     if (email === currentAdminEmail) hasCurrentAdmin = true;
+    var role = a.role === 'admin' ? 'admin' : 'editor';
+    var normalizedPerms = normalizePermissions_(a.permissions, role);
     rows.push([
       email,
       a.name || '',
-      a.role === 'admin' ? 'admin' : 'editor',
+      role,
       Boolean(a.active),
       a.addedAt || new Date().toISOString(),
+      JSON.stringify(normalizedPerms),
     ]);
   }
 
   // Kendini kilitlemeyi önle
   if (!hasCurrentAdmin && currentAdminEmail) {
-    rows.push([currentAdminEmail, 'Yönetici', 'admin', true, new Date().toISOString()]);
+    rows.push([
+      currentAdminEmail,
+      'Yönetici',
+      'admin',
+      true,
+      new Date().toISOString(),
+      JSON.stringify(buildDefaultPermissions_('admin')),
+    ]);
   }
 
   sheet.getRange(1, 1, rows.length, headers.length).setValues(rows);
