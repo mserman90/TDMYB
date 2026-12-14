@@ -54,6 +54,12 @@ import { NewsTicker } from './components/NewsTicker';
 import { HeroCarousel } from './components/HeroCarousel';
 import { StatsAtlas } from './components/StatsAtlas';
 import { SubsidyCalculator } from './components/SubsidyCalculator';
+import { ProvinceUnionPage } from './components/ProvinceUnionPage';
+import {
+  cityToSlug,
+  downloadTextTemplate,
+  extractUnionSlugFromHash,
+} from './utils/unionSlug';
 
 const MENU_ITEMS = [
   'home',
@@ -255,25 +261,23 @@ const Navbar = ({
   );
 };
 
-function downloadTextTemplate(filename: string, body: string) {
-  const blob = new Blob(['\uFEFF' + body], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
-
 export default function App() {
-  const { brand, getTranslatedContent, boardMembers, supervisoryMembers, formPublicUrl, refreshPublicCms } =
-    useCms();
+  const {
+    brand,
+    getTranslatedContent,
+    boardMembers,
+    supervisoryMembers,
+    cmsMembers,
+    formPublicUrl,
+    refreshPublicCms,
+  } = useCms();
   const [lang, setLang] = useState<Lang>('tr');
   const [isScrolled, setIsScrolled] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [selectedUnionCity, setSelectedUnionCity] = useState<string>('');
+  const [selectedUnionSlug, setSelectedUnionSlug] = useState<string | null>(() =>
+    typeof window !== 'undefined' ? extractUnionSlugFromHash(window.location.hash) : null
+  );
   const [showOwnerFooterControls, setShowOwnerFooterControls] = useState<boolean>(() =>
     typeof window !== 'undefined' ? isRecognizedAdminBrowser() || Boolean(getStoredSession()) : false
   );
@@ -291,7 +295,11 @@ export default function App() {
     const syncHash = () => {
       if (window.location.hash === '#admin') {
         setIsAdminOpen(true);
+        setSelectedUnionSlug(null);
+        return;
       }
+      const slug = extractUnionSlugFromHash(window.location.hash);
+      setSelectedUnionSlug(slug);
     };
     window.addEventListener('hashchange', syncHash);
     return () => window.removeEventListener('hashchange', syncHash);
@@ -351,8 +359,45 @@ export default function App() {
     document.getElementById('members')?.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
+  const activeUnionMember = selectedUnionSlug
+    ? (cmsMembers || []).find((m) => cityToSlug(m.city) === selectedUnionSlug) || null
+    : null;
+
+  useEffect(() => {
+    document.title = activeUnionMember
+      ? `${activeUnionMember.city} İli Damızlık Manda Yetiştiricileri Birliği | TDMYMB`
+      : 'TDMYMB - Türkiye Damızlık Manda Yetiştiricileri Merkez Birliği';
+  }, [activeUnionMember]);
+
+  const openUnionSlug = useCallback((slug: string) => {
+    window.location.hash = `#birlik/${slug}`;
+    setSelectedUnionSlug(slug);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const closeUnionPage = useCallback(() => {
+    window.history.pushState(null, '', window.location.pathname + window.location.search);
+    setSelectedUnionSlug(null);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
   if (isAdminOpen) {
     return <AdminPortal onClosePortal={closeAdminPortal} />;
+  }
+
+  if (activeUnionMember) {
+    return (
+      <ProvinceUnionPage
+        member={activeUnionMember}
+        allMembers={cmsMembers || []}
+        lang={lang}
+        setLang={setLang}
+        onBackHome={closeUnionPage}
+        onSelectUnionSlug={openUnionSlug}
+        onOpenAdmin={openAdminPortal}
+        showOwnerControls={showOwnerFooterControls}
+      />
+    );
   }
 
   return (

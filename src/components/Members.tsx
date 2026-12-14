@@ -1,7 +1,8 @@
 import React, { useState, useMemo, useEffect, memo } from 'react';
-import { Search, User, Phone, MapPin, Globe, Mail, X } from 'lucide-react';
+import { Search, User, Phone, MapPin, Globe, Mail, X, ArrowRight } from 'lucide-react';
 import { CSV_DATA, MemberUnion, parseMembersCsv } from '../data';
 import { useCms } from '../context/CmsContext';
+import { cityToSlug } from '../utils/unionSlug';
 
 interface MembersProps {
   t: any;
@@ -208,6 +209,17 @@ export const Members = memo(({ t, externalCityFilter }: MembersProps) => {
                           </a>
                         </div>
                       )}
+                      <div className="pt-2">
+                        <a
+                          href={`#birlik/${cityToSlug(m.city)}`}
+                          className="w-full min-h-10 px-3 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 hover:border-emerald-600 font-bold text-xs inline-flex items-center justify-center gap-1.5 transition-colors"
+                        >
+                          {t.members.clear_filter === 'Clear Filter'
+                            ? `Open ${m.city} Portal`
+                            : 'Birlik Sayfasını Aç'}
+                          <ArrowRight size={14} />
+                        </a>
+                      </div>
                     </div>
                   </div>
                 ))}

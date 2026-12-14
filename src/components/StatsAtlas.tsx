@@ -2,6 +2,7 @@ import React, { useMemo, useState, memo } from 'react';
 import { BarChart3, MapPin, TrendingUp, ArrowUpRight, CheckCircle2, Building2 } from 'lucide-react';
 import { processChartData, ProvinceYearStat } from '../chartData';
 import { ALL_CITY_COORDINATES } from '../cityCoordinates';
+import { cityToSlug } from '../utils/unionSlug';
 
 interface StatsAtlasProps {
   t: any;
@@ -314,14 +315,22 @@ export const StatsAtlas = memo(({ t, lang, onSelectUnionCity }: StatsAtlasProps)
             </div>
 
             {selectedProvinceData?.isMember && (
-              <button
-                type="button"
-                onClick={() => onSelectUnionCity(selectedProvinceData.name)}
-                className="w-full min-h-11 py-3 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm rounded-xl shadow-lg transition-colors flex items-center justify-center gap-2 cursor-pointer"
-              >
-                {t.stats_section.go_to_union}
-                <ArrowUpRight size={16} />
-              </button>
+              <div className="flex flex-col gap-2">
+                <a
+                  href={`#birlik/${cityToSlug(selectedProvinceData.name)}`}
+                  className="w-full min-h-11 py-3 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm rounded-xl shadow-lg transition-colors flex items-center justify-center gap-2"
+                >
+                  {lang === 'en' ? 'Open Union Portal' : 'İl Birliği Sayfasını Aç'}
+                  <ArrowUpRight size={16} />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => onSelectUnionCity(selectedProvinceData.name)}
+                  className="w-full min-h-10 py-2 px-4 bg-slate-900 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  {t.stats_section.go_to_union}
+                </button>
+              </div>
             )}
           </div>
         </div>
