@@ -969,6 +969,9 @@ export function ProvinceUnionPage({
             <a href="./terms.html" className="hover:text-emerald-400">
               Kullanım Koşulları
             </a>
+            <a href="./disclaimer.html" className="hover:text-emerald-400">
+              Sorumsuzluk Beyanı
+            </a>
             {showOwnerControls ? (
               <>
                 {formPublicUrl && (

@@ -3,52 +3,141 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Gizlilik Politikası - TDMYMB</title>
+    <title>Gizlilik Politikası ve KVKK Aydınlatma Metni - TDMYMB</title>
+    <meta name="theme-color" content="#047857" />
     <style>
-      body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.65; color: #1e293b; background: #f8fafc; margin: 0; padding: 2rem 1rem; }
-      main { max-width: 780px; margin: 0 auto; background: #ffffff; padding: 2rem 2.5rem; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05); }
-      h1 { color: #065f46; margin-top: 0; font-size: 1.75rem; }
-      h2 { color: #0f172a; margin-top: 1.75rem; font-size: 1.15rem; }
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        line-height: 1.7;
+        color: #1e293b;
+        background: #f8fafc;
+        margin: 0;
+        padding: clamp(1rem, 3vw, 2rem) 0.75rem;
+      }
+      main {
+        max-width: 860px;
+        margin: 0 auto;
+        background: #ffffff;
+        padding: clamp(1.25rem, 4vw, 2.5rem);
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      }
+      .top-nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #e2e8f0;
+      }
+      .legal-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        font-size: 0.85rem;
+      }
+      .legal-tabs a {
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        background: #f1f5f9;
+        color: #334155;
+      }
+      .legal-tabs a.active {
+        background: #065f46;
+        color: #ffffff;
+      }
+      h1 { color: #065f46; margin: 0 0 0.5rem; font-size: clamp(1.35rem, 3vw, 1.8rem); line-height: 1.3; }
+      h2 { color: #0f172a; margin-top: 1.85rem; margin-bottom: 0.5rem; font-size: 1.12rem; border-left: 4px solid #059669; padding-left: 0.65rem; }
+      p, li { font-size: 0.96rem; }
+      ul { padding-left: 1.25rem; }
+      li + li { margin-top: 0.4rem; }
       a { color: #047857; font-weight: 600; text-decoration: none; }
       a:hover { text-decoration: underline; }
-      .meta { color: #64748b; font-size: 0.875rem; margin-bottom: 1.5rem; }
+      .meta { color: #64748b; font-size: 0.85rem; margin-bottom: 1.5rem; }
+      .box {
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        border-radius: 12px;
+        padding: 1rem 1.25rem;
+        margin: 1.25rem 0;
+        font-size: 0.92rem;
+      }
+      code { background: #f1f5f9; padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.88em; }
     </style>
   </head>
   <body>
     <main>
-      <p><a href="./">&larr; TDMYMB Ana Sayfasına Dön</a></p>
-      <h1>Gizlilik Politikası (TDMYMB CMS)</h1>
-      <p class="meta">Son Güncelleme: 13 Aralık 2026 &bull; Türkiye Damızlık Manda Yetiştiricileri Merkez Birliği</p>
+      <div class="top-nav">
+        <a href="./">&larr; TDMYMB Ana Sayfasına Dön</a>
+        <nav class="legal-tabs" aria-label="Yasal Metinler">
+          <a href="./privacy.html" class="active">Gizlilik ve KVKK</a>
+          <a href="./terms.html">Kullanım Koşulları</a>
+          <a href="./disclaimer.html">Sorumsuzluk Beyanı</a>
+        </nav>
+      </div>
 
-      <h2>1. Kapsam ve Veri Sorumlusu</h2>
-      <p>
-        Bu gizlilik politikası, Türkiye Damızlık Manda Yetiştiricileri Merkez Birliği (TDMYMB) resmi web sitesi
-        (<code>https://mserman90.github.io/TDMYB/</code>) ve yetkili içerik yönetim paneli (<code>#admin</code>) için geçerlidir.
+      <h1>Gizlilik Politikası ve KVKK Aydınlatma Metni</h1>
+      <p class="meta">
+        Yürürlük / Son Güncelleme: 14 Aralık 2026 &bull; Veri Sorumlusu: Türkiye Damızlık Manda Yetiştiricileri Merkez Birliği (TDMYMB)
       </p>
 
-      <h2>2. Google Hesabı ile Giriş ve İşlenen Veriler</h2>
+      <div class="box">
+        İşbu metin; <strong>6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK")</strong> (7499 sayılı Kanun ile yapılan güncel değişiklikler dahil), <em>Aydınlatma Yükümlülüğünün Yerine Getirilmesinde Uyulacak Usul ve Esaslar Hakkında Tebliğ</em> ve <strong>5651 sayılı Kanun</strong> uyarınca <code>https://www.tdmymb.org.tr/</code> alan adlı internet sitemiz ile bağlı il birliği alt sayfalarının ziyaretçilerini ve yetkili kullanıcılarını bilgilendirmek amacıyla hazırlanmıştır.
+      </div>
+
+      <h2>1. Veri Sorumlusunun Kimliği</h2>
       <p>
-        Yönetim paneline yalnızca TDMYMB tarafından yetkilendirilmiş editör ve yöneticiler Google Hesabı ile giriş yapabilir.
-        Google Identity Services üzerinden yalnızca temel kimlik bilgileri (doğrulanmış e-posta adresi, ad-soyad ve profil görseli)
-        oturum doğrulaması amacıyla alınır.
+        5996 sayılı Veteriner Hizmetleri, Bitki Sağlığı, Gıda ve Yem Kanunu kapsamında kurulmuş tüzel kişiliğe sahip Türkiye Damızlık Manda Yetiştiricileri Merkez Birliği ("<strong>TDMYMB</strong>"), 6698 sayılı KVKK uyarınca veri sorumlusu sıfatıyla hareket etmektedir.
+        <br /><strong>Adres:</strong> Meşrutiyet Mah. Meşrutiyet Cad. No: 15/13 Çankaya / Ankara
+        <br /><strong>Telefon:</strong> +90 312 419 60 56 &bull; <strong>KEP:</strong> damizlikmandayetistiriciligi@hs01.kep.tr
       </p>
+
+      <h2>2. İşlenen Kişisel Veriler, Amaçları ve Hukuki Sebepler</h2>
       <ul>
-        <li>Kimlik doğrulama jetonu yalnızca tarayıcının geçici oturum belleğinde (<code>sessionStorage</code>) tutulur.</li>
-        <li>Kullanıcı verileri üçüncü taraflarla paylaşılmaz, reklam veya ticari amaçlarla işlenmez.</li>
-        <li>Site içerikleri, haberler ve yüklenen görsel/video dosyaları kurumun Google Workspace (Google Sheets / Google Drive) altyapısında saklanır.</li>
+        <li>
+          <strong>Genel Ziyaretçi İşlem Güvenliği Verileri:</strong> Sitemiz ziyaretçilerden üyelik, form veya reklam profillemesi amacıyla doğrudan kişisel veri toplamaz. Sitenin güvenliği, DDoS koruması ve HTTPS yayını amacıyla altyapı sağlayıcıları (Cloudflare ve GitHub Pages) tarafından IP adresi, erişim zamanı ve tarayıcı bilgisi gibi bağlantı kayıtları 5651 sayılı Kanun ve KVKK md. 5/2-ç (hukuki yükümlülük) ile md. 5/2-f (veri güvenliği meşru menfaati) kapsamında işlenebilir.
+        </li>
+        <li>
+          <strong>Destekleme Hesaplama Aracı:</strong> Sitede yer alan tarımsal destekleme simülatörü tamamen ziyaretçinin tarayıcısı içinde (istemci taraflı) çalışır; girilen hayvan sayısı veya süt verileri sunucularımıza gönderilmez ve kaydedilmez.
+        </li>
+        <li>
+          <strong>Üye İl Birlikleri Kurumsal Rehber Bilgileri:</strong> Üye 25 il birliğinin başkan ad-soyad, kurumsal telefon, adres, e-posta ve web bilgileri 5996 sayılı Kanun kapsamındaki kurumsal temsil ve kamuyu bilgilendirme görevi çerçevesinde (KVKK md. 5/2-a ve md. 5/2-f) yayımlanmaktadır.
+        </li>
+        <li>
+          <strong>Yetkili Editör / Yönetici Girişi (<code>#admin</code>):</strong> Yönetim paneline giriş yalnızca TDMYMB tarafından önceden yetkilendirilmiş kişilerle sınırlıdır. Google Identity Services üzerinden alınan doğrulanmış e-posta adresi, ad-soyad ve profil görseli yalnızca kimlik doğrulama ve içerik işlem kaydı amacıyla (KVKK md. 5/2-c, md. 5/2-f) işlenir; oturum jetonu yalnızca tarayıcının geçici <code>sessionStorage</code> alanında tutulur.
+        </li>
       </ul>
 
-      <h2>3. Ziyaretçi Verileri</h2>
+      <h2>3. Çerezler (Cookies) ve Tarayıcı Depolaması</h2>
       <p>
-        Genel ziyaretçilerden kişisel veri talep edilmez; destekleme hesaplama aracı yalnızca tarayıcı içinde çalışır ve hesaplanan değerler sunucuya kaydedilmez.
+        Sitemizde reklam, davranışsal hedefleme veya pazarlama çerezleri kullanılmaz. Tarayıcı <code>sessionStorage</code> ve <code>localStorage</code> alanları yalnızca güncel duyuru akışının hızlı yüklenmesi, üye rehberi önbelleklemesi ve yetkili oturum tercihlerinin saklanması için teknik zorunluluk kapsamında kullanılır. Sayfadaki gömülü üçüncü taraf bileşenlerin (örneğin Facebook sayfa eklentisi veya harici bağlantılar) kendi çerez ve gizlilik politikaları ilgili platformların sorumluluğundadır.
       </p>
 
-      <h2>4. İletişim</h2>
+      <h2>4. Kişisel Verilerin Aktarılması ve Yurt Dışı Hizmet Altyapıları</h2>
       <p>
-        Gizlilik ve veri güvenliğiyle ilgili talepleriniz için:
-        <br />Adres: Meşrutiyet Mah. Meşrutiyet Cad. No: 15/13 Çankaya / Ankara
-        <br />Telefon: +90 312 419 60 56
-        <br />KEP: damizlikmandayetistiriciligi@hs01.kep.tr
+        Kişisel veriler üçüncü kişilere satılmaz veya ticari amaçla aktarılmaz. Sitemizin statik barındırma, içerik dağıtım ve yetkili CMS altyapısı kapsamında Cloudflare, GitHub Pages ve Google Workspace (Sheets / Drive / Forms) hizmetleri kullanılmakta olup teknik erişim kayıtları ve yetkili CMS verileri, 6698 sayılı KVKK'nın <strong>7499 sayılı Kanun ile değişik 9. maddesi</strong> çerçevesinde öngörülen güvencelere ve kullanıcı yetkilendirme sınırlarına uygun şekilde işlenir. Kanunen yetkili kamu kurum ve kuruluşlarının hukuki talepleri halinde yasal aktarım yapılabilir.
+      </p>
+
+      <h2>5. Kişisel Verilerin Saklanması ve Güvenliği</h2>
+      <p>
+        Yetkili CMS verileri kurumun Google Workspace ortamında erişim yetkisi kısıtlı olarak saklanır. TDMYMB, KVKK md. 12 uyarınca kişisel verilerin hukuka aykırı işlenmesini ve yetkisiz erişimi önlemek amacıyla SSL/TLS şifrelemesi, OAuth 2.0 kimlik doğrulaması ve rol bazlı yetkilendirme dahil gerekli teknik ve idari tedbirleri almaktadır.
+      </p>
+
+      <h2>6. KVKK Madde 11 Kapsamındaki Haklarınız ve Başvuru Usulü</h2>
+      <p>KVKK'nın 11. maddesi uyarınca veri sahibi olarak TDMYMB'ye başvurarak;</p>
+      <ul>
+        <li>Kişisel verilerinizin işlenip işlenmediğini öğrenme ve işlenmişse buna ilişkin bilgi talep etme,</li>
+        <li>İşlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme,</li>
+        <li>Yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme,</li>
+        <li>Eksik veya yanlış işlenmişse düzeltilmesini, şartları oluşmuşsa silinmesini veya yok edilmesini isteme ve yapılan işlemlerin aktarılan üçüncü kişilere bildirilmesini talep etme,</li>
+        <li>Kanuna aykırı işleme nedeniyle zarara uğramanız hâlinde zararın giderilmesini talep etme</li>
+      </ul>
+      <p>
+        haklarına sahipsiniz. Başvurularınızı <em>Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ</em> uyarınca kimliğinizi tevsik edici belgelerle birlikte yukarıdaki Merkez Birliği adresine yazılı olarak veya <code>damizlikmandayetistiriciligi@hs01.kep.tr</code> Kayıtlı Elektronik Posta (KEP) adresimize iletebilirsiniz. Başvurular en geç <strong>30 (otuz) gün</strong> içinde ücretsiz olarak (işlemin ayrıca bir maliyet gerektirmesi hâlinde Kişisel Verileri Koruma Kurulu tarifesindeki ücret esas alınarak) sonuçlandırılır.
       </p>
     </main>
   </body>

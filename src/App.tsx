@@ -836,6 +836,12 @@ export default function App() {
               >
                 Kullanım Koşulları
               </a>
+              <a
+                href="./disclaimer.html"
+                className="text-slate-400 hover:text-emerald-400 transition-colors py-1"
+              >
+                Sorumsuzluk Beyanı
+              </a>
               {showOwnerFooterControls ? (
                 <>
                   {formPublicUrl && (
