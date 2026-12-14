@@ -16,6 +16,7 @@ const MEMBERS_CACHE_TTL = 60 * 60 * 1000; // 1 hour
 export const Members = memo(({ t, externalCityFilter }: MembersProps) => {
   const { cmsMembers, isCmsConnected } = useCms();
   const [searchTerm, setSearchTerm] = useState('');
+  const [showAllMobile, setShowAllMobile] = useState(false);
   const [membersData, setMembersData] = useState<MemberUnion[]>(() => parseMembersCsv(CSV_DATA));
   const [loading, setLoading] = useState(true);
 
@@ -93,37 +94,37 @@ export const Members = memo(({ t, externalCityFilter }: MembersProps) => {
   }, [membersData, searchTerm]);
 
   return (
-    <section id="members" className="py-16 lg:py-24 bg-white">
+    <section id="members" className="py-12 sm:py-16 lg:py-24 bg-white">
       <div className="container mx-auto px-4">
-        <div className="text-center max-w-2xl mx-auto mb-10">
-          <h2 className="text-3xl font-bold text-gray-900 mb-3">{t.members.title}</h2>
+        <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+          <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">{t.members.title}</h2>
           <p className="text-gray-600 text-sm sm:text-base">{t.members.subtitle}</p>
         </div>
 
         <div id="members-list" className="max-w-6xl mx-auto">
           <div className="mb-6 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
             <div className="relative flex-1">
-              <Search className="absolute left-3.5 top-3.5 text-gray-400" size={20} />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
               <input
                 type="search"
                 aria-label={t.members.search_placeholder}
                 placeholder={t.members.search_placeholder}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-11 pr-10 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
+                className="w-full min-h-12 pl-11 pr-11 py-3 rounded-xl border border-gray-200 bg-gray-50 text-base focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
               />
               {searchTerm && (
                 <button
                   type="button"
                   onClick={() => setSearchTerm('')}
                   aria-label={t.members.clear_filter}
-                  className="absolute right-3 top-3 p-1 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-200 transition-colors cursor-pointer"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-200 transition-colors cursor-pointer"
                 >
                   <X size={16} />
                 </button>
               )}
             </div>
-            <div className="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-100 px-4 py-3 rounded-xl text-center shrink-0">
+            <div className="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-100 px-4 py-3 rounded-xl text-center shrink-0 min-h-11 flex items-center justify-center">
               {filtered.length} / {membersData.length} {t.members.total_showing}
             </div>
           </div>
@@ -136,78 +137,99 @@ export const Members = memo(({ t, externalCityFilter }: MembersProps) => {
               <button
                 type="button"
                 onClick={() => setSearchTerm('')}
-                className="px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-lg hover:bg-emerald-700 transition-colors cursor-pointer"
+                className="min-h-11 px-5 py-2.5 bg-emerald-600 text-white text-xs font-bold rounded-lg hover:bg-emerald-700 transition-colors cursor-pointer"
               >
                 {t.members.clear_filter}
               </button>
             </div>
           ) : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filtered.map((m) => (
-                <div
-                  key={m.city}
-                  className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm hover:shadow-md hover:border-emerald-200 transition-all flex flex-col"
-                >
-                  <div className="flex justify-between items-center mb-4">
-                    <span className="bg-emerald-50 text-emerald-800 font-bold px-3 py-1 rounded-lg text-sm">
-                      {m.city}
+            <>
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                {filtered.map((m, idx) => (
+                  <div
+                    key={m.city}
+                    className={`bg-white p-5 sm:p-6 rounded-xl border border-gray-100 shadow-sm hover:shadow-md hover:border-emerald-200 transition-all flex-col min-w-0 ${
+                      !searchTerm.trim() && idx >= 6 && !showAllMobile ? 'hidden md:flex' : 'flex'
+                    }`}
+                  >
+                    <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
+                      <span className="bg-emerald-50 text-emerald-800 font-bold px-3 py-1 rounded-lg text-sm">
+                        {m.city}
+                      </span>
+                      <span className="text-xs bg-gray-100 px-2.5 py-1 rounded-md font-semibold text-gray-600">
+                        {m.membersCount} {t.members.member_unit}
+                      </span>
+                    </div>
+                    <h3 className="font-bold text-gray-900 mb-1 flex items-center gap-2">
+                      <User size={16} className="text-emerald-600 shrink-0" /> {m.president}
+                    </h3>
+                    <span className="text-xs text-emerald-700 font-bold uppercase ml-6 mb-2 block">
+                      {t.members.president_title}
                     </span>
-                    <span className="text-xs bg-gray-100 px-2.5 py-1 rounded-md font-semibold text-gray-600">
-                      {m.membersCount} {t.members.member_unit}
-                    </span>
+                    <div className="mt-auto pt-4 border-t border-gray-100 text-sm text-gray-600 space-y-2.5 min-w-0">
+                      {m.contact && m.contact !== '-' && (
+                        <div className="flex gap-2 items-center">
+                          <Phone size={14} className="text-gray-400 shrink-0" />
+                          <a
+                            href={`tel:+90${m.contact.replace(/\D/g, '')}`}
+                            className="text-xs hover:text-emerald-700 font-medium py-1 inline-block"
+                          >
+                            {m.contact}
+                          </a>
+                        </div>
+                      )}
+                      {m.email && (
+                        <div className="flex gap-2 items-center min-w-0">
+                          <Mail size={14} className="text-gray-400 shrink-0" />
+                          <a
+                            href={`mailto:${m.email}`}
+                            className="text-xs hover:text-emerald-700 truncate py-1"
+                          >
+                            {m.email}
+                          </a>
+                        </div>
+                      )}
+                      {m.address && (
+                        <div className="flex gap-2 items-start">
+                          <MapPin size={14} className="mt-0.5 text-gray-400 shrink-0" />
+                          <span className="text-xs leading-relaxed break-words">{m.address}</span>
+                        </div>
+                      )}
+                      {m.website && (
+                        <div className="flex gap-2 items-center min-w-0">
+                          <Globe size={14} className="text-emerald-600 shrink-0" />
+                          <a
+                            href={m.website.startsWith('http') ? m.website : `https://${m.website}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs text-emerald-700 font-semibold hover:underline truncate py-1"
+                          >
+                            {m.website.replace(/^https?:\/\//, '')}
+                          </a>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                  <h3 className="font-bold text-gray-900 mb-1 flex items-center gap-2">
-                    <User size={16} className="text-emerald-600 shrink-0" /> {m.president}
-                  </h3>
-                  <span className="text-xs text-emerald-700 font-bold uppercase ml-6 mb-2 block">
-                    {t.members.president_title}
-                  </span>
-                  <div className="mt-auto pt-4 border-t border-gray-100 text-sm text-gray-600 space-y-2.5">
-                    {m.contact && m.contact !== '-' && (
-                      <div className="flex gap-2 items-center">
-                        <Phone size={14} className="text-gray-400 shrink-0" />
-                        <a
-                          href={`tel:+90${m.contact.replace(/\D/g, '')}`}
-                          className="text-xs hover:text-emerald-700 font-medium"
-                        >
-                          {m.contact}
-                        </a>
-                      </div>
-                    )}
-                    {m.email && (
-                      <div className="flex gap-2 items-center">
-                        <Mail size={14} className="text-gray-400 shrink-0" />
-                        <a
-                          href={`mailto:${m.email}`}
-                          className="text-xs hover:text-emerald-700 truncate"
-                        >
-                          {m.email}
-                        </a>
-                      </div>
-                    )}
-                    {m.address && (
-                      <div className="flex gap-2 items-start">
-                        <MapPin size={14} className="mt-0.5 text-gray-400 shrink-0" />
-                        <span className="text-xs leading-relaxed">{m.address}</span>
-                      </div>
-                    )}
-                    {m.website && (
-                      <div className="flex gap-2 items-center">
-                        <Globe size={14} className="text-emerald-600 shrink-0" />
-                        <a
-                          href={m.website.startsWith('http') ? m.website : `https://${m.website}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-xs text-emerald-700 font-semibold hover:underline truncate"
-                        >
-                          {m.website.replace(/^https?:\/\//, '')}
-                        </a>
-                      </div>
-                    )}
-                  </div>
+                ))}
+              </div>
+              {!searchTerm.trim() && filtered.length > 6 && (
+                <div className="mt-6 flex justify-center md:hidden">
+                  <button
+                    type="button"
+                    onClick={() => setShowAllMobile((p) => !p)}
+                    className="w-full min-h-11 px-5 py-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-sm transition-colors cursor-pointer"
+                  >
+                    {showAllMobile
+                      ? t.members.clear_filter === 'Clear Filter'
+                        ? 'Show Fewer Unions'
+                        : 'Daha Az Göster'
+                      : t.members.clear_filter === 'Clear Filter'
+                        ? `Show All ${filtered.length} Provincial Unions`
+                        : `Tüm ${filtered.length} İl Birliğini Göster`}
+                  </button>
                 </div>
-              ))}
-            </div>
+              )}
+            </>
           )}
         </div>
       </div>

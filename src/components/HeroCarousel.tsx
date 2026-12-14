@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { ArrowLeft, ArrowRight, ExternalLink, Video } from 'lucide-react';
 import {
   CleanNewsItem,
@@ -17,6 +17,7 @@ export const HeroCarousel = ({ t }: { t: any }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isAllNewsModalOpen, setIsAllNewsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -85,7 +86,20 @@ export const HeroCarousel = ({ t }: { t: any }) => {
             setIsModalOpen(true);
           }
         }}
-        className="relative w-full mx-auto rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl bg-emerald-950 aspect-[4/3] sm:aspect-video lg:aspect-[21/9] group cursor-pointer focus:outline-none focus:ring-4 focus:ring-emerald-500/50"
+        onTouchStart={(e) => {
+          touchStartX.current = e.changedTouches[0]?.clientX ?? null;
+        }}
+        onTouchEnd={(e) => {
+          if (touchStartX.current === null || items.length <= 1) return;
+          const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+          const dx = endX - touchStartX.current;
+          touchStartX.current = null;
+          if (Math.abs(dx) > 45) {
+            if (dx < 0) goNext();
+            else goPrev();
+          }
+        }}
+        className="relative w-full mx-auto rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl bg-emerald-950 aspect-[4/3] sm:aspect-video lg:aspect-[21/9] group cursor-pointer focus:outline-none focus:ring-4 focus:ring-emerald-500/50 touch-pan-y"
       >
         <img
           src={currentItem?.image || FALLBACK_NEWS_ITEMS[0].image}
@@ -102,7 +116,7 @@ export const HeroCarousel = ({ t }: { t: any }) => {
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 z-10"
         />
 
-        <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-emerald-950/95 via-emerald-900/65 to-transparent p-4 sm:p-6 md:p-8 pt-16 sm:pt-24 text-white z-20 flex flex-col justify-end">
+        <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-emerald-950/95 via-emerald-900/70 to-transparent p-3.5 pb-9 sm:p-6 sm:pb-9 md:p-8 pt-14 sm:pt-24 text-white z-20 flex flex-col justify-end">
           <div className="max-w-4xl text-left">
             {(() => {
               const rawCat = (currentItem?.category || '').trim();
@@ -140,7 +154,7 @@ export const HeroCarousel = ({ t }: { t: any }) => {
                 e.stopPropagation();
                 goPrev();
               }}
-              className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/45 hover:bg-black/80 text-white flex items-center justify-center opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all shadow-lg z-30 cursor-pointer"
+              className="absolute left-2 sm:left-4 top-[42%] sm:top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/45 hover:bg-black/80 text-white flex items-center justify-center opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all shadow-lg z-30 cursor-pointer"
               aria-label="Önceki Slayt"
             >
               <ArrowLeft size={18} />
@@ -151,12 +165,12 @@ export const HeroCarousel = ({ t }: { t: any }) => {
                 e.stopPropagation();
                 goNext();
               }}
-              className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/45 hover:bg-black/80 text-white flex items-center justify-center opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all shadow-lg z-30 cursor-pointer"
+              className="absolute right-2 sm:right-4 top-[42%] sm:top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/45 hover:bg-black/80 text-white flex items-center justify-center opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all shadow-lg z-30 cursor-pointer"
               aria-label="Sonraki Slayt"
             >
               <ArrowRight size={18} />
             </button>
-            <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5 sm:gap-2 z-30">
+            <div className="absolute bottom-2 sm:bottom-3.5 left-1/2 -translate-x-1/2 flex items-center gap-0.5 sm:gap-1 z-30">
               {items.map((it, idx) => (
                 <button
                   key={it.id}
@@ -165,11 +179,15 @@ export const HeroCarousel = ({ t }: { t: any }) => {
                     e.stopPropagation();
                     setCurrentIndex(idx);
                   }}
-                  className={`h-2 rounded-full transition-all cursor-pointer ${
-                    idx === currentIndex ? 'bg-white w-5' : 'bg-white/50 hover:bg-white/85 w-2'
-                  }`}
+                  className="p-1.5 flex items-center justify-center cursor-pointer"
                   aria-label={`Slayt ${idx + 1}`}
-                />
+                >
+                  <span
+                    className={`h-2 rounded-full transition-all block ${
+                      idx === currentIndex ? 'bg-white w-5' : 'bg-white/55 hover:bg-white/85 w-2'
+                    }`}
+                  />
+                </button>
               ))}
             </div>
           </>
@@ -181,7 +199,7 @@ export const HeroCarousel = ({ t }: { t: any }) => {
           <button
             type="button"
             onClick={() => setIsAllNewsModalOpen(true)}
-            className="px-5 py-2 sm:px-6 sm:py-2.5 bg-emerald-50 text-emerald-800 font-bold text-xs sm:text-sm rounded-full hover:bg-emerald-100 border border-emerald-200/70 transition-colors shadow-sm inline-flex items-center gap-2 cursor-pointer"
+            className="min-h-11 px-5 py-2.5 sm:px-6 bg-emerald-50 text-emerald-800 font-bold text-xs sm:text-sm rounded-full hover:bg-emerald-100 border border-emerald-200/70 transition-colors shadow-sm inline-flex items-center gap-2 cursor-pointer"
           >
             {t.hero.all_news_btn} <ArrowRight size={15} />
           </button>

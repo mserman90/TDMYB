@@ -56,13 +56,13 @@ export function ModalDialog({
       aria-labelledby={titleId}
       onClose={onClose}
       onClick={handleDialogClick}
-      className={`m-auto rounded-2xl bg-white text-slate-900 shadow-2xl p-0 w-[calc(100%-1.5rem)] ${maxWidthClass} max-h-[88vh] overflow-hidden backdrop:bg-black/75 backdrop:backdrop-blur-sm`}
+      className={`m-auto rounded-2xl bg-white text-slate-900 shadow-2xl p-0 w-[calc(100%-1rem)] sm:w-[calc(100%-1.5rem)] ${maxWidthClass} max-h-[88dvh] overflow-hidden backdrop:bg-black/75 backdrop:backdrop-blur-sm`}
     >
-      <div className="flex flex-col max-h-[88vh]">
-        <div className="p-4 sm:p-5 border-b border-gray-100 flex justify-between items-center bg-gray-50 shrink-0">
+      <div className="flex flex-col max-h-[88dvh]">
+        <div className="p-4 sm:p-5 border-b border-gray-100 flex justify-between items-center gap-3 bg-gray-50 shrink-0">
           <h1
             id={titleId}
-            className="font-bold text-emerald-900 pr-4 text-base sm:text-xl leading-snug"
+            className="font-bold text-emerald-900 text-base sm:text-xl leading-snug min-w-0 break-words"
           >
             {title}
           </h1>
@@ -70,7 +70,7 @@ export function ModalDialog({
             <button
               type="submit"
               aria-label="Kapat"
-              className="text-gray-500 hover:text-emerald-700 bg-gray-200 hover:bg-gray-300 rounded-full w-8 h-8 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+              className="text-gray-500 hover:text-emerald-700 bg-gray-200 hover:bg-gray-300 rounded-full w-10 h-10 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
             >
               <X size={18} />
             </button>

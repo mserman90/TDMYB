@@ -394,41 +394,41 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
     <div className="min-h-screen bg-slate-100 text-slate-900 pb-16">
       {/* Top Admin Header */}
       <header className="bg-slate-900 text-white border-b border-emerald-800 sticky top-0 z-50 shadow-lg">
-        <div className="container mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+        <div className="container mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={onClosePortal}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-colors cursor-pointer"
+              className="min-h-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-colors cursor-pointer shrink-0"
             >
               <ArrowLeft size={15} />
               Siteye Dön
             </button>
-            <div>
-              <h1 className="font-bold text-base sm:text-lg flex items-center gap-2">
-                <Shield size={18} className="text-emerald-400" />
-                TDMYMB Google İçerik Yönetim Sistemi
+            <div className="min-w-0">
+              <h1 className="font-bold text-sm sm:text-lg flex items-center gap-2 leading-tight">
+                <Shield size={18} className="text-emerald-400 shrink-0" />
+                <span className="truncate">TDMYMB Google İçerik Yönetim Sistemi</span>
               </h1>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-slate-400 truncate">
                 Google Hesabı + Google Sheets + Google Drive + Google Forms Altyapısı
               </p>
             </div>
           </div>
 
           {session && (
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-full border border-slate-700">
+            <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 min-w-0">
+              <div className="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-full border border-slate-700 min-w-0">
                 {session.picture && (
                   <img
                     src={session.picture}
                     alt={session.name}
-                    className="w-6 h-6 rounded-full"
+                    className="w-6 h-6 rounded-full shrink-0"
                     referrerPolicy="no-referrer"
                   />
                 )}
-                <div className="text-left leading-tight">
-                  <div className="text-xs font-bold text-white">{session.name}</div>
-                  <div className="text-[10px] text-emerald-400">
+                <div className="text-left leading-tight min-w-0">
+                  <div className="text-xs font-bold text-white truncate">{session.name}</div>
+                  <div className="text-[10px] text-emerald-400 truncate max-w-[180px] sm:max-w-none">
                     {session.email} ({session.role === 'admin' ? 'Yönetici' : 'Editör'})
                   </div>
                 </div>
@@ -436,7 +436,7 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600/20 hover:bg-red-600/35 text-red-200 border border-red-500/30 text-xs font-bold cursor-pointer"
+                className="min-h-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600/20 hover:bg-red-600/35 text-red-200 border border-red-500/30 text-xs font-bold cursor-pointer shrink-0"
               >
                 <LogOut size={14} />
                 Çıkış
@@ -668,7 +668,7 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
                   role="tab"
                   aria-selected={selected}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex-none inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer relative ${
+                  className={`flex-none min-h-11 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer relative ${
                     selected
                       ? 'bg-emerald-700 text-white shadow-sm'
                       : 'text-gray-600 hover:bg-gray-100'

@@ -26,6 +26,7 @@
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -41,7 +42,7 @@ html {
 
 body {
   font-family: 'Inter', sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -62,5 +63,6 @@ dialog::backdrop {
 
 .fb-page, .fb-page span, .fb-page span iframe[style] {
   width: 100% !important;
-  min-width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
 }

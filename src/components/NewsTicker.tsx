@@ -65,13 +65,13 @@ export function NewsTicker({ t, lang }: { t: any; lang: string }) {
 
   return (
     <>
-      <div className="fixed bottom-0 left-0 w-full bg-slate-900 border-t border-emerald-800 text-white z-40 h-10 flex items-center shadow-2xl">
-        <div className="bg-emerald-800 h-full px-3.5 sm:px-4 flex items-center gap-2 font-bold text-xs uppercase tracking-wider relative z-10 shrink-0 shadow-[4px_0_10px_rgba(0,0,0,0.5)]">
-          <Rss size={14} className="text-emerald-300" />
+      <div className="fixed bottom-0 left-0 w-full bg-slate-900 border-t border-emerald-800 text-white z-40 min-h-11 pb-[env(safe-area-inset-bottom)] flex items-stretch shadow-2xl">
+        <div className="bg-emerald-800 px-3 sm:px-4 min-h-11 flex items-center gap-2 font-bold text-xs uppercase tracking-wider relative z-10 shrink-0 shadow-[4px_0_10px_rgba(0,0,0,0.5)]">
+          <Rss size={14} className="text-emerald-300 shrink-0" />
           <span className="hidden sm:inline">{t.ticker.badge}</span>
         </div>
 
-        <div className="flex-1 overflow-hidden relative h-full flex items-center">
+        <div className="flex-1 overflow-hidden relative min-h-11 flex items-center">
           <div
             ref={trackRef}
             className="flex w-max animate-marquee hover:[animation-play-state:paused] items-center"
@@ -85,9 +85,9 @@ export function NewsTicker({ t, lang }: { t: any; lang: string }) {
                 key={`${item.id}-${index}`}
                 type="button"
                 onClick={() => setSelectedNews(item)}
-                className="flex items-center gap-2 hover:text-emerald-400 transition-colors mr-12 text-sm whitespace-nowrap cursor-pointer focus:outline-none focus:underline"
+                className="flex items-center gap-2 hover:text-emerald-400 transition-colors mr-10 sm:mr-12 py-2.5 text-xs sm:text-sm whitespace-nowrap cursor-pointer focus:outline-none focus:underline"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block shrink-0"></span>
                 <span className="font-medium">{item.tickerTitle}</span>
               </button>
             ))}
@@ -99,9 +99,9 @@ export function NewsTicker({ t, lang }: { t: any; lang: string }) {
           onClick={() => setIsPaused((p) => !p)}
           aria-label={isPaused ? t.ticker.play : t.ticker.pause}
           title={isPaused ? t.ticker.play : t.ticker.pause}
-          className="h-full px-3 bg-slate-800 hover:bg-slate-700 border-l border-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+          className="w-11 min-h-11 bg-slate-800 hover:bg-slate-700 border-l border-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
         >
-          {isPaused ? <Play size={14} /> : <Pause size={14} />}
+          {isPaused ? <Play size={15} /> : <Pause size={15} />}
         </button>
       </div>
 
@@ -114,7 +114,7 @@ export function NewsTicker({ t, lang }: { t: any; lang: string }) {
       >
         {selectedNews && (
           <>
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <h2 className="text-lg sm:text-xl font-bold mb-3 text-slate-900">
                 {selectedNews.title}
               </h2>
@@ -146,14 +146,14 @@ export function NewsTicker({ t, lang }: { t: any; lang: string }) {
               </p>
             </div>
 
-            <div className="p-4 border-t border-gray-100 bg-gray-50 flex justify-end gap-3 flex-wrap">
+            <div className="p-4 border-t border-gray-100 bg-gray-50 flex flex-col sm:flex-row justify-end gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => {
                   setSelectedNews(null);
                   setShowAllNews(true);
                 }}
-                className="flex items-center gap-2 text-sm font-bold text-slate-700 bg-slate-200 hover:bg-slate-300 px-4 py-2 rounded-lg transition-colors cursor-pointer"
+                className="min-h-11 flex items-center justify-center gap-2 text-sm font-bold text-slate-700 bg-slate-200 hover:bg-slate-300 px-4 py-2 rounded-lg transition-colors cursor-pointer"
               >
                 {t.ticker.view_all}
               </button>
@@ -165,7 +165,7 @@ export function NewsTicker({ t, lang }: { t: any; lang: string }) {
                   onClick={() => {
                     if (selectedNews.link.startsWith('#')) setSelectedNews(null);
                   }}
-                  className="flex items-center gap-2 text-sm font-bold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 px-4 py-2 rounded-lg transition-colors"
+                  className="min-h-11 flex items-center justify-center gap-2 text-sm font-bold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 px-4 py-2 rounded-lg transition-colors"
                 >
                   {t.ticker.source_link}
                   {!selectedNews.link.startsWith('#') && <ExternalLink size={15} />}
@@ -183,7 +183,7 @@ export function NewsTicker({ t, lang }: { t: any; lang: string }) {
         titleId="ticker-all-dialog-title"
         maxWidthClass="max-w-3xl"
       >
-        <div className="p-6 space-y-6">
+        <div className="p-4 sm:p-6 space-y-5 sm:space-y-6">
           {allNews.map((item) => (
             <div
               key={item.id}
