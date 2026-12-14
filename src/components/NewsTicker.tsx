@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { ExternalLink, Rss, Pause, Play } from 'lucide-react';
 import {
   CleanNewsItem,
@@ -15,6 +15,8 @@ export function NewsTicker({ t, lang }: { t: any; lang: string }) {
   const [selectedNews, setSelectedNews] = useState<CleanNewsItem | null>(null);
   const [showAllNews, setShowAllNews] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const [durationSec, setDurationSec] = useState(90);
+  const trackRef = useRef<HTMLDivElement>(null);
 
   const locale = lang === 'en' ? 'en-US' : 'tr-TR';
 
@@ -35,6 +37,26 @@ export function NewsTicker({ t, lang }: { t: any; lang: string }) {
 
   const news = useMemo(() => allNews.slice(0, 6), [allNews]);
 
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+
+    const updateDuration = () => {
+      // translateX(-50%) moves across half of scrollWidth; ~45 px/s is comfortable reading speed
+      const halfWidth = el.scrollWidth / 2;
+      if (halfWidth > 0) {
+        const READING_SPEED_PX_PER_SEC = 45;
+        setDurationSec(Math.max(30, Math.round(halfWidth / READING_SPEED_PX_PER_SEC)));
+      }
+    };
+
+    updateDuration();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(updateDuration);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [news]);
+
   if (news.length === 0) {
     return null;
   }
@@ -51,8 +73,12 @@ export function NewsTicker({ t, lang }: { t: any; lang: string }) {
 
         <div className="flex-1 overflow-hidden relative h-full flex items-center">
           <div
+            ref={trackRef}
             className="flex w-max animate-marquee hover:[animation-play-state:paused] items-center"
-            style={{ animationPlayState: isPaused ? 'paused' : undefined }}
+            style={{
+              animationDuration: `${durationSec}s`,
+              animationPlayState: isPaused ? 'paused' : undefined,
+            }}
           >
             {duplicatedNews.map((item, index) => (
               <button
