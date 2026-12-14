@@ -74,7 +74,7 @@ export function NewsTicker({ t, lang }: { t: any; lang: string }) {
         <div className="flex-1 overflow-hidden relative min-h-11 flex items-center">
           <div
             ref={trackRef}
-            className="flex w-max animate-marquee hover:[animation-play-state:paused] items-center"
+            className="flex w-max animate-marquee hover:[animation-play-state:paused] items-center will-change-transform"
             style={{
               animationDuration: `${durationSec}s`,
               animationPlayState: isPaused ? 'paused' : undefined,
