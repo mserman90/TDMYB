@@ -54,7 +54,7 @@ export const FALLBACK_NEWS_ITEMS: CleanNewsItem[] = [
   },
 ];
 
-const CACHE_KEY_PRIMARY = 'tdmymb_primary_news_v3';
+const CACHE_KEY_PRIMARY = 'tdmymb_primary_news_v4';
 const CACHE_KEY_PRESS = 'tdmymb_press_news_v2';
 const CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
 
@@ -173,7 +173,7 @@ export async function fetchPrimaryUnionNews(): Promise<CleanNewsItem[]> {
             tickerTitle: item.tickerTitle || item.title || 'TDMYMB Resmi Facebook Duyurusu',
             image: sanitizeExternalUrl(item.image) !== '#' ? item.image : DEFAULT_FALLBACK_IMAGE,
             videoUrl: item.videoUrl || '',
-            category: item.category || 'Facebook Resmi',
+            category: item.category === 'Facebook Resmi' ? '' : item.category || '',
             featured: item.featured !== false,
             cleanDesc: item.cleanDesc || item.fullText || '',
             fullText: item.fullText || item.cleanDesc || '',

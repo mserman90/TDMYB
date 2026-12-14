@@ -104,16 +104,28 @@ export const HeroCarousel = ({ t }: { t: any }) => {
 
         <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-emerald-950/95 via-emerald-900/65 to-transparent p-4 sm:p-6 md:p-8 pt-16 sm:pt-24 text-white z-20 flex flex-col justify-end">
           <div className="max-w-4xl text-left">
-            <div className="flex flex-wrap items-center gap-2 mb-1.5 sm:mb-2">
-              <span className="inline-block bg-emerald-600 text-white text-[9px] sm:text-[11px] md:text-xs font-bold tracking-wider uppercase px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full shadow-sm">
-                {currentItem?.category || t.hero.featured_badge}
-              </span>
-              {currentItem?.videoUrl && (
-                <span className="inline-flex items-center gap-1 bg-red-600 text-white text-[9px] sm:text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full shadow-sm">
-                  <Video size={11} /> Video
-                </span>
-              )}
-            </div>
+            {(() => {
+              const rawCat = (currentItem?.category || '').trim();
+              const isFacebookLabel =
+                rawCat.toLocaleLowerCase('tr-TR') === 'facebook resmi' ||
+                (!rawCat && currentItem?.source === 'TDMYMB Facebook');
+              const badgeText = isFacebookLabel ? '' : rawCat || t.hero.featured_badge;
+              if (!badgeText && !currentItem?.videoUrl) return null;
+              return (
+                <div className="flex flex-wrap items-center gap-2 mb-1.5 sm:mb-2">
+                  {badgeText && (
+                    <span className="inline-block bg-emerald-600 text-white text-[9px] sm:text-[11px] md:text-xs font-bold tracking-wider uppercase px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full shadow-sm">
+                      {badgeText}
+                    </span>
+                  )}
+                  {currentItem?.videoUrl && (
+                    <span className="inline-flex items-center gap-1 bg-red-600 text-white text-[9px] sm:text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full shadow-sm">
+                      <Video size={11} /> Video
+                    </span>
+                  )}
+                </div>
+              );
+            })()}
             <h2 className="text-sm sm:text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold line-clamp-2 sm:line-clamp-3 text-white drop-shadow-md leading-tight sm:leading-snug">
               {currentItem?.title}
             </h2>

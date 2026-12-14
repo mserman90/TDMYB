@@ -270,7 +270,7 @@ async function run() {
         cleanDesc,
         fullText,
         link: cleanLink,
-        category: 'Facebook Resmi',
+        category: '',
         featured: true,
         pubDate: new Date().toISOString(),
         source: 'TDMYMB Facebook',
