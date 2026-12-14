@@ -93,7 +93,7 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
   const refreshPublicCms = useCallback(async () => {
     const cfg = getCmsConnectionConfig();
     setIsCmsConnected(Boolean(cfg.appsScriptUrl));
-    if (cfg.googleFormUrl) setFormPublicUrl(cfg.googleFormUrl);
+    setFormPublicUrl(cfg.googleFormUrl || '');
 
     if (!cfg.appsScriptUrl) return;
     const payload = await fetchPublicCmsData();

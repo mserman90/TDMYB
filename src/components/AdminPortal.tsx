@@ -36,6 +36,7 @@ import {
   saveCmsAdmins,
   saveCmsMembers,
   saveCmsSiteContent,
+  setRecognizedAdminBrowser,
   storeSession,
   uploadMediaToGoogleDrive,
   upsertCmsNews,
@@ -149,9 +150,12 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
           setSession(updatedSession);
           storeSession(updatedSession);
           saveCmsConnectionConfig({
+            googleFormUrl: data.resources.formPublicUrl || '',
             driveFolderUrl: data.resources.driveFolderUrl || '',
           });
+          refreshPublicCms();
         }
+        setRecognizedAdminBrowser(true);
         setAuthVerified(true);
       } catch (err: any) {
         const msg = err?.message || 'Yönetim verileri yüklenemedi.';
@@ -165,7 +169,7 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
         setAuthLoading(false);
       }
     },
-    [authVerified, brand, boardMembers, supervisoryMembers]
+    [authVerified, brand, boardMembers, supervisoryMembers, refreshPublicCms]
   );
 
   useEffect(() => {
@@ -196,6 +200,14 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
                 response.credential,
                 connConfig.appsScriptUrl
               );
+              setRecognizedAdminBrowser(true);
+              if (verified.resources) {
+                saveCmsConnectionConfig({
+                  googleFormUrl: verified.resources.formPublicUrl || '',
+                  driveFolderUrl: verified.resources.driveFolderUrl || '',
+                });
+                refreshPublicCms();
+              }
               setAuthVerified(true);
               setSession(verified);
             } catch (err: any) {

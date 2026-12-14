@@ -78,6 +78,27 @@ export interface PublicCmsPayload {
 
 const SESSION_KEY = 'tdmymb_google_cms_session_v1';
 const PUBLIC_CACHE_KEY = 'tdmymb_public_cms_cache_v1';
+const ADMIN_RECOGNIZED_KEY = 'tdmymb_verified_owner_v1';
+
+export function isRecognizedAdminBrowser(): boolean {
+  try {
+    return localStorage.getItem(ADMIN_RECOGNIZED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setRecognizedAdminBrowser(recognized: boolean): void {
+  try {
+    if (recognized) {
+      localStorage.setItem(ADMIN_RECOGNIZED_KEY, '1');
+    } else {
+      localStorage.removeItem(ADMIN_RECOGNIZED_KEY);
+    }
+  } catch {
+    // ignore
+  }
+}
 
 let gsiScriptPromise: Promise<void> | null = null;
 

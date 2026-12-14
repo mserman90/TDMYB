@@ -29,9 +29,17 @@ import {
   Download,
   Smile,
   Calculator,
+  Lock,
+  EyeOff,
 } from 'lucide-react';
 import { Lang } from './data';
 import { useCms } from './context/CmsContext';
+import { saveCmsConnectionConfig } from './config/cmsConfig';
+import {
+  getStoredSession,
+  isRecognizedAdminBrowser,
+  setRecognizedAdminBrowser,
+} from './services/cmsService';
 import { AdminPortal } from './components/AdminPortal';
 import {
   OfficialLogo,
@@ -260,11 +268,15 @@ function downloadTextTemplate(filename: string, body: string) {
 }
 
 export default function App() {
-  const { brand, getTranslatedContent, boardMembers, supervisoryMembers } = useCms();
+  const { brand, getTranslatedContent, boardMembers, supervisoryMembers, formPublicUrl, refreshPublicCms } =
+    useCms();
   const [lang, setLang] = useState<Lang>('tr');
   const [isScrolled, setIsScrolled] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [selectedUnionCity, setSelectedUnionCity] = useState<string>('');
+  const [showOwnerFooterControls, setShowOwnerFooterControls] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? isRecognizedAdminBrowser() || Boolean(getStoredSession()) : false
+  );
   const [isAdminOpen, setIsAdminOpen] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return (
@@ -306,8 +318,16 @@ export default function App() {
     if (window.location.hash === '#admin') {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
+    setShowOwnerFooterControls(isRecognizedAdminBrowser() || Boolean(getStoredSession()));
     setIsAdminOpen(false);
   }, []);
+
+  const hideOwnerControlsOnDevice = useCallback(() => {
+    setRecognizedAdminBrowser(false);
+    saveCmsConnectionConfig({ googleFormUrl: '' });
+    refreshPublicCms();
+    setShowOwnerFooterControls(false);
+  }, [refreshPublicCms]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -758,7 +778,7 @@ export default function App() {
 
           <div className="pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400 text-center sm:text-left pb-16 sm:pb-14">
             <span>{t.footer.copyright}</span>
-            <div className="flex flex-wrap items-center justify-center gap-4">
+            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
               <a
                 href="./privacy.html"
                 className="text-slate-400 hover:text-emerald-400 transition-colors py-1"
@@ -771,6 +791,48 @@ export default function App() {
               >
                 Kullanım Koşulları
               </a>
+              {showOwnerFooterControls ? (
+                <>
+                  {formPublicUrl && (
+                    <a
+                      href={formPublicUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 min-h-9 px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-emerald-400 transition-colors"
+                    >
+                      <FileText size={13} />
+                      Google Form Haber Girişi
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={openAdminPortal}
+                    className="inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-800 text-slate-200 hover:text-white border border-slate-700 transition-colors cursor-pointer"
+                  >
+                    <Lock size={12} />
+                    Yetkili Girişi (Google CMS)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={hideOwnerControlsOnDevice}
+                    title="Yetkili butonlarını bu tarayıcıda gizle"
+                    aria-label="Yetkili butonlarını bu tarayıcıda gizle"
+                    className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-500 hover:text-slate-300 hover:bg-slate-800 transition-colors cursor-pointer"
+                  >
+                    <EyeOff size={13} />
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={openAdminPortal}
+                  aria-label="Yetkili Erişimi"
+                  title="Yetkili Girişi"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-700 hover:text-emerald-400 hover:bg-slate-800/70 transition-colors cursor-pointer"
+                >
+                  <Lock size={13} />
+                </button>
+              )}
             </div>
           </div>
         </div>
