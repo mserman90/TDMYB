@@ -555,14 +555,9 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
                 <span className="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold uppercase mb-3">
                   Yetkili Girişi
                 </span>
-                <h2 className="text-2xl font-extrabold text-gray-900 mb-3">
+                <h2 className="text-2xl font-extrabold text-gray-900 mb-6">
                   Google Hesabı ile Oturum Açın
                 </h2>
-                <p className="text-sm text-gray-600 leading-relaxed mb-6">
-                  Yalnızca Google E-Tablonuzdaki <strong>Yetkili_Kullanicilar</strong> listesinde
-                  tanımlı Google hesapları site metinlerini düzenleyebilir, Google Drive’a
-                  görsel/video yükleyebilir ve haber ekleyebilir.
-                </p>
 
                 {authError && (
                   <div className="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 flex items-start gap-2">
