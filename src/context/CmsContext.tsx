@@ -20,6 +20,7 @@ import {
   fetchPublicCmsData,
 } from '../services/cmsService';
 import { getCmsConnectionConfig } from '../config/cmsConfig';
+import { cityToSlug } from '../utils/unionSlug';
 
 export const DEFAULT_PRESIDENT_PHOTO =
   'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEizrzG1Ze2uWwh7H3GeviQsRohFxNQtRjnOmytAfZSSo4cof7hamTLhyam9OtWw_CPlLc2ghqepRSNRtGmt3EyHoohxL1EAZ3RWLX2Ymsj5Y0yt4UWcvP0rn7YxOe4tbCrhhJLy3e8l4mpb1mngOHd0GKI10M4FGk6rjTCaAL-3atNCfA/w640/PhotoshopExtension_Image%20(1).jpeg';
@@ -101,7 +102,18 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
       setOverrides(payload.contentOverrides || {});
       setCmsNews(Array.isArray(payload.news) ? payload.news : []);
       if (Array.isArray(payload.members) && payload.members.length > 0) {
-        setCmsMembers(payload.members);
+        if (payload.members.length >= 15) {
+          setCmsMembers(payload.members);
+        } else {
+          const base = parseMembersCsv(CSV_DATA);
+          const merged = [...base];
+          payload.members.forEach((cm) => {
+            const idx = merged.findIndex((b) => cityToSlug(b.city) === cityToSlug(cm.city));
+            if (idx >= 0) merged[idx] = cm;
+            else merged.push(cm);
+          });
+          setCmsMembers(merged);
+        }
       }
       if (payload.formPublicUrl) {
         setFormPublicUrl(payload.formPublicUrl);

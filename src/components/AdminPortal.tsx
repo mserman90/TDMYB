@@ -152,7 +152,19 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
         };
         setDraftOverrides(mergedOverrides);
         if (data.members && data.members.length > 0) {
-          setMembersDraft(data.members);
+          if (data.members.length >= 15) {
+            setMembersDraft(data.members);
+          } else {
+            setMembersDraft((prev) => {
+              const merged = [...prev];
+              data.members.forEach((cm) => {
+                const idx = merged.findIndex((b) => cityToSlug(b.city) === cityToSlug(cm.city));
+                if (idx >= 0) merged[idx] = cm;
+                else merged.push(cm);
+              });
+              return merged;
+            });
+          }
         }
         setAdminsDraft(data.admins || []);
 

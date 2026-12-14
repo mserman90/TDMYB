@@ -748,24 +748,37 @@ function saveProvinceProfile_(ss, adminRecord, payload, editorEmail) {
           break;
         }
       }
+      var mu = payload.memberUpdates;
+      var cur = foundIdx >= 0 ? members[foundIdx] : {
+        city: city || slug,
+        foundedDate: '',
+        registeredDate: '',
+        membersCount: '0',
+        lastGeneralAssembly: '',
+        president: '-',
+        address: '',
+        contact: '-',
+        email: '',
+        website: '',
+      };
+      updatedMember = {
+        city: cur.city,
+        foundedDate: mu.foundedDate !== undefined ? String(mu.foundedDate || '') : cur.foundedDate,
+        registeredDate: mu.registeredDate !== undefined ? String(mu.registeredDate || '') : cur.registeredDate,
+        membersCount: mu.membersCount !== undefined ? String(mu.membersCount || '0') : cur.membersCount,
+        lastGeneralAssembly: mu.lastGeneralAssembly !== undefined ? String(mu.lastGeneralAssembly || '') : cur.lastGeneralAssembly,
+        president: mu.president !== undefined ? String(mu.president || '-') : cur.president,
+        address: mu.address !== undefined ? String(mu.address || '') : cur.address,
+        contact: mu.contact !== undefined ? String(mu.contact || '-') : cur.contact,
+        email: mu.email !== undefined ? String(mu.email || '') : cur.email,
+        website: mu.website !== undefined ? String(mu.website || '') : cur.website,
+      };
       if (foundIdx >= 0) {
-        var mu = payload.memberUpdates;
-        var cur = members[foundIdx];
-        updatedMember = {
-          city: cur.city,
-          foundedDate: mu.foundedDate !== undefined ? String(mu.foundedDate || '') : cur.foundedDate,
-          registeredDate: mu.registeredDate !== undefined ? String(mu.registeredDate || '') : cur.registeredDate,
-          membersCount: mu.membersCount !== undefined ? String(mu.membersCount || '0') : cur.membersCount,
-          lastGeneralAssembly: mu.lastGeneralAssembly !== undefined ? String(mu.lastGeneralAssembly || '') : cur.lastGeneralAssembly,
-          president: mu.president !== undefined ? String(mu.president || '-') : cur.president,
-          address: mu.address !== undefined ? String(mu.address || '') : cur.address,
-          contact: mu.contact !== undefined ? String(mu.contact || '-') : cur.contact,
-          email: mu.email !== undefined ? String(mu.email || '') : cur.email,
-          website: mu.website !== undefined ? String(mu.website || '') : cur.website,
-        };
         members[foundIdx] = updatedMember;
-        saveMembersRows_(ss, members);
+      } else {
+        members.push(updatedMember);
       }
+      saveMembersRows_(ss, members);
     }
   }
 
