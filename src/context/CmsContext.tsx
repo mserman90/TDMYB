@@ -194,6 +194,37 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
     [overrides, mergedProvinces]
   );
 
+  const effectiveMembers = useMemo<MemberUnion[]>(() => {
+    const base = cmsMembers || parseMembersCsv(CSV_DATA);
+    const existingSlugs = new Set(base.map((m) => cityToSlug(m.city)));
+    const extra: MemberUnion[] = [];
+
+    Object.entries(mergedProvinces).forEach(([slug, ov]) => {
+      if (!slug || existingSlugs.has(slug) || !ov) return;
+      const rawOv = ov as any;
+      const cityLabel =
+        rawOv.city ||
+        slug
+          .split('-')
+          .map((w) => (w ? w.charAt(0).toLocaleUpperCase('tr-TR') + w.slice(1) : ''))
+          .join(' ');
+      extra.push({
+        city: cityLabel,
+        foundedDate: rawOv.foundedDate || '-',
+        registeredDate: rawOv.registeredDate || '-',
+        membersCount: rawOv.membersCount || '-',
+        lastGeneralAssembly: rawOv.lastGeneralAssembly || '-',
+        address: rawOv.address || '',
+        president: rawOv.presidentName || '',
+        contact: rawOv.contact || rawOv.phone || '',
+        email: rawOv.email || '',
+        website: rawOv.websiteUrl || '',
+      });
+    });
+
+    return extra.length > 0 ? [...base, ...extra] : base;
+  }, [cmsMembers, mergedProvinces]);
+
   const value: CmsContextValue = {
     overrides: mergedOverrides,
     brand,
@@ -201,7 +232,7 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
     boardMembers,
     supervisoryMembers,
     cmsNews,
-    cmsMembers: cmsMembers || parseMembersCsv(CSV_DATA),
+    cmsMembers: effectiveMembers,
     formPublicUrl,
     isCmsConnected,
     refreshPublicCms,
