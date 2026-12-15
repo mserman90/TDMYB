@@ -21,6 +21,8 @@ import {
 } from '../services/cmsService';
 import { getCmsConnectionConfig } from '../config/cmsConfig';
 import { cityToSlug } from '../utils/unionSlug';
+import { DEFAULT_PROVINCE_PROFILES } from '../data/provinceProfiles';
+import type { ProvincePageOverride } from '../utils/permissions';
 
 export const DEFAULT_PRESIDENT_PHOTO =
   'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEizrzG1Ze2uWwh7H3GeviQsRohFxNQtRjnOmytAfZSSo4cof7hamTLhyam9OtWw_CPlLc2ghqepRSNRtGmt3EyHoohxL1EAZ3RWLX2Ymsj5Y0yt4UWcvP0rn7YxOe4tbCrhhJLy3e8l4mpb1mngOHd0GKI10M4FGk6rjTCaAL-3atNCfA/w640/PhotoshopExtension_Image%20(1).jpeg';
@@ -163,8 +165,37 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
     [overrides.supervisoryMembers]
   );
 
+  const mergedProvinces = useMemo(() => {
+    const out: Record<string, ProvincePageOverride> = {};
+    const slugs = new Set([
+      ...Object.keys(DEFAULT_PROVINCE_PROFILES),
+      ...Object.keys(overrides.provinces || {}),
+    ]);
+    slugs.forEach((slug) => {
+      const def = DEFAULT_PROVINCE_PROFILES[slug] || {};
+      const ov = overrides.provinces?.[slug];
+      if (!ov) {
+        out[slug] = def;
+        return;
+      }
+      const next: Record<string, any> = { ...def };
+      Object.entries(ov).forEach(([k, v]) => {
+        if (v === undefined || v === null || v === '') return;
+        if (Array.isArray(v) && v.length === 0) return;
+        next[k] = v;
+      });
+      out[slug] = next as ProvincePageOverride;
+    });
+    return out;
+  }, [overrides.provinces]);
+
+  const mergedOverrides = useMemo<CmsOverrides>(
+    () => ({ ...overrides, provinces: mergedProvinces }),
+    [overrides, mergedProvinces]
+  );
+
   const value: CmsContextValue = {
-    overrides,
+    overrides: mergedOverrides,
     brand,
     getTranslatedContent,
     boardMembers,

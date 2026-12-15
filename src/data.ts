@@ -26,7 +26,7 @@ export const CSV_DATA = `"İl","Kuruluş Tarihi","Tescil Tarihi","Üye Sayısı"
 "Ordu","02.03.2017","21.04.2017","114","15.04.2025","Erol KOÇALAN","Düz Mahallesi, Kültür Caddesi No:6/4, Altınordu/Ordu","(452) 234 65 83","",""
 "Sakarya","11.12.2020","01.02.2021","33","26.04.2025","Şenol AKÇAY","Güneşler Beldesi, Yeni Mahallesi, Çevre Yolu Caddesi No:15, Adapazarı/Sakarya","(264) 281 14 88","",""
 "Samsun","28.05.2008","20.08.2008","1142","30.04.2025","İsmail METİN","Kılıçdede Mahallesi, Saadet Caddesi No:124 Kat:1, İlkadım/Samsun","(362) 233 82 80","","samsunmandabirligi.com"
-"Sivas","30.04.2012","27.06.2012","169","16.05.2025","Sebahattin ÇAYLAK","Mehmet Akif Ersoy Mahallesi, 5. Sokak, Ziraat Odası Binası, Sivas","(346) 215 20 21","","sivasmandabirligi.org.tr"
+"Sivas","30.04.2012","27.06.2012","169","16.05.2025","Sabahattin ÇAYLAK","Mehmet Akif Ersoy Mah. 5. Sok. Ziraat Odası Binası, Merkez/Sivas","(346) 215 20 21","sivasmanda5858@gmail.com","sivasmandabirligi.org.tr"
 "Tekirdağ","","","98","","Mustafa BOSTANCI","Gazi Mustafa Kemal Paşa Mahallesi, Özcan Sokak No:5 Kat:1/8, Tekirdağ","(282) 258 32 00","",""
 "Tokat","20.07.2011","10.08.2011","227","16.05.2025","Muzaffer KESER","Güneşli Mahallesi, İmamlık Caddesi No:33/4, Merkez/Tokat","(356) 201 00 05","tokatmandabirlik@outlook.com","tokatmandabirligi.org.tr"
 "Yozgat","29.05.2014","11.06.2014","93","26.02.2025","Yusuf SELVİ","Bahçeşehir Mahallesi, Adnan Menderes Bulvarı, Birlik Apartmanı Kat:1 No:244, Yozgat","(354) 212 27 41","yozgatimandabirligi@hotmail.com",""
@@ -660,5 +660,5 @@ export const boardMembers = [
 export const supervisoryMembers = [
   { name: 'Ahmet GELDİ', roleKey: 'audit_member', img: 'AG', province: 'Giresun' },
   { name: 'Ercan TAŞDELEN', roleKey: 'audit_member', img: 'ET', province: 'İstanbul' },
-  { name: 'Sebahattin ÇAYLAK', roleKey: 'audit_member', img: 'SÇ', province: 'Sivas' },
+  { name: 'Sabahattin ÇAYLAK', roleKey: 'audit_member', img: 'SÇ', province: 'Sivas' },
 ];

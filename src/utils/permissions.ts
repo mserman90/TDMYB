@@ -29,13 +29,22 @@ export interface ProvincePageOverride {
   heroTitle?: string;
   heroSubtitle?: string;
   heroImageUrl?: string;
+  logoUrl?: string;
   presidentName?: string;
   presidentTitle?: string;
   presidentPhotoUrl?: string;
   presidentMessage?: string;
   missionText?: string;
+  visionText?: string;
   facebookUrl?: string;
   youtubeUrl?: string;
+  instagramUrl?: string;
+  boardMembers?: { name: string; role: string }[];
+  supervisoryMembers?: { name: string; role: string }[];
+  activities?: { title: string; desc: string }[];
+  projects?: { title: string; partner: string; desc: string }[];
+  faqs?: { q: string; a: string }[];
+  partnerLinks?: { name: string; url: string }[];
   updatedAt?: string;
   updatedBy?: string;
 }

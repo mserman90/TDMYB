@@ -3,9 +3,11 @@ import {
   ArrowLeft,
   ArrowRight,
   BarChart3,
+  Briefcase,
   Building2,
   Calculator,
   Calendar,
+  ChevronDown,
   ChevronUp,
   Download,
   ExternalLink,
@@ -13,6 +15,8 @@ import {
   FileText,
   Globe,
   GraduationCap,
+  HelpCircle,
+  Instagram,
   Lock,
   Mail,
   MapPin,
@@ -40,6 +44,34 @@ import {
   mapCmsNewsToCleanItems,
 } from '../services/newsService';
 import { cityToSlug, downloadTextTemplate } from '../utils/unionSlug';
+import { DEFAULT_PROVINCE_NEWS } from '../data/provinceProfiles';
+
+function ProvinceLogo({
+  logoUrl,
+  alt,
+  className,
+}: {
+  logoUrl?: string;
+  alt: string;
+  className: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    setFailed(false);
+  }, [logoUrl]);
+  if (logoUrl && !failed) {
+    return (
+      <img
+        src={logoUrl}
+        alt={alt}
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        className={`${className} object-contain`}
+      />
+    );
+  }
+  return <OfficialLogo className={className} />;
+}
 
 interface ProvinceUnionPageProps {
   member: MemberUnion;
@@ -173,11 +205,28 @@ export function ProvinceUnionPage({
     return '';
   }, [member.city, boardMembers, supervisoryMembers, t.board.roles]);
 
-  // Union-relevant news (prioritize explicit targetProvince OR city name match)
+  // Union-relevant news (prioritize explicit targetProvince + built-in province news, deduplicated)
   const unionNews = useMemo(() => {
-    const all = [...mapCmsNewsToCleanItems(cmsNews), ...(rssNews.length > 0 ? rssNews : FALLBACK_NEWS_ITEMS)];
-    const needle = member.city.toLocaleLowerCase('tr-TR');
     const slug = cityToSlug(member.city);
+    const needle = member.city.toLocaleLowerCase('tr-TR');
+    const bundledLocal = mapCmsNewsToCleanItems(
+      DEFAULT_PROVINCE_NEWS.filter(
+        (n) => n.targetProvince && cityToSlug(n.targetProvince) === slug
+      )
+    );
+    const mergedRaw = [
+      ...mapCmsNewsToCleanItems(cmsNews),
+      ...bundledLocal,
+      ...(rssNews.length > 0 ? rssNews : FALLBACK_NEWS_ITEMS),
+    ];
+    const seen = new Set<string>();
+    const all = mergedRaw.filter((n) => {
+      const k = `${n.id}|${n.title.toLocaleLowerCase('tr-TR')}`;
+      if (seen.has(n.id) || seen.has(n.title.toLocaleLowerCase('tr-TR'))) return false;
+      seen.add(n.id);
+      seen.add(n.title.toLocaleLowerCase('tr-TR'));
+      return Boolean(k);
+    });
     const local = all.filter(
       (n) =>
         (n.targetProvince && cityToSlug(n.targetProvince) === slug) ||
@@ -257,7 +306,11 @@ export function ProvinceUnionPage({
               onClick={() => scrollToSection('union-home')}
               className="flex items-center gap-2.5 text-left min-w-0 cursor-pointer"
             >
-              <OfficialLogo className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white shadow-sm shrink-0" />
+              <ProvinceLogo
+                logoUrl={provOverride.logoUrl}
+                alt={unionFullName}
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white shadow-sm shrink-0"
+              />
               <div className="min-w-0">
                 <span className="font-extrabold text-sm sm:text-base leading-none block text-gray-900 truncate">
                   {member.city} {isEn ? 'DMYB' : 'İli DMYB'}
@@ -381,7 +434,11 @@ export function ProvinceUnionPage({
                   : `TDMYMB Üye İl Birliği • ${member.city}`}
               </span>
 
-              <OfficialLogo className="w-20 h-20 sm:w-24 sm:h-24 mx-auto mb-5 shadow-xl rounded-full bg-white p-1 border-4 border-emerald-50" />
+              <ProvinceLogo
+                logoUrl={provOverride.logoUrl}
+                alt={unionFullName}
+                className="w-20 h-20 sm:w-24 sm:h-24 mx-auto mb-5 shadow-xl rounded-full bg-white p-1 border-4 border-emerald-50"
+              />
 
               <h1 className="text-[clamp(1.65rem,1.05rem+2.6vw,3.35rem)] font-extrabold mb-4 text-gray-900 tracking-tight leading-tight max-w-4xl">
                 {provOverride.heroTitle ? (
@@ -571,7 +628,7 @@ export function ProvinceUnionPage({
                         : `${member.city} İl Birliği Görev ve Hizmet Alanları`}
                     </h3>
                   </div>
-                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed mb-5">
+                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed mb-4">
                     {provOverride.missionText
                       ? provOverride.missionText
                       : isEn
@@ -579,50 +636,182 @@ export function ProvinceUnionPage({
                         : `5996 Sayılı Veteriner Hizmetleri, Bitki Sağlığı, Gıda ve Yem Kanunu kapsamında TDMYMB koordinasyonunda faaliyet gösteren ${member.city} Birliğimiz; ilimizdeki damızlık manda yetiştiricilerinin soy kütüğü ve ön soy kütüğü kayıtlarını yürütür, verim kontrollerini takip eder ve devlet desteklemelerinden eksiksiz yararlanmalarını sağlar.`}
                   </p>
 
-                  <div className="grid sm:grid-cols-3 gap-3">
-                    <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
-                      <ShieldCheck size={20} className="text-emerald-600 mb-2" />
-                      <h4 className="font-bold text-sm text-gray-900 mb-1">
-                        {isEn ? 'Herd Book & Ear Tagging' : 'Soy Kütüğü & Küpeleme'}
-                      </h4>
-                      <p className="text-xs text-gray-500">
-                        {isEn
-                          ? `Pedigree & calf registration for ${member.city} farms.`
-                          : `${member.city} işletmelerinde anaç manda ve malak kimliklendirme.`}
-                      </p>
+                  {provOverride.visionText && (
+                    <div className="mb-5 p-4 rounded-xl bg-white border border-emerald-100 shadow-sm">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 block mb-1">
+                        {isEn ? 'Vision' : 'Vizyonumuz'}
+                      </span>
+                      <p className="text-sm text-gray-700 leading-relaxed">{provOverride.visionText}</p>
                     </div>
-                    <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
-                      <TrendingUp size={20} className="text-emerald-600 mb-2" />
-                      <h4 className="font-bold text-sm text-gray-900 mb-1">
-                        {isEn ? 'Yield & Breeding' : 'Süt & Döl Verimi Takibi'}
-                      </h4>
-                      <p className="text-xs text-gray-500">
-                        {isEn
-                          ? 'On-farm lactation & artificial insemination support.'
-                          : 'TAGEM/HAYGEM ıslah projeleri ve suni tohumlama sahaları.'}
-                      </p>
+                  )}
+
+                  {provOverride.activities && provOverride.activities.length > 0 ? (
+                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      {provOverride.activities.map((act, idx) => (
+                        <div
+                          key={`${act.title}-${idx}`}
+                          className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm"
+                        >
+                          <ShieldCheck size={18} className="text-emerald-600 mb-1.5" />
+                          <h4 className="font-bold text-sm text-gray-900 mb-1">{act.title}</h4>
+                          <p className="text-xs text-gray-500 leading-relaxed">{act.desc}</p>
+                        </div>
+                      ))}
                     </div>
-                    <a
-                      href={brand.educationUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="bg-white p-4 rounded-xl border border-gray-100 hover:border-emerald-300 shadow-sm transition-colors block group"
-                    >
-                      <GraduationCap size={20} className="text-emerald-600 mb-2" />
-                      <h4 className="font-bold text-sm text-gray-900 group-hover:text-emerald-700 mb-1 flex items-center gap-1">
-                        {isEn ? 'Breeder Training' : 'Yetiştirici Eğitimi'}
-                        <ExternalLink size={12} />
-                      </h4>
-                      <p className="text-xs text-gray-500">
-                        {isEn
-                          ? 'Technical guides on feeding, hygiene & herd health.'
-                          : 'Bakım, besleme, sağım hijyeni ve sürü sağlığı portalı.'}
-                      </p>
-                    </a>
-                  </div>
+                  ) : (
+                    <div className="grid sm:grid-cols-3 gap-3">
+                      <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
+                        <ShieldCheck size={20} className="text-emerald-600 mb-2" />
+                        <h4 className="font-bold text-sm text-gray-900 mb-1">
+                          {isEn ? 'Herd Book & Ear Tagging' : 'Soy Kütüğü & Küpeleme'}
+                        </h4>
+                        <p className="text-xs text-gray-500">
+                          {isEn
+                            ? `Pedigree & calf registration for ${member.city} farms.`
+                            : `${member.city} işletmelerinde anaç manda ve malak kimliklendirme.`}
+                        </p>
+                      </div>
+                      <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
+                        <TrendingUp size={20} className="text-emerald-600 mb-2" />
+                        <h4 className="font-bold text-sm text-gray-900 mb-1">
+                          {isEn ? 'Yield & Breeding' : 'Süt & Döl Verimi Takibi'}
+                        </h4>
+                        <p className="text-xs text-gray-500">
+                          {isEn
+                            ? 'On-farm lactation & artificial insemination support.'
+                            : 'TAGEM/HAYGEM ıslah projeleri ve suni tohumlama sahaları.'}
+                        </p>
+                      </div>
+                      <a
+                        href={brand.educationUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="bg-white p-4 rounded-xl border border-gray-100 hover:border-emerald-300 shadow-sm transition-colors block group"
+                      >
+                        <GraduationCap size={20} className="text-emerald-600 mb-2" />
+                        <h4 className="font-bold text-sm text-gray-900 group-hover:text-emerald-700 mb-1 flex items-center gap-1">
+                          {isEn ? 'Breeder Training' : 'Yetiştirici Eğitimi'}
+                          <ExternalLink size={12} />
+                        </h4>
+                        <p className="text-xs text-gray-500">
+                          {isEn
+                            ? 'Technical guides on feeding, hygiene & herd health.'
+                            : 'Bakım, besleme, sağım hijyeni ve sürü sağlığı portalı.'}
+                        </p>
+                      </a>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
+
+            {provOverride.projects && provOverride.projects.length > 0 && (
+              <div className="mt-8 bg-emerald-50/40 rounded-2xl border border-emerald-100 p-6 sm:p-8">
+                <div className="flex items-center gap-2.5 mb-5">
+                  <Briefcase size={20} className="text-emerald-700" />
+                  <h3 className="text-lg sm:text-xl font-bold text-gray-900">
+                    {isEn
+                      ? `${member.city} Regional Projects`
+                      : `${member.city} Merkezli Projelerimiz`}
+                  </h3>
+                </div>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {provOverride.projects.map((proj, idx) => (
+                    <div
+                      key={`${proj.title}-${idx}`}
+                      className="bg-white rounded-xl border border-emerald-100 p-4 shadow-sm flex flex-col"
+                    >
+                      <span className="inline-block self-start px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase mb-2">
+                        {proj.partner}
+                      </span>
+                      <h4 className="font-bold text-sm text-gray-900 mb-1">{proj.title}</h4>
+                      <p className="text-xs text-gray-600 leading-relaxed">{proj.desc}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {((provOverride.boardMembers && provOverride.boardMembers.length > 0) ||
+              (provOverride.supervisoryMembers && provOverride.supervisoryMembers.length > 0)) && (
+              <div className="mt-8 space-y-6">
+                {provOverride.boardMembers && provOverride.boardMembers.length > 0 && (
+                  <div className="bg-slate-50 rounded-2xl border border-gray-200/80 p-6 sm:p-8">
+                    <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                      <Users size={20} className="text-emerald-700" />
+                      {isEn
+                        ? `${member.city} Board of Directors`
+                        : `${member.city} Birliği Yönetim Kurulu`}
+                    </h3>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+                      {provOverride.boardMembers.map((bm, idx) => {
+                        const initials = bm.name
+                          .split(' ')
+                          .filter(Boolean)
+                          .slice(0, 2)
+                          .map((w) => w[0])
+                          .join('');
+                        return (
+                          <div
+                            key={`${bm.name}-${idx}`}
+                            className="bg-white border border-gray-100 rounded-xl p-4 text-center shadow-sm"
+                          >
+                            <div className="w-11 h-11 rounded-full bg-emerald-700 text-white font-bold text-sm flex items-center justify-center mx-auto mb-2.5">
+                              {initials}
+                            </div>
+                            <div className="font-bold text-xs sm:text-sm text-gray-900 leading-snug">
+                              {bm.name}
+                            </div>
+                            <div className="text-[11px] font-semibold text-emerald-700 uppercase mt-1">
+                              {bm.role}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {provOverride.supervisoryMembers && provOverride.supervisoryMembers.length > 0 && (
+                  <div className="bg-slate-50 rounded-2xl border border-gray-200/80 p-6 sm:p-8">
+                    <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                      <ShieldCheck size={20} className="text-emerald-700" />
+                      {isEn
+                        ? `${member.city} Supervisory Board`
+                        : `${member.city} Birliği Denetleme Kurulu`}
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+                      {provOverride.supervisoryMembers.map((sm, idx) => {
+                        const initials = sm.name
+                          .split(' ')
+                          .filter(Boolean)
+                          .slice(0, 2)
+                          .map((w) => w[0])
+                          .join('');
+                        return (
+                          <div
+                            key={`${sm.name}-${idx}`}
+                            className="bg-white border border-gray-100 rounded-xl p-4 flex items-center gap-3 shadow-sm"
+                          >
+                            <div className="w-10 h-10 rounded-full bg-slate-800 text-white font-bold text-xs flex items-center justify-center shrink-0">
+                              {initials}
+                            </div>
+                            <div className="min-w-0">
+                              <div className="font-bold text-sm text-gray-900 truncate">
+                                {sm.name}
+                              </div>
+                              <div className="text-[11px] font-semibold text-emerald-700 uppercase">
+                                {sm.role}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </section>
 
@@ -902,6 +1091,42 @@ export function ProvinceUnionPage({
           </div>
         </section>
 
+        {/* Provincial FAQ Section (if configured) */}
+        {provOverride.faqs && provOverride.faqs.length > 0 && (
+          <section className="py-12 sm:py-16 bg-slate-50 border-t border-gray-200">
+            <div className="container mx-auto px-4 max-w-4xl">
+              <div className="text-center mb-8">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider mb-2">
+                  <HelpCircle size={13} />
+                  {isEn ? 'FAQ' : 'Merak Edilenler'}
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">
+                  {isEn ? `${member.city} Frequently Asked Questions` : 'Sık Sorulan Sorular'}
+                </h2>
+              </div>
+              <div className="space-y-3">
+                {provOverride.faqs.map((faq, idx) => (
+                  <details
+                    key={idx}
+                    className="group bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-sm"
+                  >
+                    <summary className="flex items-center justify-between gap-3 font-bold text-sm sm:text-base text-gray-900 cursor-pointer list-none">
+                      <span>{faq.q}</span>
+                      <ChevronDown
+                        size={18}
+                        className="text-emerald-700 shrink-0 transition-transform group-open:rotate-180"
+                      />
+                    </summary>
+                    <p className="mt-3 pt-3 border-t border-gray-100 text-xs sm:text-sm text-gray-600 leading-relaxed">
+                      {faq.a}
+                    </p>
+                  </details>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* Provincial Union Contact & Neighbor Navigation */}
         <section id="union-contact" className="py-12 sm:py-16 bg-emerald-900 text-white">
           <div className="container mx-auto px-4 max-w-5xl">
@@ -957,14 +1182,14 @@ export function ProvinceUnionPage({
                       <ExternalLink size={14} />
                     </a>
                   )}
-                  {(provOverride.facebookUrl || provOverride.youtubeUrl) && (
-                    <div className="flex gap-2">
+                  {(provOverride.facebookUrl || provOverride.youtubeUrl || provOverride.instagramUrl) && (
+                    <div className="flex flex-wrap gap-2">
                       {provOverride.facebookUrl && (
                         <a
                           href={provOverride.facebookUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex-1 min-h-11 px-3 py-2.5 rounded-xl bg-[#1877F2] hover:opacity-90 text-white font-bold text-xs flex items-center justify-center gap-1.5"
+                          className="flex-1 min-w-[110px] min-h-11 px-3 py-2.5 rounded-xl bg-[#1877F2] hover:opacity-90 text-white font-bold text-xs flex items-center justify-center gap-1.5"
                         >
                           <Facebook size={15} /> Facebook
                         </a>
@@ -974,15 +1199,44 @@ export function ProvinceUnionPage({
                           href={provOverride.youtubeUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex-1 min-h-11 px-3 py-2.5 rounded-xl bg-[#FF0000] hover:opacity-90 text-white font-bold text-xs flex items-center justify-center gap-1.5"
+                          className="flex-1 min-w-[110px] min-h-11 px-3 py-2.5 rounded-xl bg-[#FF0000] hover:opacity-90 text-white font-bold text-xs flex items-center justify-center gap-1.5"
                         >
                           <Youtube size={15} /> YouTube
+                        </a>
+                      )}
+                      {provOverride.instagramUrl && (
+                        <a
+                          href={provOverride.instagramUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 min-w-[110px] min-h-11 px-3 py-2.5 rounded-xl bg-gradient-to-r from-[#f09433] via-[#dc2743] to-[#bc1888] hover:opacity-90 text-white font-bold text-xs flex items-center justify-center gap-1.5"
+                        >
+                          <Instagram size={15} /> Instagram
                         </a>
                       )}
                     </div>
                   )}
                 </div>
               </div>
+
+              {provOverride.partnerLinks && provOverride.partnerLinks.length > 0 && (
+                <div className="mt-6 pt-5 border-t border-emerald-800/70 flex flex-wrap items-center gap-2.5 text-xs">
+                  <span className="text-emerald-300 font-bold uppercase tracking-wider mr-1">
+                    {isEn ? 'Institutional Links:' : 'Kurumsal Bağlantılar:'}
+                  </span>
+                  {provOverride.partnerLinks.map((pl, idx) => (
+                    <a
+                      key={`${pl.name}-${idx}`}
+                      href={pl.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-medium transition-colors"
+                    >
+                      {pl.name} <ExternalLink size={12} />
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Previous / Next Provincial Union Switcher */}

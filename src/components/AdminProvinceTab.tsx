@@ -87,13 +87,16 @@ export function AdminProvinceTab({
       heroTitle: savedOverride.heroTitle || '',
       heroSubtitle: savedOverride.heroSubtitle || '',
       heroImageUrl: savedOverride.heroImageUrl || '',
+      logoUrl: savedOverride.logoUrl || '',
       presidentName: savedOverride.presidentName || activeMember.president || '',
       presidentTitle: savedOverride.presidentTitle || '',
       presidentPhotoUrl: savedOverride.presidentPhotoUrl || '',
       presidentMessage: savedOverride.presidentMessage || '',
       missionText: savedOverride.missionText || '',
+      visionText: savedOverride.visionText || '',
       facebookUrl: savedOverride.facebookUrl || '',
       youtubeUrl: savedOverride.youtubeUrl || '',
+      instagramUrl: savedOverride.instagramUrl || '',
     });
     setMemberForm({
       foundedDate: activeMember.foundedDate || '',
@@ -147,6 +150,7 @@ export function AdminProvinceTab({
           cleanedOverride.heroTitle = provForm.heroTitle || '';
           cleanedOverride.heroSubtitle = provForm.heroSubtitle || '';
           cleanedOverride.heroImageUrl = normalizeDriveImageUrl(provForm.heroImageUrl || '');
+          cleanedOverride.logoUrl = normalizeDriveImageUrl(provForm.logoUrl || '');
         }
         if (canPres) {
           cleanedOverride.presidentName = provForm.presidentName || '';
@@ -156,10 +160,12 @@ export function AdminProvinceTab({
           );
           cleanedOverride.presidentMessage = provForm.presidentMessage || '';
           cleanedOverride.missionText = provForm.missionText || '';
+          cleanedOverride.visionText = provForm.visionText || '';
         }
         if (canSocial) {
           cleanedOverride.facebookUrl = provForm.facebookUrl || '';
           cleanedOverride.youtubeUrl = provForm.youtubeUrl || '';
+          cleanedOverride.instagramUrl = provForm.instagramUrl || '';
         }
         payload.provinceOverride = cleanedOverride;
       }
@@ -293,17 +299,53 @@ export function AdminProvinceTab({
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-gray-700 mb-1">
-              İl Tanıtım Açıklaması (Üst Bölüm Alt Metni)
-            </label>
-            <textarea
-              rows={2}
-              value={provForm.heroSubtitle || ''}
-              onChange={(e) => setProvForm((p) => ({ ...p, heroSubtitle: e.target.value }))}
-              placeholder={`${activeMember?.city} il genelindeki damızlık manda işletmelerine yönelik ıslah ve destek portalı...`}
-              className="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm"
-            />
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-gray-700 mb-1">
+                İl Tanıtım Açıklaması (Üst Bölüm Alt Metni)
+              </label>
+              <textarea
+                rows={2}
+                value={provForm.heroSubtitle || ''}
+                onChange={(e) => setProvForm((p) => ({ ...p, heroSubtitle: e.target.value }))}
+                placeholder={`${activeMember?.city} il genelindeki damızlık manda işletmelerine yönelik ıslah ve destek portalı...`}
+                className="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm"
+              />
+            </div>
+
+            <div>
+              <div className="flex justify-between items-center mb-1">
+                <label className="text-xs font-bold text-gray-700">İl Birliği Özel Logosu URL</label>
+                {canHero && (
+                  <label className="text-[11px] font-bold text-blue-700 hover:underline cursor-pointer inline-flex items-center gap-1">
+                    <Upload size={12} />
+                    {uploadingTarget === 'prov-logo' ? 'Yükleniyor...' : "Drive'a Yükle"}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          onDriveUpload(
+                            file,
+                            (url) => setProvForm((p) => ({ ...p, logoUrl: url })),
+                            'prov-logo'
+                          );
+                        }
+                      }}
+                    />
+                  </label>
+                )}
+              </div>
+              <input
+                type="url"
+                value={provForm.logoUrl || ''}
+                onChange={(e) => setProvForm((p) => ({ ...p, logoUrl: e.target.value }))}
+                placeholder="https://lh3.googleusercontent.com/d/..."
+                className="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-xs"
+              />
+            </div>
           </div>
         </fieldset>
       </div>
@@ -380,7 +422,7 @@ export function AdminProvinceTab({
             </div>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="grid md:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-bold text-gray-700 mb-1">
                 İl Başkanının Yetiştiricilere Mesajı
@@ -395,13 +437,25 @@ export function AdminProvinceTab({
             </div>
             <div>
               <label className="block text-xs font-bold text-gray-700 mb-1">
-                İl Birliği Görev ve Faaliyet Metni
+                İl Birliği Görev ve Faaliyet Metni (Misyon)
               </label>
               <textarea
                 rows={4}
                 value={provForm.missionText || ''}
                 onChange={(e) => setProvForm((p) => ({ ...p, missionText: e.target.value }))}
                 placeholder="İl genelindeki soy kütüğü, küpeleme ve saha çalışmaları hakkında özel açıklama..."
+                className="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-gray-700 mb-1">
+                İl Birliği Vizyonu
+              </label>
+              <textarea
+                rows={4}
+                value={provForm.visionText || ''}
+                onChange={(e) => setProvForm((p) => ({ ...p, visionText: e.target.value }))}
+                placeholder="Bölgemizde damızlık manda yetiştiriciliği vizyonumuz..."
                 className="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm"
               />
             </div>
@@ -514,7 +568,7 @@ export function AdminProvinceTab({
           <LockedBadge allowed={canSocial} />
         </div>
 
-        <fieldset disabled={!canSocial} className="grid md:grid-cols-2 gap-4 disabled:opacity-60">
+        <fieldset disabled={!canSocial} className="grid md:grid-cols-3 gap-4 disabled:opacity-60">
           <div>
             <label className="block text-xs font-bold text-gray-700 mb-1">İl Facebook Sayfası URL</label>
             <input
@@ -532,6 +586,16 @@ export function AdminProvinceTab({
               value={provForm.youtubeUrl || ''}
               onChange={(e) => setProvForm((p) => ({ ...p, youtubeUrl: e.target.value }))}
               placeholder="https://www.youtube.com/..."
+              className="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-xs"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-gray-700 mb-1">İl Instagram Profili URL</label>
+            <input
+              type="url"
+              value={provForm.instagramUrl || ''}
+              onChange={(e) => setProvForm((p) => ({ ...p, instagramUrl: e.target.value }))}
+              placeholder="https://www.instagram.com/..."
               className="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-xs"
             />
           </div>
