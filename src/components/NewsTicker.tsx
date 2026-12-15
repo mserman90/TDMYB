@@ -96,10 +96,15 @@ export function NewsTicker({ t, lang }: { t: any; lang: string }) {
   return (
     <>
       <div className="fixed bottom-0 left-0 w-full bg-slate-900 border-t border-emerald-800 text-white z-40 min-h-11 pb-[env(safe-area-inset-bottom)] flex items-stretch shadow-2xl">
-        <div className="bg-emerald-800 px-3 sm:px-4 min-h-11 flex items-center gap-2 font-bold text-xs uppercase tracking-wider relative z-10 shrink-0 shadow-[4px_0_10px_rgba(0,0,0,0.5)]">
+        <button
+          type="button"
+          onClick={() => setShowAllNews(true)}
+          title={t.ticker.all_news || 'Tüm Haberler'}
+          className="bg-emerald-800 hover:bg-emerald-700 transition-colors px-3 sm:px-4 min-h-11 flex items-center gap-2 font-bold text-xs uppercase tracking-wider relative z-10 shrink-0 shadow-[4px_0_10px_rgba(0,0,0,0.5)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-400"
+        >
           <Rss size={14} className="text-emerald-300 shrink-0" />
           <span className="hidden sm:inline">{t.ticker.badge}</span>
-        </div>
+        </button>
 
         <div className="flex-1 overflow-hidden relative min-h-11 flex items-center">
           <div
