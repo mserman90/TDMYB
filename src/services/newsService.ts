@@ -200,6 +200,20 @@ export async function fetchPrimaryUnionNews(): Promise<CleanNewsItem[]> {
   return inflightPrimaryPromise;
 }
 
+export async function fetchProvinceSocialNews(provinceSlug: string): Promise<CleanNewsItem[]> {
+  if (!provinceSlug) return [];
+  try {
+    const res = await fetch(`./province-social-feed.json?_t=${Math.floor(Date.now() / 60000)}`);
+    if (!res.ok) return [];
+    const data = await res.json();
+    const list = data?.provinces?.[provinceSlug];
+    if (!Array.isArray(list)) return [];
+    return list.filter((it: any) => it && it.title);
+  } catch {
+    return [];
+  }
+}
+
 export async function fetchSectorPressNews(): Promise<CleanNewsItem[]> {
   const cached = readCache(CACHE_KEY_PRESS);
   if (cached) return cached;

@@ -42,6 +42,7 @@ import {
   CleanNewsItem,
   FALLBACK_NEWS_ITEMS,
   fetchPrimaryUnionNews,
+  fetchProvinceSocialNews,
   mapCmsNewsToCleanItems,
 } from '../services/newsService';
 import { cityToSlug, downloadTextTemplate } from '../utils/unionSlug';
@@ -118,6 +119,7 @@ export function ProvinceUnionPage({
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [hoveredYearIdx, setHoveredYearIdx] = useState<number | null>(null);
   const [rssNews, setRssNews] = useState<CleanNewsItem[]>([]);
+  const [provinceSocialNews, setProvinceSocialNews] = useState<CleanNewsItem[]>([]);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -133,13 +135,17 @@ export function ProvinceUnionPage({
 
   useEffect(() => {
     let mounted = true;
+    const slug = cityToSlug(member.city);
     fetchPrimaryUnionNews().then((fetched) => {
       if (mounted) setRssNews(fetched.length > 0 ? fetched : FALLBACK_NEWS_ITEMS);
+    });
+    fetchProvinceSocialNews(slug).then((fetched) => {
+      if (mounted) setProvinceSocialNews(fetched);
     });
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [member.city]);
 
   // Province statistical history (2004-2025) & national ranking
   const { provStat, nationalRank, nationalTotal2025, yearlyHistory, trendSummary } = useMemo(() => {
@@ -217,6 +223,7 @@ export function ProvinceUnionPage({
     );
     const mergedRaw = [
       ...mapCmsNewsToCleanItems(cmsNews),
+      ...provinceSocialNews,
       ...bundledLocal,
       ...(rssNews.length > 0 ? rssNews : FALLBACK_NEWS_ITEMS),
     ];
