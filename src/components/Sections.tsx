@@ -48,14 +48,14 @@ export const PresidentMessage = memo(({ t }: { t: any }) => {
         <div className="w-full md:w-1/3 flex justify-center">
           <div className="relative group">
             <div className="absolute inset-0 bg-emerald-500 rounded-full blur opacity-20 group-hover:opacity-40 transition-opacity duration-500"></div>
-            <div className="w-40 h-40 sm:w-48 sm:h-48 md:w-64 md:h-64 bg-gray-50 rounded-full flex items-center justify-center border-4 border-white shadow-xl overflow-hidden relative z-10">
+            <div className="w-40 h-40 sm:w-48 sm:h-48 md:w-64 md:h-64 bg-gray-50 rounded-full flex items-center justify-center border-4 border-white shadow-xl overflow-hidden relative z-10 transition-transform duration-300 transform-gpu group-hover:scale-[3] group-hover:z-50 cursor-zoom-in">
               <img
                 src={brand.presidentPhotoUrl}
                 alt={t.president_msg.name}
                 referrerPolicy="no-referrer"
                 loading="lazy"
                 decoding="async"
-                className="w-full h-full object-cover object-top transform group-hover:scale-105 transition-transform duration-700"
+                className="w-full h-full object-cover object-top"
               />
             </div>
             <div className="absolute bottom-4 right-4 bg-emerald-600 text-white p-2 rounded-full z-20 shadow-lg">

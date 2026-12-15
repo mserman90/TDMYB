@@ -570,7 +570,7 @@ export function ProvinceUnionPage({
                         src={provOverride.presidentPhotoUrl}
                         alt={displayPresidentName}
                         referrerPolicy="no-referrer"
-                        className="w-16 h-16 rounded-full object-cover object-top shrink-0 border-2 border-white shadow-md bg-white"
+                        className="w-16 h-16 rounded-full object-cover object-top shrink-0 border-2 border-white shadow-md bg-white transition-transform duration-300 transform-gpu hover:scale-[3] relative hover:z-50 cursor-zoom-in"
                       />
                     ) : (
                       <div className="w-16 h-16 rounded-full bg-emerald-700 text-white font-extrabold text-xl flex items-center justify-center shrink-0 shadow-md">
