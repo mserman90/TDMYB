@@ -112,7 +112,9 @@ export const content: Record<Lang, any> = {
       all_news_title: 'Tüm Haberler',
     },
     ticker: {
-      badge: 'Haberler',
+      badge: 'Haberler & Basın',
+      press_badge: 'Basında',
+      union_badge: 'Birlik',
       detail_title: 'Haber Detayı',
       all_title: 'Tüm Haberler',
       view_all: 'Tüm Haberleri Görüntüle',
@@ -409,7 +411,9 @@ export const content: Record<Lang, any> = {
       all_news_title: 'All News',
     },
     ticker: {
-      badge: 'News',
+      badge: 'News & Press',
+      press_badge: 'Press',
+      union_badge: 'Union',
       detail_title: 'News Detail',
       all_title: 'All News',
       view_all: 'View All News',

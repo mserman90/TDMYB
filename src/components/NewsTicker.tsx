@@ -3,39 +3,69 @@ import { ExternalLink, Rss, Pause, Play } from 'lucide-react';
 import {
   CleanNewsItem,
   fetchPrimaryUnionNews,
+  fetchSectorPressNews,
   mapCmsNewsToCleanItems,
 } from '../services/newsService';
 import { useCms } from '../context/CmsContext';
 import { ModalDialog } from './ModalDialog';
 import { MediaEmbed } from './MediaEmbed';
 
+type TickerItem = CleanNewsItem & { isPress?: boolean };
+
+const PLACEHOLDER_TITLES = new Set([
+  'TDMYMB Resmi Facebook Paylaşımı',
+  'TDMYMB Resmi Facebook Duyurusu',
+]);
+
 export function NewsTicker({ t, lang }: { t: any; lang: string }) {
   const { cmsNews } = useCms();
   const [rssNews, setRssNews] = useState<CleanNewsItem[]>([]);
-  const [selectedNews, setSelectedNews] = useState<CleanNewsItem | null>(null);
+  const [pressNews, setPressNews] = useState<CleanNewsItem[]>([]);
+  const [selectedNews, setSelectedNews] = useState<TickerItem | null>(null);
   const [showAllNews, setShowAllNews] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [durationSec, setDurationSec] = useState(90);
   const trackRef = useRef<HTMLDivElement>(null);
 
   const locale = lang === 'en' ? 'en-US' : 'tr-TR';
+  const pressBadgeLabel = t.ticker?.press_badge || 'Basında';
+  const unionBadgeLabel = t.ticker?.union_badge || 'Birlik';
 
   useEffect(() => {
     let mounted = true;
     fetchPrimaryUnionNews().then((items) => {
       if (mounted) setRssNews(items);
     });
+    fetchSectorPressNews().then((items) => {
+      if (mounted) setPressNews(items);
+    });
     return () => {
       mounted = false;
     };
   }, []);
 
-  const allNews = useMemo(() => {
+  const allNews = useMemo<TickerItem[]>(() => {
     const mappedCms = mapCmsNewsToCleanItems(cmsNews);
-    return [...mappedCms, ...rssNews];
-  }, [cmsNews, rssNews]);
+    const rawUnion = [...mappedCms, ...rssNews];
+    const nonPlaceholder = rawUnion.filter((it) => !PLACEHOLDER_TITLES.has(it.title));
+    const unionNews = (nonPlaceholder.length > 0 ? nonPlaceholder : rawUnion).slice(0, 6);
 
-  const news = useMemo(() => allNews.slice(0, 6), [allNews]);
+    const taggedPress: TickerItem[] = pressNews.slice(0, 6).map((item) => ({
+      ...item,
+      isPress: true,
+      category: pressBadgeLabel,
+    }));
+
+    const interleaved: TickerItem[] = [];
+    const maxLen = Math.max(unionNews.length, taggedPress.length);
+    for (let i = 0; i < maxLen; i++) {
+      if (i < unionNews.length) interleaved.push(unionNews[i]);
+      if (i < taggedPress.length) interleaved.push(taggedPress[i]);
+    }
+    return interleaved;
+  }, [cmsNews, rssNews, pressNews, pressBadgeLabel]);
+
+  const news = useMemo(() => allNews.slice(0, 12), [allNews]);
 
   useEffect(() => {
     const el = trackRef.current;
@@ -87,8 +117,19 @@ export function NewsTicker({ t, lang }: { t: any; lang: string }) {
                 onClick={() => setSelectedNews(item)}
                 className="flex items-center gap-2 hover:text-emerald-400 transition-colors mr-10 sm:mr-12 py-2.5 text-xs sm:text-sm whitespace-nowrap cursor-pointer focus:outline-none focus:underline"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block shrink-0"></span>
+                {item.isPress ? (
+                  <span className="bg-amber-500/20 text-amber-300 border border-amber-400/30 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide shrink-0">
+                    {pressBadgeLabel}
+                  </span>
+                ) : (
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block shrink-0"></span>
+                )}
                 <span className="font-medium">{item.tickerTitle}</span>
+                {item.isPress && item.source && (
+                  <span className="text-slate-400 text-[11px] font-normal shrink-0">
+                    · {item.source}
+                  </span>
+                )}
               </button>
             ))}
           </div>
@@ -115,6 +156,18 @@ export function NewsTicker({ t, lang }: { t: any; lang: string }) {
         {selectedNews && (
           <>
             <div className="p-4 sm:p-6">
+              {selectedNews.isPress && (
+                <div className="flex flex-wrap items-center gap-2 mb-2.5">
+                  <span className="bg-amber-100 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide">
+                    Basında Manda Yetiştiriciliği
+                  </span>
+                  {selectedNews.source && (
+                    <span className="text-xs font-semibold text-slate-500">
+                      {selectedNews.source}
+                    </span>
+                  )}
+                </div>
+              )}
               <h2 className="text-lg sm:text-xl font-bold mb-3 text-slate-900">
                 {selectedNews.title}
               </h2>
@@ -142,7 +195,7 @@ export function NewsTicker({ t, lang }: { t: any; lang: string }) {
                 )
               )}
               <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
-                {selectedNews.fullText}
+                {selectedNews.fullText || selectedNews.cleanDesc}
               </p>
             </div>
 
@@ -189,6 +242,17 @@ export function NewsTicker({ t, lang }: { t: any; lang: string }) {
               key={item.id}
               className="border-b border-gray-100 last:border-0 pb-6 last:pb-0"
             >
+              <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                {item.isPress ? (
+                  <span className="bg-amber-100 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide">
+                    {pressBadgeLabel}{item.source ? ` · ${item.source}` : ''}
+                  </span>
+                ) : (
+                  <span className="bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide">
+                    {unionBadgeLabel}
+                  </span>
+                )}
+              </div>
               <h2 className="text-base sm:text-lg font-bold mb-1.5 text-slate-800">
                 {item.title}
               </h2>
