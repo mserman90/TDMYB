@@ -222,7 +222,8 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
       });
     });
 
-    return extra.length > 0 ? [...base, ...extra] : base;
+    const combined = extra.length > 0 ? [...base, ...extra] : [...base];
+    return combined.sort((a, b) => a.city.localeCompare(b.city, 'tr-TR'));
   }, [cmsMembers, mergedProvinces]);
 
   const value: CmsContextValue = {
