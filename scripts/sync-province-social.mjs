@@ -140,7 +140,8 @@ async function scrapeFacebookPage(context, slug, fbUrl) {
     await page.waitForTimeout(2000);
 
     const rawPosts = await page.evaluate(() => {
-      const articles = Array.from(document.querySelectorAll('[role="article"]'));
+      const articles = Array.from(document.querySelectorAll('[aria-posinset], [role="article"]'))
+        .filter((art) => !art.parentElement?.closest('[role="article"]'));
       return articles.slice(0, 8).map((art) => {
         const text = (art.innerText || '').trim();
         const imgs = Array.from(art.querySelectorAll('img'))
