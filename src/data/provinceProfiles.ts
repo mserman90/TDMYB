@@ -88,6 +88,91 @@ export const DEFAULT_PROVINCE_PROFILES: Record<string, ProvincePageOverride> = {
       { name: 'TAGEM', url: 'https://arastirma.tarimorman.gov.tr/tagem' },
     ],
   },
+  tokat: {
+    logoUrl:
+      'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjHgbemdi5j0oNDHb3NizFbIPGDPtHTeqNF85MsGVeZzwaih7-WQ_nUCFoMm_0-D3O3y3ekGu5akBLk2MTec355MljT9WwOKgqIZTKu-1i-Z4JCvATJpe1g6UpX9AWeB6Vy3gA-6gzGyKjbnh-kcG_8QTfX1VmUUzErzs1i3bkawC8dL5bYFn7KhQDc3rc/s320/sonlogo.png',
+    heroImageUrl:
+      'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg4kVPCpu6S7shyphenhyphenHxxoz9xZmXBicKRhU39D5i2OkEFHLW2KctnNNarA0x2b9v0BoHUh1cMhc8_pN2owhwyDfKxjwl-UZ5ZETG2v1QOdnIaYX4bSIqOmS3aBRqYielyLMOLtGei3Jq10hUgmXuhcl1h-XpYcCvK7IyNoFqg5zVv1O-v6fw/s1600/videosuda.gif',
+    heroSubtitle:
+      "Anadolu Mandası'nın gen kaynağını koruyor, ıslah ediyor ve Tokatlı üreticimizin değerine değer katıyoruz.",
+    presidentName: 'Muzaffer KESER',
+    presidentTitle: 'Tokat DMYB Başkanı',
+    presidentPhotoUrl:
+      'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEizrzG1Ze2uWwh7H3GeviQsRohFxNQtRjnOmytAfZSSo4cof7hamTLhyam9OtWw_CPlLc2ghqepRSNRtGmt3EyHoohxL1EAZ3RWLX2Ymsj5Y0yt4UWcvP0rn7YxOe4tbCrhhJLy3e8l4mpb1mngOHd0GKI10M4FGk6rjTCaAL-3atNCfA/s1600/PhotoshopExtension_Image%20(1).jpeg',
+    presidentMessage:
+      "İlimiz hayvancılığının sigortası olan Anadolu Mandası'nı korumak, geliştirmek ve Tokatlı yetiştiricimizin refahını artırmak en büyük gayemizdir. Pazar Çiftlik köyü başta olmak üzere tüm bölgelerimizde sürdürülebilir bir üretim modeli ile geleceğe yürüyoruz.",
+    missionText:
+      'Tokat ve ilçelerindeki manda gen kaynaklarının korunması, soy kütüğü kayıtlarının yürütülmesi, ıslahı ve üreticimizin kârlılığının artırılması; yetiştiriciler için hibeler ve kalkınma projeleri üretilmesi.',
+    visionText:
+      'Bölgemizde üstün verimli damızlık mandalar yetiştirmek ve Tokat mandasını marka haline getirmek.',
+    facebookUrl: 'https://www.facebook.com/emre.keser.96930',
+    boardMembers: [
+      { name: 'Muzaffer KESER', role: 'Birlik Başkanı' },
+      { name: 'Hacı ERYİĞİT', role: 'Başkan Yardımcısı' },
+      { name: 'Cemal ERGİN', role: 'Muhasip Üye' },
+      { name: 'Tahir VAR', role: 'Yönetim Kurulu Üyesi' },
+      { name: 'Ahmet KARAKOYUN', role: 'Yönetim Kurulu Üyesi' },
+      { name: 'Seyfullah SEÇKİN', role: 'Yönetim Kurulu Üyesi' },
+    ],
+    supervisoryMembers: [
+      { name: 'İbrahim YANAR', role: 'Denetim Kurulu Üyesi' },
+      { name: 'Sadettin GÖK', role: 'Denetim Kurulu Üyesi' },
+      { name: 'Ahmet ASAN', role: 'Denetim Kurulu Üyesi' },
+    ],
+    activities: [
+      { title: 'Kayıt ve Küpeleme', desc: 'İl genelinde soy kütüğü yönetimi.' },
+      { title: 'Verim Kontrolleri', desc: 'Süt ve döl verimi takibi.' },
+      { title: 'Damızlık Temini', desc: 'Üreticilere damızlık hayvan sağlama.' },
+      { title: 'Pazarlama', desc: 'Manda yoğurdu ve kaymağı pazarlama ağları.' },
+      { title: 'Eğitim', desc: 'Bölge yetiştiricilerine özel saha eğitimleri.' },
+      { title: 'Proje Geliştirme', desc: 'Bakanlık ve yerel kalkınma projeleri.' },
+    ],
+    projects: [
+      {
+        title: 'Halk Elinde Islah - Tokat',
+        partner: 'TAGEM',
+        desc: 'Tokat bölgesi Anadolu mandası verim artırma projesi.',
+      },
+      {
+        title: 'Pazar Çiftlik Köyü Gen Merkezi',
+        partner: 'İL TARIM ORMAN MÜD.',
+        desc: 'Örnek köy ıslah ve koruma modeli.',
+      },
+      {
+        title: 'Genetik Koruma Destekleri',
+        partner: 'BAKANLIK',
+        desc: 'Saf ırk özelliklerinin il genelinde korunması.',
+      },
+      {
+        title: 'Süt İşleme Tesisi Vizyonu',
+        partner: 'OKA',
+        desc: 'Katma değerli ürün geliştirme çalışmaları.',
+      },
+    ],
+    faqs: [
+      {
+        q: "Tokat DMYB'ye kimler üye olabilir?",
+        a: 'Tokat il sınırları içerisinde ıslah amacı ile yetiştirilen manda türünden hayvana sahip olan, Bakanlıkça belirlenen asgari kapasiteye uygun işletmesi bulunan yetiştiricilerimiz üye olabilir.',
+      },
+      {
+        q: 'Üyelik başvurusu nereye yapılır?',
+        a: 'Üyelik başvurusu, Güneşli Mahallesindeki Tokat Damızlık Manda Yetiştiricileri Birliği Yönetim Kurulu Başkanlığına (Merkez ofisimize) bizzat yazılı bir dilekçe ile yapılır.',
+      },
+      {
+        q: 'Soy kütüğüne kayıtlı olmanın Tokatlı üreticiye avantajı nedir?',
+        a: 'Soy kütüğüne kayıtlı mandalar ve yavruları için devlet desteklemeleri daha yüksek tutarlardan ödenir. Ayrıca Pazar Çiftlik gibi örnek projelerimize dahil olma şansı artar.',
+      },
+      {
+        q: 'Genel Kurul toplantıları ne sıklıkla yapılır?',
+        a: 'Birliğimizin genel kurulları, seçimli olarak 4 yılda bir, mali genel kurul olarak ise 2 yılda bir Tokat merkezde toplanır.',
+      },
+    ],
+    partnerLinks: [
+      { name: 'Tokat İl Tarım ve Orman Müd.', url: 'https://tokat.tarimorman.gov.tr/' },
+      { name: 'Tarım ve Orman Bakanlığı', url: 'https://www.tarimorman.gov.tr/' },
+      { name: 'TAGEM', url: 'https://arastirma.tarimorman.gov.tr/tagem' },
+    ],
+  },
 };
 
 export const DEFAULT_PROVINCE_NEWS: CmsNewsItem[] = [
@@ -147,5 +232,81 @@ export const DEFAULT_PROVINCE_NEWS: CmsNewsItem[] = [
     publishedAt: '2026-06-17T22:58:25.191+03:00',
     authorEmail: 'sivasmanda5858@gmail.com',
     targetProvince: 'Sivas',
+  },
+  {
+    id: 'tokat-news-1',
+    title: 'Tokat’ta Manda Yetiştiriciliği: Birlikten ne bekliyorsunuz?',
+    summary:
+      'Tokat’ta manda bakan 75 üreticiyle yüz yüze yapılan saha araştırması; işletme profili, süt verimi, pazarlama ve birlikten beklentileri ortaya koyuyor.',
+    content:
+      'Tokat, manda yetiştiriciliği açısından Türkiye’nin öne çıkan illerinden biri; manda sayısında Samsun, İstanbul ve Diyarbakır’dan sonra dördüncü sırada. Tokat Damızlık Manda Yetiştiricileri Birliği’ne kayıtlı üreticiler arasında yapılan saha çalışması; veterinerlik ve sağlık hizmetleri, pazarlama desteği, genetik ıslah, eğitim ve finansman konularında güçlü beklentiyi ortaya koyuyor.',
+    category: 'Haber',
+    imageUrl:
+      'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiro-t46W-N8nSlJIjBCywaZ3cqz902BDuze1U7loOS-bVie1ynW0bg_dDtT4PApzZGAjzdi1ZsM1HxfDGwqTdODc7Hj5VPTk-ayE0V8D6tIhBjragIqGdvuixbjoaKN0YqZiQGqydfeHKPKBHXJfY4gXgtwBI6QuiwqmU2AeAbVPFVWpC-5hdd4a67Qz8i/s320/1%20(6).jpg',
+    videoUrl: '',
+    externalLink:
+      'https://www.tokatmandabirligi.org.tr/2026/06/tokatta-manda-yetistiriciligi-birlikten.html',
+    featured: false,
+    status: 'published',
+    publishedAt: '2026-06-15T23:46:38.577+03:00',
+    authorEmail: 'tokatmandabirlik@outlook.com',
+    targetProvince: 'Tokat',
+  },
+  {
+    id: 'tokat-news-2',
+    title: 'Tokat için mandacılıkta sürdürülebilirlik yol haritası',
+    summary:
+      '2026–2035 perspektifiyle Tokat’ta kayıt tutma, sigorta, genetik ıslah, süt toplama merkezi ve markalaşma adımlarını kapsayan stratejik yol haritası.',
+    content:
+      'Tokat için mandacılıkta sürdürülebilirlik yol haritası; küçük aile işletmelerinin kayıtlı, sigortalı ve pazara entegre bir modele taşınmasını, manda başı süt veriminin artırılmasını, Kazova ve Pazar çevresinde süt toplama ile soğuk zincir altyapısının güçlendirilmesini hedefliyor.',
+    category: 'Haber',
+    imageUrl:
+      'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEinB0PM8DUJ4pTSVgOtcvUSToCjgIh4lJ1UGgIf2proEciR-kEY6e33fasTLg6kGcbDrcFNKuozieDqos4XpIeNL-6eZYD3Up_KladXvt9CGJeVKs9r8hEpqydGXxlhUS8YkiCKhrqzwa2U8L-MooksoTqVIEs_iA0QohyQWPghgK1Qt0wpyJ17-aCyahUu/s320/800X1-Kosgeb638004813922390856.jpg',
+    videoUrl: '',
+    externalLink:
+      'https://www.tokatmandabirligi.org.tr/2026/06/tokat-icin-mandaclkta-surdurulebilirlik.html',
+    featured: false,
+    status: 'published',
+    publishedAt: '2026-06-15T23:34:12.610+03:00',
+    authorEmail: 'tokatmandabirlik@outlook.com',
+    targetProvince: 'Tokat',
+  },
+  {
+    id: 'tokat-news-3',
+    title: 'Neden Birliğe Üye Olmalıyım?',
+    summary:
+      'Tokat’ta mandacılığın gücü: Pazarlama desteği, veterinerlik hizmetleri, genetik ıslah, eğitim ve finansal imkanlar için birlik çatısı altında örgütlenme.',
+    content:
+      'Tokat Damızlık Manda Yetiştiricileri Birliği; Anadolu mandasını korumak, geliştirmek ve yetiştiricimizin refahını artırmak için kurulmuş resmi bir üretici örgütüdür. Üyelerimize toplu pazarlama, sürü sağlığı, ıslah projeleri ve devlet destekleri rehberliği alanlarında destek sunuyoruz.',
+    category: 'Duyuru',
+    imageUrl:
+      'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiuPr2xo_kZuclAuf79vq0ihVXy8krAMpyCBlLOUycbH_x0joZ7SL-32cxXQEGE2lulXFRImBEGEiniho1V3ymGzqrl2BPlT2sx41gBWl41v27oqw0DeoUIJY7A0SwG87OofDKaCdQzqMSvhdRcsS8-LQPJb6HKpe1nhBjxO6KrUTxR-nyLhANUeyB1TiZ0/s320/1%20i%C3%A7erik).jpg',
+    videoUrl: '',
+    externalLink:
+      'https://www.tokatmandabirligi.org.tr/2026/06/neden-birlige-uye-olmalym.html',
+    featured: false,
+    status: 'published',
+    publishedAt: '2026-06-15T23:15:06.156+03:00',
+    authorEmail: 'tokatmandabirlik@outlook.com',
+    targetProvince: 'Tokat',
+  },
+  {
+    id: 'tokat-news-4',
+    title: 'Tokat’tan Dubai’ye Uzanan Bir Lezzet Yolculuğu: Manda Yoğurduyla Gelen Bir Başarı Öyküsü',
+    summary:
+      'Tokat’ın Pazar ilçesi Çiftlik köyünden doğan Kazova manda yoğurdu, KOSGEB destekleri ve soğuk zincir yatırımlarıyla ihracat başarısına dönüştü.',
+    content:
+      'Tokat’ın Kazova ovasında ve Pazar ilçesi Çiftlik köyünde üretilen manda yoğurdu; yüksek yağ ve kuru madde oranı, standart hijyen ve soğuk zincir altyapısıyla yurt dışı pazarlara ve Dubai raflarına uzanan bir başarı öyküsüne dönüştü.',
+    category: 'Haber',
+    imageUrl:
+      'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjNLV2zUpvC0OvmaVqTIV2nKqmkNQdNnCceQhDZvnyOg8YHjCuov-nDlEqRV1IEnlytydwpzlAzHnFNeCPORrf2QdtKBj6QahLaR4Fo0bWHtBPlHBI8CKG4bRpHE10fwrjJJt6ha6oXKSblmPzw85GsTrjUcvlzs5UwTu_dl1xONefu4SEaaHSGbhYNXHul/s320/arkaplan.jpg',
+    videoUrl: '',
+    externalLink:
+      'https://www.tokatmandabirligi.org.tr/2026/06/tokattan-dubaiye-uzanan-bir-lezzet.html',
+    featured: false,
+    status: 'published',
+    publishedAt: '2026-06-12T23:07:18.672+03:00',
+    authorEmail: 'tokatmandabirlik@outlook.com',
+    targetProvince: 'Tokat',
   },
 ];
