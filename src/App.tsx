@@ -46,7 +46,6 @@ import {
   PresidentMessage,
   FAQ,
   HeritageBanner,
-  SocialMediaSection,
   Corporate,
 } from './components/Sections';
 import { Members } from './components/Members';
@@ -620,8 +619,6 @@ export default function App() {
             </div>
           </div>
         </section>
-
-        <SocialMediaSection t={t} lang={lang} />
 
         <Members t={t} externalCityFilter={selectedUnionCity} />
 

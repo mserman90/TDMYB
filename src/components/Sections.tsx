@@ -1,15 +1,11 @@
-import React, { memo, useState, useEffect } from 'react';
+import React, { memo, useState } from 'react';
 import {
   HelpCircle,
   ChevronDown,
-  Facebook,
   Activity,
   ShieldCheck,
-  Newspaper,
-  Youtube,
 } from 'lucide-react';
 import { useCms } from '../context/CmsContext';
-import { CleanNewsItem, fetchSectorPressNews } from '../services/newsService';
 
 export const OfficialLogo = memo(({ className = 'w-12 h-12' }: { className?: string }) => {
   const { brand } = useCms();
@@ -192,170 +188,6 @@ export const HeritageBanner = memo(({ quote }: { quote: string }) => {
   );
 });
 HeritageBanner.displayName = 'HeritageBanner';
-
-export const SocialMediaSection = memo(({ t, lang }: { t: any; lang: string }) => {
-  const { brand } = useCms();
-  const [news, setNews] = useState<CleanNewsItem[]>([]);
-  const [loadingNews, setLoadingNews] = useState(true);
-  const locale = lang === 'en' ? 'en-US' : 'tr-TR';
-  const fbEmbedWidth =
-    typeof window !== 'undefined' ? Math.min(450, Math.max(260, window.innerWidth - 48)) : 340;
-
-  useEffect(() => {
-    const loadFb = () => {
-      const fbWindow = window as any;
-      if (fbWindow.FB) {
-        fbWindow.FB.XFBML.parse();
-        return;
-      }
-      if (document.getElementById('facebook-jssdk')) return;
-      const js = document.createElement('script');
-      js.id = 'facebook-jssdk';
-      js.async = true;
-      js.defer = true;
-      js.src = 'https://connect.facebook.net/tr_TR/sdk.js#xfbml=1&version=v18.0';
-      document.head.appendChild(js);
-    };
-
-    // Defer Facebook third-party SDK slightly so it does not compete with LCP
-    const fbTimer = window.setTimeout(loadFb, 1200);
-
-    let mounted = true;
-    fetchSectorPressNews()
-      .then((items) => {
-        if (mounted) setNews(items);
-      })
-      .finally(() => {
-        if (mounted) setLoadingNews(false);
-      });
-
-    return () => {
-      mounted = false;
-      window.clearTimeout(fbTimer);
-    };
-  }, []);
-
-  return (
-    <section className="py-12 sm:py-16 lg:py-24 bg-gray-50 border-t border-b border-gray-100" id="social">
-      <div className="container mx-auto px-4 md:px-6">
-        <div className="text-center mb-8 sm:mb-12">
-          <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3 sm:mb-4">{t.social.section_title}</h2>
-          <p className="text-sm sm:text-base text-gray-500 max-w-2xl mx-auto">{t.social.section_subtitle}</p>
-        </div>
-
-        <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
-          <div className="flex flex-col items-center w-full">
-            <h3 className="text-xl sm:text-2xl font-bold text-gray-800 mb-4 sm:mb-6 flex items-center gap-2">
-              <Facebook className="text-[#1877F2]" /> {t.social.fb_title}
-            </h3>
-
-            <div className="w-full max-w-[450px] min-h-[380px] sm:min-h-[450px] bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden mx-auto">
-              <div
-                className="fb-page"
-                data-href={brand.facebookUrl}
-                data-tabs="timeline,events,messages"
-                data-width={fbEmbedWidth}
-                data-height="450"
-                data-small-header="false"
-                data-adapt-container-width="true"
-                data-hide-cover="false"
-                data-show-facepile="true"
-              >
-                <blockquote cite={brand.facebookUrl} className="fb-xfbml-parse-ignore p-6 text-center">
-                  <a
-                    href={brand.facebookUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-emerald-700 font-bold hover:underline"
-                  >
-                    TDMYMB Facebook
-                  </a>
-                </blockquote>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col items-center w-full">
-            <h3 className="text-xl sm:text-2xl font-bold text-gray-800 mb-4 sm:mb-6 flex items-center gap-2">
-              <Youtube className="text-[#FF0000]" /> {t.social.yt_title}
-            </h3>
-
-            <a
-              href={brand.youtubeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full max-w-[450px] min-h-[360px] sm:h-[450px] bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden mx-auto flex flex-col hover:shadow-md transition-shadow group"
-            >
-              <div className="bg-slate-900 h-40 sm:h-48 w-full flex items-center justify-center border-b border-gray-100 relative overflow-hidden">
-                <div
-                  className="absolute inset-0 bg-cover bg-center opacity-35"
-                  style={{
-                    backgroundImage: `url("${brand.heritageBgUrl}")`,
-                  }}
-                ></div>
-                <Youtube
-                  size={64}
-                  className="text-[#FF0000] group-hover:scale-110 transition-transform relative z-10 drop-shadow-md"
-                />
-              </div>
-              <div className="p-6 sm:p-8 text-center flex-1 flex flex-col justify-center items-center">
-                <h4 className="font-bold text-gray-900 group-hover:text-emerald-700 mb-3 sm:mb-4 text-base sm:text-lg">
-                  Türkiye Damızlık Manda Yetiştiricileri Merkez Birliği
-                </h4>
-                <p className="text-gray-500 text-sm mb-5 sm:mb-6 flex-1">{t.social.yt_desc}</p>
-                <div className="bg-[#FF0000] text-white px-6 py-2.5 rounded-lg font-medium inline-flex items-center gap-2 shadow-sm group-hover:bg-red-700 transition-colors min-h-11">
-                  <Youtube size={20} />
-                  {t.social.yt_btn}
-                </div>
-              </div>
-            </a>
-          </div>
-
-          <div className="flex flex-col items-center w-full">
-            <h3 className="text-xl sm:text-2xl font-bold text-gray-800 mb-4 sm:mb-6 flex items-center gap-2">
-              <Newspaper className="text-emerald-600" /> {t.social.news_title}
-            </h3>
-
-            <div className="w-full max-w-[450px] max-h-[420px] sm:h-[450px] sm:max-h-[450px] bg-white rounded-xl shadow-sm border border-gray-100 overflow-y-auto p-3.5 sm:p-4 mx-auto">
-              {loadingNews ? (
-                <div className="flex items-center justify-center h-full text-emerald-600">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-600"></div>
-                </div>
-              ) : news.length > 0 ? (
-                <div className="space-y-4">
-                  {news.map((item) => (
-                    <a
-                      key={item.id}
-                      href={item.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block p-4 border border-gray-100 rounded-lg hover:border-emerald-300 hover:shadow-md transition-all group bg-slate-50 hover:bg-white text-left"
-                    >
-                      <h4 className="font-bold text-gray-800 group-hover:text-emerald-700 transition-colors text-sm mb-3 xl:text-base">
-                        {item.title}
-                      </h4>
-                      <div className="flex justify-between items-center text-xs text-gray-500 font-medium">
-                        <span>{item.source || 'Basın'}</span>
-                        {item.pubDate && (
-                          <span>{new Date(item.pubDate).toLocaleDateString(locale)}</span>
-                        )}
-                      </div>
-                    </a>
-                  ))}
-                </div>
-              ) : (
-                <div className="flex items-center justify-center h-full text-gray-500 text-sm text-center px-4">
-                  {t.social.news_empty}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-});
-SocialMediaSection.displayName = 'SocialMediaSection';
 
 export const Corporate = memo(({ t }: { t: any }) => (
   <section id="corporate" className="py-12 sm:py-16 lg:py-24 bg-white">
