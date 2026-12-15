@@ -37,6 +37,7 @@ import { useCms } from '../context/CmsContext';
 import { OfficialLogo } from './Sections';
 import { SubsidyCalculator } from './SubsidyCalculator';
 import { NewsTicker } from './NewsTicker';
+import { HeroCarousel } from './HeroCarousel';
 import {
   CleanNewsItem,
   FALLBACK_NEWS_ITEMS,
@@ -494,6 +495,11 @@ export function ProvinceUnionPage({
                   </a>
                 )}
               </div>
+            </div>
+
+            {/* Provincial Hero Carousel */}
+            <div className="mt-8 sm:mt-10 max-w-5xl mx-auto">
+              <HeroCarousel t={t} itemsOverride={unionNews.items} isLoadingOverride={false} />
             </div>
 
             {/* 4 Adapted Provincial KPI Cards */}

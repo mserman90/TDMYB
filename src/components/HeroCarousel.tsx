@@ -10,16 +10,28 @@ import { useCms } from '../context/CmsContext';
 import { ModalDialog } from './ModalDialog';
 import { MediaEmbed } from './MediaEmbed';
 
-export const HeroCarousel = ({ t }: { t: any }) => {
+export const HeroCarousel = ({
+  t,
+  itemsOverride,
+  isLoadingOverride,
+}: {
+  t: any;
+  itemsOverride?: CleanNewsItem[];
+  isLoadingOverride?: boolean;
+}) => {
   const { cmsNews } = useCms();
   const [rssItems, setRssItems] = useState<CleanNewsItem[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isAllNewsModalOpen, setIsAllNewsModalOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!itemsOverride);
   const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
+    if (itemsOverride) {
+      setIsLoading(false);
+      return;
+    }
     let mounted = true;
 
     fetchPrimaryUnionNews()
@@ -34,13 +46,16 @@ export const HeroCarousel = ({ t }: { t: any }) => {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [itemsOverride]);
 
   const allItems = useMemo(() => {
+    if (itemsOverride && itemsOverride.length > 0) {
+      return itemsOverride;
+    }
     const mappedCms = mapCmsNewsToCleanItems(cmsNews);
     const merged = [...mappedCms, ...(rssItems.length > 0 ? rssItems : FALLBACK_NEWS_ITEMS)];
     return merged;
-  }, [cmsNews, rssItems]);
+  }, [itemsOverride, cmsNews, rssItems]);
 
   const items = useMemo(() => {
     const featuredCms = allItems.filter((i) => i.featured !== false);
@@ -59,7 +74,7 @@ export const HeroCarousel = ({ t }: { t: any }) => {
     return () => clearInterval(timer);
   }, [items.length, isModalOpen, isAllNewsModalOpen]);
 
-  if (isLoading && cmsNews.length === 0) {
+  if ((isLoadingOverride ?? isLoading) && !itemsOverride && cmsNews.length === 0) {
     return (
       <div className="relative w-full mx-auto rounded-2xl sm:rounded-3xl overflow-hidden bg-gray-100 animate-pulse flex items-center justify-center aspect-[4/3] sm:aspect-video lg:aspect-[21/9]">
         <div className="w-10 h-10 sm:w-12 sm:h-12 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
