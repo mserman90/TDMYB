@@ -82,6 +82,29 @@ interface CmsContextValue {
 
 const CmsContext = createContext<CmsContextValue | null>(null);
 
+function formatUnionDate(val: unknown): string {
+  const s = String(val ?? '').trim();
+  if (!s || s === '-') return s;
+  if (/^\d{2}\.\d{2}\.\d{4}$/.test(s)) return s;
+  const parsed = new Date(s);
+  if (!Number.isNaN(parsed.getTime())) {
+    const dd = String(parsed.getDate()).padStart(2, '0');
+    const mm = String(parsed.getMonth() + 1).padStart(2, '0');
+    const yyyy = parsed.getFullYear();
+    return `${dd}.${mm}.${yyyy}`;
+  }
+  return s;
+}
+
+function normalizeMemberDates(m: MemberUnion): MemberUnion {
+  return {
+    ...m,
+    foundedDate: formatUnionDate(m.foundedDate),
+    registeredDate: formatUnionDate(m.registeredDate),
+    lastGeneralAssembly: formatUnionDate(m.lastGeneralAssembly),
+  };
+}
+
 export function CmsProvider({ children }: { children: React.ReactNode }) {
   const [overrides, setOverrides] = useState<CmsOverrides>({});
   const [cmsNews, setCmsNews] = useState<CmsNewsItem[]>([]);
@@ -104,12 +127,13 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
       setOverrides(payload.contentOverrides || {});
       setCmsNews(Array.isArray(payload.news) ? payload.news : []);
       if (Array.isArray(payload.members) && payload.members.length > 0) {
-        if (payload.members.length >= 15) {
-          setCmsMembers(payload.members);
+        const normalizedIncoming = payload.members.map(normalizeMemberDates);
+        if (normalizedIncoming.length >= 15) {
+          setCmsMembers(normalizedIncoming);
         } else {
           const base = parseMembersCsv(CSV_DATA);
           const merged = [...base];
-          payload.members.forEach((cm) => {
+          normalizedIncoming.forEach((cm) => {
             const idx = merged.findIndex((b) => cityToSlug(b.city) === cityToSlug(cm.city));
             if (idx >= 0) merged[idx] = cm;
             else merged.push(cm);
@@ -210,10 +234,10 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
           .join(' ');
       extra.push({
         city: cityLabel,
-        foundedDate: rawOv.foundedDate || '-',
-        registeredDate: rawOv.registeredDate || '-',
+        foundedDate: formatUnionDate(rawOv.foundedDate || '-'),
+        registeredDate: formatUnionDate(rawOv.registeredDate || '-'),
         membersCount: rawOv.membersCount || '-',
-        lastGeneralAssembly: rawOv.lastGeneralAssembly || '-',
+        lastGeneralAssembly: formatUnionDate(rawOv.lastGeneralAssembly || '-'),
         address: rawOv.address || '',
         president: rawOv.presidentName || '',
         contact: rawOv.contact || rawOv.phone || '',
