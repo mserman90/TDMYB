@@ -55,7 +55,7 @@ export const FALLBACK_NEWS_ITEMS: CleanNewsItem[] = [
   },
 ];
 
-const CACHE_KEY_PRIMARY = 'tdmymb_primary_news_v4';
+const CACHE_KEY_PRIMARY = 'tdmymb_primary_news_v5';
 const CACHE_KEY_PRESS = 'tdmymb_press_news_v2';
 const CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
 
