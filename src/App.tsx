@@ -53,7 +53,6 @@ import { NewsTicker } from './components/NewsTicker';
 import { HeroCarousel } from './components/HeroCarousel';
 import { StatsAtlas } from './components/StatsAtlas';
 import { SubsidyCalculator } from './components/SubsidyCalculator';
-import { LegislationAssistant } from './components/LegislationAssistant';
 import { ProvinceUnionPage } from './components/ProvinceUnionPage';
 import {
   cityToSlug,
@@ -621,9 +620,6 @@ export default function App() {
               </div>
             </div>
 
-            <div className="mt-10 sm:mt-12">
-              <LegislationAssistant lang={lang} />
-            </div>
             <div className="mt-10 sm:mt-12">
               <FAQ t={t} />
             </div>
