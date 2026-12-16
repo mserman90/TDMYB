@@ -7,7 +7,7 @@ const OUT_JSON = path.resolve('public/province-social-feed.json');
 const MEDIA_DIR = path.resolve('public/fb-media');
 const FALLBACK_IMG =
   'https://images.unsplash.com/photo-1700164805522-83b6f272a8cb?auto=format&fit=crop&q=80&w=1200';
-const MAX_POSTS_PER_PROVINCE = 6;
+const MAX_POSTS_PER_PROVINCE = 5;
 
 async function loadPlaywright() {
   try {
@@ -136,13 +136,15 @@ async function scrapeFacebookPage(context, slug, fbUrl) {
       // ignore
     }
 
-    await page.evaluate(() => window.scrollBy(0, 900));
-    await page.waitForTimeout(2000);
+    for (let s = 0; s < 3; s++) {
+      await page.evaluate(() => window.scrollBy(0, 900));
+      await page.waitForTimeout(1500);
+    }
 
     const rawPosts = await page.evaluate(() => {
       const articles = Array.from(document.querySelectorAll('[aria-posinset], [role="article"]'))
         .filter((art) => !art.parentElement?.closest('[role="article"]'));
-      return articles.slice(0, 8).map((art) => {
+      return articles.slice(0, 5).map((art) => {
         const text = (art.innerText || '').trim();
         const imgs = Array.from(art.querySelectorAll('img'))
           .map((img) => ({
