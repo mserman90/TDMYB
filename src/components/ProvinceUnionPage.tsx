@@ -46,6 +46,7 @@ import {
   mapCmsNewsToCleanItems,
 } from '../services/newsService';
 import { cityToSlug, downloadTextTemplate } from '../utils/unionSlug';
+import { applyPageSeo } from '../utils/seo';
 import { DEFAULT_PROVINCE_NEWS } from '../data/provinceProfiles';
 
 function ProvinceLogo({
@@ -125,7 +126,63 @@ export function ProvinceUnionPage({
     setMenuOpen(false);
     setHoveredYearIdx(null);
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [member.city]);
+
+    const slug = cityToSlug(member.city);
+    const title = isEn
+      ? `${member.city} Water Buffalo Breeders' Association | TDMYMB`
+      : `${member.city} İli Damızlık Manda Yetiştiricileri Birliği | TDMYMB`;
+    const description =
+      provOverride.heroSubtitle ||
+      (isEn
+        ? `Official provincial portal of ${member.city} Water Buffalo Breeders' Association: pedigree registration, productivity tracking, news, and breeder support.`
+        : `${member.city} İli Damızlık Manda Yetiştiricileri Birliği resmi il portalı: ıslah, soy kütüğü, haberler, istatistikler ve yetiştirici destekleri.`);
+    const url = `https://www.tdmymb.org.tr/#birlik/${slug}`;
+
+    applyPageSeo({
+      title,
+      description,
+      url,
+      image: provOverride.logoUrl || brand.logoUrl,
+      keywords: `${member.city} manda birliği, ${member.city} damızlık manda yetiştiricileri birliği, TDMYMB, Anadolu mandası, manda destekleme`,
+      jsonLd: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: `${member.city} İli Damızlık Manda Yetiştiricileri Birliği`,
+          url,
+          logo: provOverride.logoUrl || brand.logoUrl,
+          email: member.email || undefined,
+          telephone: member.contact || undefined,
+          address: member.address
+            ? {
+                '@type': 'PostalAddress',
+                streetAddress: member.address,
+                addressLocality: member.city,
+                addressCountry: 'TR',
+              }
+            : undefined,
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: 'TDMYMB',
+              item: 'https://www.tdmymb.org.tr/',
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: `${member.city} Birliği`,
+              item: url,
+            },
+          ],
+        },
+      ],
+    });
+  }, [member.city, member.email, member.contact, member.address, isEn, provOverride.heroSubtitle, provOverride.logoUrl, brand.logoUrl]);
 
   useEffect(() => {
     const onScroll = () => setShowScrollTop(window.scrollY > 450);
