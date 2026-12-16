@@ -73,7 +73,12 @@ function getLocalFallbackAnswer(
       ? 'Sorunuzla ilgili temel mevzuat çerçevesi: Damızlık Manda Yetiştiricileri Birlikleri; 5996 sayılı Kanun, Islah Amaçlı Hayvan Yetiştirici Birliklerinin Kurulması ve Hizmetleri Hakkında Yönetmelik, Birlik Ana Sözleşmesi ve yıllık Hayvancılık Desteklemeleri Uygulama Tebliği hükümlerine tabidir.'
       : bestMatch.answer;
 
-  if (/(ne zaman|tarih|yayınland|yayımland|en son|güncel)/i.test(q) && /tebliğ|destek/i.test(q)) {
+  if (
+    /(ne zaman|tarih|yayınland|yayımland|yayınlanma|yayımlanma|en son|güncel|periyot|periyod|sıklık|kaç yılda|her yıl)/i.test(
+      q
+    ) &&
+    /tebliğ|destek/i.test(q)
+  ) {
     baseAnswer =
       'Hayvancılık Desteklemeleri Uygulama Tebliği (2024–2026 dönemi), 26 Temmuz 2024 tarihli ve 32613 sayılı Resmî Gazete’de yayımlanan 2024/25 sayılı Tebliğ ile düzenlenmiştir (yıllık güncellemeler ve birim tutarlar Resmî Gazete’de yayımlanan ek kararlarla belirlenir).\n\n' +
       'Resmî kaynaklardan güncel tebliğ metnine doğrudan ulaşmak için:\n' +
