@@ -53,6 +53,7 @@ import { NewsTicker } from './components/NewsTicker';
 import { HeroCarousel } from './components/HeroCarousel';
 import { StatsAtlas } from './components/StatsAtlas';
 import { SubsidyCalculator } from './components/SubsidyCalculator';
+import { LegislationAssistant } from './components/LegislationAssistant';
 import { ProvinceUnionPage } from './components/ProvinceUnionPage';
 import {
   cityToSlug,
@@ -522,6 +523,7 @@ export default function App() {
 
         {/* Breeder Livestock Subsidy Calculator (#calculator) */}
         <SubsidyCalculator t={t} lang={lang} />
+        <LegislationAssistant lang={lang} />
 
         <section id="collaborations" className="py-12 sm:py-16 bg-emerald-900 text-white">
           <div className="container mx-auto px-4 text-center max-w-6xl">

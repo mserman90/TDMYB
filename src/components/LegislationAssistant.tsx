@@ -1,0 +1,252 @@
+import React, { useState } from 'react';
+import { Bot, Send, Scale, Sparkles, BookOpen, AlertCircle } from 'lucide-react';
+
+interface ChatMessage {
+  role: 'user' | 'assistant';
+  text: string;
+  source?: 'ai' | 'local';
+}
+
+const SAMPLE_QUESTIONS = [
+  'Damızlık manda yetiştiricileri birliğine üyelik şartları nelerdir?',
+  '5996 sayılı Kanun kapsamında birliklerin görev ve yetkileri nelerdir?',
+  'Genel kurul toplantı ve karar yeter sayıları nasıldır?',
+  'Soy kütüğü ve ön soy kütüğü kayıt zorunluluğu nedir?',
+  'Damızlık manda desteklemelerinden yararlanma şartları nelerdir?',
+];
+
+const LOCAL_LEGISLATION_KB: Array<{ keywords: string[]; answer: string }> = [
+  {
+    keywords: ['üye', 'üyelik', 'şart', 'kayıt', 'başvuru'],
+    answer:
+      'Islah Amaçlı Hayvan Yetiştirici Birliklerinin Kurulması ve Hizmetleri Hakkında Yönetmelik uyarınca; il sınırları içinde işletmesi bulunan, en az belirlenen sayıda damızlık manda yetiştiriciliği yapan gerçek veya tüzel kişiler, birlik ana sözleşmesini kabul ederek yönetim kurulu kararıyla birliğe üye olabilirler. Üyeler, soy kütüğü ve verim kayıtlarını düzenli tutmakla yükümlüdür.',
+  },
+  {
+    keywords: ['5996', 'kanun', 'yetki', 'görev', 'sorumluluk'],
+    answer:
+      '5996 sayılı Veteriner Hizmetleri, Bitki Sağlığı, Gıda ve Yem Kanunu ile birliklere; hayvan ıslahı programlarını yürütmek, soy kütüğü ve ön soy kütüğü tutmak, suni tohumlama ve embriyo transferi hizmetlerini organize etmek, verim kontrolleri yapmak ve Tarım ve Orman Bakanlığı tarafından devredilen kayıt/küpeleme görevlerini yerine getirmek yetki ve görevleri verilmiştir.',
+  },
+  {
+    keywords: ['genel kurul', 'toplantı', 'seçim', 'yönetim', 'denetim', 'ana sözleşme'],
+    answer:
+      'Birlik Ana Sözleşmesi ve ilgili Yönetmelik gereğince Olağan Genel Kurul en az 2 yılda bir (veya ana sözleşmede belirtilen sürede) toplanır. İlk toplantıda üyelerin salt çoğunluğu aranır; çoğunluk sağlanamazsa ikinci toplantıda çoğunluk şartı aranmaksızın katılanlarla karar alınır. Yönetim ve Denetim Kurulları genel kurulca seçilir.',
+  },
+  {
+    keywords: ['soy kütüğü', 'ön soy', 'küpe', 'ıslah', 'verim'],
+    answer:
+      'Soy kütüğü ve ön soy kütüğü; damızlık mandaların pedigri (soy), doğum, süt/döl verimi ve sağlık kayıtlarının Bakanlık ve Merkez Birliği (TDMYMB) standartlarına göre tutulmasıdır. Kayıtlı hayvanların kulak küpesi ile kimliklendirilmesi ve TÜRKVET / E-Islah sistemlerine işlenmesi yasal zorunluluktur.',
+  },
+  {
+    keywords: ['destek', 'destekleme', 'tebliğ', 'hibe', 'ödeme', 'başvuru'],
+    answer:
+      'Hayvancılık Desteklemeleri Uygulama Tebliği kapsamında damızlık manda ve malak desteklemelerinden yararlanabilmek için; hayvanların TÜRKVET ve Soy Kütüğü/Ön Soy Kütüğü sistemlerine kayıtlı olması, aşılama ve küpeleme şartlarının tamamlanması ve il/ilçe tarım müdürlükleri veya üye olunan il birliği üzerinden süresi içinde başvuru yapılması gerekir.',
+  },
+];
+
+function getLocalFallbackAnswer(question: string): string {
+  const q = question.toLocaleLowerCase('tr-TR');
+  let bestMatch = LOCAL_LEGISLATION_KB[0];
+  let bestScore = -1;
+
+  for (const item of LOCAL_LEGISLATION_KB) {
+    const score = item.keywords.reduce((acc, kw) => (q.includes(kw) ? acc + 1 : acc), 0);
+    if (score > bestScore) {
+      bestScore = score;
+      bestMatch = item;
+    }
+  }
+
+  if (bestScore <= 0) {
+    return (
+      'Sorunuzla ilgili temel mevzuat çerçevesi: Damızlık Manda Yetiştiricileri Birlikleri; 5996 sayılı Kanun, Islah Amaçlı Hayvan Yetiştirici Birliklerinin Kurulması ve Hizmetleri Hakkında Yönetmelik, Birlik Ana Sözleşmesi ve yıllık Hayvancılık Desteklemeleri Uygulama Tebliği hükümlerine tabidir. Daha spesifik bilgi için üye olduğunuz il birliği veya TDMYMB Merkez Birliği ile iletişime geçebilirsiniz.'
+    );
+  }
+  return bestMatch.answer;
+}
+
+async function askKeylessAi(question: string): Promise<{ text: string; source: 'ai' | 'local' }> {
+  const systemPrompt =
+    'Sen Türkiye Damızlık Manda Yetiştiricileri Merkez Birliği (TDMYMB) ve il birlikleri yasal mevzuatı konusunda uzman bir yapay zeka asistanısın. ' +
+    'Sadece 5996 sayılı Kanun, Islah Amaçlı Hayvan Yetiştirici Birlikleri Yönetmeliği, Birlik Ana Sözleşmesi ve Hayvancılık Desteklemeleri Tebliği çerçevesinde Türkçe, net, kısa ve doğru bilgi ver. ' +
+    'Emin olmadığın kesin tarih/tutar uydurma; gerektiğinde il birliğine veya İl/İlçe Tarım Müdürlüğüne danışılmasını hatırlat.';
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 9000);
+
+  try {
+    const res = await fetch('https://text.pollinations.ai/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: question },
+        ],
+        model: 'openai',
+        seed: 42,
+      }),
+    });
+    clearTimeout(timeoutId);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const text = (await res.text()).trim();
+    if (!text || text.length < 15) throw new Error('Empty AI response');
+    return { text, source: 'ai' };
+  } catch {
+    clearTimeout(timeoutId);
+    return { text: getLocalFallbackAnswer(question), source: 'local' };
+  }
+}
+
+export function LegislationAssistant({ lang }: { lang: string }) {
+  const isEn = lang === 'en';
+  const [input, setInput] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      role: 'assistant',
+      text: isEn
+        ? 'Hello! I am the TDMYMB Legislation AI Assistant. You can ask me anything about Turkish Water Buffalo Breeders’ Associations regulations, membership, 5996 Law, or subsidies.'
+        : 'Merhaba! Ben TDMYMB Mevzuat Yapay Zeka Asistanıyım. Damızlık manda yetiştiricileri birlikleri yasal mevzuatı, üyelik şartları, 5996 sayılı Kanun, ana sözleşme ve desteklemeler hakkında soru sorabilirsiniz.',
+      source: 'local',
+    },
+  ]);
+
+  const handleSend = async (customQuestion?: string) => {
+    const q = (customQuestion ?? input).trim();
+    if (!q || loading) return;
+    if (!customQuestion) setInput('');
+
+    setMessages((prev) => [...prev, { role: 'user', text: q }]);
+    setLoading(true);
+    const reply = await askKeylessAi(q);
+    setMessages((prev) => [
+      ...prev,
+      { role: 'assistant', text: reply.text, source: reply.source },
+    ]);
+    setLoading(false);
+  };
+
+  return (
+    <section id="mevzuat-ai" className="py-12 sm:py-16 bg-gradient-to-b from-emerald-50/70 to-white border-y border-emerald-100">
+      <div className="container mx-auto px-4 max-w-5xl">
+        <div className="text-center mb-8">
+          <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider mb-3 border border-emerald-200">
+            <Sparkles size={13} />
+            {isEn ? 'Free & Keyless AI Legislation Assistant' : 'Ücretsiz & Şifresiz Yapay Zeka Mevzuat Asistanı'}
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">
+            {isEn
+              ? 'Ask About Breeders’ Association Legislation'
+              : 'Birlikler Yasal Mevzuatı Hakkında Sorun'}
+          </h2>
+          <p className="text-sm sm:text-base text-gray-600 mt-2 max-w-2xl mx-auto">
+            {isEn
+              ? '5996 Law, Breeding Association Regulation, Articles of Association, and support communiqués.'
+              : '5996 sayılı Kanun, Islah Amaçlı Yetiştirici Birlikleri Yönetmeliği, Ana Sözleşme ve destekleme tebliğleri hakkında anında yanıt alın.'}
+          </p>
+        </div>
+
+        <div className="bg-white rounded-2xl shadow-xl border border-emerald-100 overflow-hidden">
+          <div className="bg-emerald-900 text-white px-5 py-3.5 flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-full bg-emerald-700 flex items-center justify-center">
+                <Scale size={16} className="text-emerald-200" />
+              </div>
+              <div>
+                <div className="text-sm font-bold">TDMYMB Mevzuat Asistanı</div>
+                <div className="text-[11px] text-emerald-200">5996 Sayılı Kanun & Birlik Yönetmeliği</div>
+              </div>
+            </div>
+            <span className="text-[11px] bg-emerald-800 px-2.5 py-1 rounded-full text-emerald-100 font-semibold">
+              Ücretsiz • Keyless AI
+            </span>
+          </div>
+
+          <div className="p-4 sm:p-6 space-y-4 max-h-[380px] overflow-y-auto bg-slate-50/60">
+            {messages.map((m, idx) => (
+              <div
+                key={idx}
+                className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
+              >
+                <div
+                  className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-sm ${
+                    m.role === 'user'
+                      ? 'bg-emerald-700 text-white rounded-br-sm'
+                      : 'bg-white text-gray-800 border border-gray-100 rounded-bl-sm'
+                  }`}
+                >
+                  {m.role === 'assistant' && (
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 mb-1">
+                      <Bot size={13} />
+                      <span>Mevzuat Asistanı</span>
+                    </div>
+                  )}
+                  <p className="whitespace-pre-line">{m.text}</p>
+                </div>
+              </div>
+            ))}
+            {loading && (
+              <div className="flex justify-start">
+                <div className="bg-white border border-gray-100 rounded-2xl px-4 py-3 text-sm text-gray-500 flex items-center gap-2 shadow-sm">
+                  <div className="w-4 h-4 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+                  <span>Mevzuat inceleniyor...</span>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="px-4 sm:px-6 py-3 bg-white border-t border-gray-100">
+            <div className="flex flex-wrap gap-1.5 mb-3">
+              {SAMPLE_QUESTIONS.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  onClick={() => handleSend(q)}
+                  disabled={loading}
+                  className="text-xs px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSend();
+              }}
+              className="flex gap-2"
+            >
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder={
+                  isEn
+                    ? 'Type your question about buffalo breeders’ association legislation...'
+                    : 'Manda birlikleri yasal mevzuatı ile ilgili sorunuzu yazın...'
+                }
+                className="flex-1 min-h-11 px-4 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm"
+              />
+              <button
+                type="submit"
+                disabled={loading || !input.trim()}
+                className="min-h-11 px-5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm inline-flex items-center gap-2 transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                <Send size={15} />
+                <span className="hidden sm:inline">{isEn ? 'Ask' : 'Sor'}</span>
+              </button>
+            </form>
+            <p className="mt-2 text-[11px] text-gray-500 flex items-center gap-1.5">
+              <AlertCircle size={12} className="shrink-0 text-emerald-700" />
+              <span>
+                Bilgilendirme amaçlıdır; resmi işlemler için T.C. Tarım ve Orman Bakanlığı mevzuatı ve birlik ana sözleşmesi esastır.
+              </span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
