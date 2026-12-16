@@ -1,4 +1,19 @@
 {
-  "updatedAt": "2026-12-15T22:56:32.596Z",
-  "provinces": {}
+  "updatedAt": "2026-12-16T08:23:46.440Z",
+  "provinces": {
+    "sivas": [
+      {
+        "id": "prov-sivas-fb-34eda9af7a5d",
+        "title": "Sivas Ili Damizlik Manda Yetiştiricileri Birliği",
+        "summary": "Sivas Ili Damizlik Manda Yetiştiricileri Birliği\n30 Ekim 2026 Cuma, 11:02\n30 Ekim\n \n·\n0:00 / 0:15\nSivas Ili Damizlik Manda Yetiştiricileri Birliği, TC Sonat Cetin ile birlikte.\n30 Ekim 2026 Cuma, 10:27\n30 Ekim\n \n·\nTüm ifadeler:\n1\nBeğen\nYorum Yap",
+        "fullText": "Sivas Ili Damizlik Manda Yetiştiricileri Birliği\n30 Ekim 2026 Cuma, 11:02\n30 Ekim\n \n·\n0:00 / 0:15\nSivas Ili Damizlik Manda Yetiştiricileri Birliği, TC Sonat Cetin ile birlikte.\n30 Ekim 2026 Cuma, 10:27\n30 Ekim\n \n·\nTüm ifadeler:\n1\nBeğen\nYorum Yap",
+        "source": "SİVAS Birliği (Facebook)",
+        "link": "https://www.facebook.com/SivasIliDamizlikMandaYetistiricileriBirligi/posts/pfbid02GkZG5t5rZ2EAAPRJoHtfGCUjRvTAatd33RrvgSxGXF9Fkpn4ngsBeXqYymNW6QuZl",
+        "image": "./fb-media/prov-sivas-fb-640af1e3aaa6.jpg",
+        "date": "2026-12-16",
+        "targetProvince": "sivas",
+        "featured": true
+      }
+    ]
+  }
 }
