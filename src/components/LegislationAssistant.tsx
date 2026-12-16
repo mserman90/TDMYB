@@ -75,7 +75,11 @@ function getLocalFallbackAnswer(
 
   if (/(ne zaman|tarih|yayınland|yayımland|en son|güncel)/i.test(q) && /tebliğ|destek/i.test(q)) {
     baseAnswer =
-      'Hayvancılık Desteklemeleri Uygulama Tebliği her yıl T.C. Tarım ve Orman Bakanlığı tarafından hazırlanarak Resmî Gazete’de yayımlanmaktadır. En güncel tebliğ tarihi ve başvuru takvimi için Resmî Gazete, Tarım ve Orman Bakanlığı duyuruları ile üye olduğunuz il birliği duyurularını takip etmeniz gerekir.\n\n' +
+      'Hayvancılık Desteklemeleri Uygulama Tebliği (2024–2026 dönemi), 26 Temmuz 2024 tarihli ve 32613 sayılı Resmî Gazete’de yayımlanan 2024/25 sayılı Tebliğ ile düzenlenmiştir (yıllık güncellemeler ve birim tutarlar Resmî Gazete’de yayımlanan ek kararlarla belirlenir).\n\n' +
+      'Resmî kaynaklardan güncel tebliğ metnine doğrudan ulaşmak için:\n' +
+      '• Resmî Gazete: https://www.resmigazete.gov.tr/\n' +
+      '• KAYSİS Bakanlık Mevzuatı: https://kms.kaysis.gov.tr/Home/Kurum/24308110\n' +
+      '• Tarım ve Orman Bakanlığı Haber Arşivi: https://www.tarimorman.gov.tr/HaberArsivi\n\n' +
       baseAnswer;
   }
 
