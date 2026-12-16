@@ -1,10 +1,17 @@
 import React, { useState } from 'react';
-import { Bot, Send, Scale, Sparkles, BookOpen, AlertCircle } from 'lucide-react';
+import { Bot, Send, Scale, AlertCircle, ExternalLink } from 'lucide-react';
+
+interface MinistryNewsItem {
+  title: string;
+  date: string;
+  url: string;
+}
 
 interface ChatMessage {
   role: 'user' | 'assistant';
   text: string;
   source?: 'ai' | 'local';
+  relatedNews?: MinistryNewsItem[];
 }
 
 const SAMPLE_QUESTIONS = [
@@ -64,11 +71,55 @@ function getLocalFallbackAnswer(question: string): string {
   return bestMatch.answer;
 }
 
-async function askKeylessAi(question: string): Promise<{ text: string; source: 'ai' | 'local' }> {
+let cachedMinistryNews: MinistryNewsItem[] | null = null;
+
+async function searchMinistryArchive(question: string): Promise<MinistryNewsItem[]> {
+  try {
+    if (!cachedMinistryNews) {
+      const res = await fetch(`./tarim-haber-arsivi.json?_t=${Math.floor(Date.now() / 300000)}`);
+      if (res.ok) {
+        const data = await res.json();
+        cachedMinistryNews = Array.isArray(data?.items) ? data.items : [];
+      } else {
+        cachedMinistryNews = [];
+      }
+    }
+    const words = question
+      .toLocaleLowerCase('tr-TR')
+      .split(/\s+/)
+      .filter((w) => w.length >= 3);
+    if (words.length === 0 || cachedMinistryNews.length === 0) return [];
+
+    return cachedMinistryNews
+      .map((item) => {
+        const t = item.title.toLocaleLowerCase('tr-TR');
+        const score = words.reduce((acc, w) => (t.includes(w) ? acc + 1 : acc), 0);
+        return { item, score };
+      })
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 4)
+      .map((x) => x.item);
+  } catch {
+    return [];
+  }
+}
+
+async function askKeylessAi(
+  question: string
+): Promise<{ text: string; source: 'ai' | 'local'; relatedNews: MinistryNewsItem[] }> {
+  const relatedNews = await searchMinistryArchive(question);
+  const archiveContext =
+    relatedNews.length > 0
+      ? `\n\nSon 1 yıllık T.C. Tarım ve Orman Bakanlığı Haber Arşivi eşleşmeleri:\n${relatedNews
+          .map((n) => `- ${n.date ? `[${n.date}] ` : ''}${n.title} (${n.url})`)
+          .join('\n')}`
+      : '';
+
   const systemPrompt =
     'Sen Türkiye Damızlık Manda Yetiştiricileri Merkez Birliği (TDMYMB) ve il birlikleri yasal mevzuatı konusunda uzman bir yapay zeka asistanısın. ' +
     'Sadece 5996 sayılı Kanun, Islah Amaçlı Hayvan Yetiştirici Birlikleri Yönetmeliği, Birlik Ana Sözleşmesi ve Hayvancılık Desteklemeleri Tebliği çerçevesinde Türkçe, net, kısa ve doğru bilgi ver. ' +
-    'Emin olmadığın kesin tarih/tutar uydurma; gerektiğinde il birliğine veya İl/İlçe Tarım Müdürlüğüne danışılmasını hatırlat.';
+    'Eğer Tarım ve Orman Bakanlığı Haber Arşivi eşleşmeleri verilmişse bunları da dikkate al. Emin olmadığın kesin tarih/tutar uydurma.';
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 9000);
@@ -81,7 +132,7 @@ async function askKeylessAi(question: string): Promise<{ text: string; source: '
       body: JSON.stringify({
         messages: [
           { role: 'system', content: systemPrompt },
-          { role: 'user', content: question },
+          { role: 'user', content: `${question}${archiveContext}` },
         ],
         model: 'openai',
         seed: 42,
@@ -91,10 +142,10 @@ async function askKeylessAi(question: string): Promise<{ text: string; source: '
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const text = (await res.text()).trim();
     if (!text || text.length < 15) throw new Error('Empty AI response');
-    return { text, source: 'ai' };
+    return { text, source: 'ai', relatedNews };
   } catch {
     clearTimeout(timeoutId);
-    return { text: getLocalFallbackAnswer(question), source: 'local' };
+    return { text: getLocalFallbackAnswer(question), source: 'local', relatedNews };
   }
 }
 
@@ -122,7 +173,12 @@ export function LegislationAssistant({ lang }: { lang: string }) {
     const reply = await askKeylessAi(q);
     setMessages((prev) => [
       ...prev,
-      { role: 'assistant', text: reply.text, source: reply.source },
+      {
+        role: 'assistant',
+        text: reply.text,
+        source: reply.source,
+        relatedNews: reply.relatedNews,
+      },
     ]);
     setLoading(false);
   };
@@ -176,6 +232,28 @@ export function LegislationAssistant({ lang }: { lang: string }) {
                     </div>
                   )}
                   <p className="whitespace-pre-line">{m.text}</p>
+                  {m.relatedNews && m.relatedNews.length > 0 && (
+                    <div className="mt-3 pt-2.5 border-t border-gray-100 space-y-1.5">
+                      <div className="text-[11px] font-bold text-emerald-800">
+                        T.C. Tarım ve Orman Bakanlığı Haber Arşivi (Son 1 Yıl):
+                      </div>
+                      {m.relatedNews.map((n, nIdx) => (
+                        <a
+                          key={nIdx}
+                          href={n.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-1.5 text-xs text-emerald-700 hover:text-emerald-900 hover:underline"
+                        >
+                          <ExternalLink size={11} className="shrink-0" />
+                          <span>
+                            {n.date ? `[${n.date}] ` : ''}
+                            {n.title}
+                          </span>
+                        </a>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             ))}
