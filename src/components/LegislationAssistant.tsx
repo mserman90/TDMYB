@@ -131,10 +131,6 @@ export function LegislationAssistant({ lang }: { lang: string }) {
     <section id="mevzuat-ai" className="py-12 sm:py-16 bg-gradient-to-b from-emerald-50/70 to-white border-y border-emerald-100">
       <div className="container mx-auto px-4 max-w-5xl">
         <div className="text-center mb-8">
-          <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider mb-3 border border-emerald-200">
-            <Sparkles size={13} />
-            {isEn ? 'Free & Keyless AI Legislation Assistant' : 'Ücretsiz & Şifresiz Yapay Zeka Mevzuat Asistanı'}
-          </span>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">
             {isEn
               ? 'Ask About Breeders’ Association Legislation'
