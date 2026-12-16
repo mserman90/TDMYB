@@ -51,7 +51,11 @@ const LOCAL_LEGISLATION_KB: Array<{ keywords: string[]; answer: string }> = [
   },
 ];
 
-function getLocalFallbackAnswer(question: string): string {
+function getLocalFallbackAnswer(
+  question: string,
+  relatedNews: MinistryNewsItem[] = [],
+  relatedKaysis: Array<{ title: string; url: string }> = []
+): string {
   const q = question.toLocaleLowerCase('tr-TR');
   let bestMatch = LOCAL_LEGISLATION_KB[0];
   let bestScore = -1;
@@ -64,12 +68,30 @@ function getLocalFallbackAnswer(question: string): string {
     }
   }
 
-  if (bestScore <= 0) {
-    return (
-      'Sorunuzla ilgili temel mevzuat çerçevesi: Damızlık Manda Yetiştiricileri Birlikleri; 5996 sayılı Kanun, Islah Amaçlı Hayvan Yetiştirici Birliklerinin Kurulması ve Hizmetleri Hakkında Yönetmelik, Birlik Ana Sözleşmesi ve yıllık Hayvancılık Desteklemeleri Uygulama Tebliği hükümlerine tabidir. Daha spesifik bilgi için üye olduğunuz il birliği veya TDMYMB Merkez Birliği ile iletişime geçebilirsiniz.'
-    );
+  let baseAnswer =
+    bestScore <= 0
+      ? 'Sorunuzla ilgili temel mevzuat çerçevesi: Damızlık Manda Yetiştiricileri Birlikleri; 5996 sayılı Kanun, Islah Amaçlı Hayvan Yetiştirici Birliklerinin Kurulması ve Hizmetleri Hakkında Yönetmelik, Birlik Ana Sözleşmesi ve yıllık Hayvancılık Desteklemeleri Uygulama Tebliği hükümlerine tabidir.'
+      : bestMatch.answer;
+
+  if (/(ne zaman|tarih|yayınland|yayımland|en son|güncel)/i.test(q) && /tebliğ|destek/i.test(q)) {
+    baseAnswer =
+      'Hayvancılık Desteklemeleri Uygulama Tebliği her yıl T.C. Tarım ve Orman Bakanlığı tarafından hazırlanarak Resmî Gazete’de yayımlanmaktadır. En güncel tebliğ tarihi ve başvuru takvimi için Resmî Gazete, Tarım ve Orman Bakanlığı duyuruları ile üye olduğunuz il birliği duyurularını takip etmeniz gerekir.\n\n' +
+      baseAnswer;
   }
-  return bestMatch.answer;
+
+  if (relatedNews.length > 0) {
+    baseAnswer +=
+      '\n\nBakanlık Haber Arşivinde (Son 1 Yıl) Bulunan İlgili Duyurular:\n' +
+      relatedNews.map((n) => `• ${n.date ? `[${n.date}] ` : ''}${n.title}`).join('\n');
+  }
+
+  if (relatedKaysis.length > 0) {
+    baseAnswer +=
+      '\n\nKAYSİS Mevzuat Sisteminde Bulunan İlgili Belgeler:\n' +
+      relatedKaysis.map((k) => `• ${k.title}`).join('\n');
+  }
+
+  return baseAnswer;
 }
 
 let cachedMinistryNews: MinistryNewsItem[] | null = null;
@@ -193,7 +215,26 @@ async function askKeylessAi(question: string): Promise<{
     return { text, source: 'ai', relatedNews, relatedKaysis };
   } catch {
     clearTimeout(timeoutId);
-    return { text: getLocalFallbackAnswer(question), source: 'local', relatedNews, relatedKaysis };
+    try {
+      const getPrompt = encodeURIComponent(
+        `${systemPrompt}\n\nSoru: ${question}${archiveContext}${kaysisContext}`
+      );
+      const getRes = await fetch(`https://text.pollinations.ai/${getPrompt}`);
+      if (getRes.ok) {
+        const getText = (await getRes.text()).trim();
+        if (getText && getText.length >= 15) {
+          return { text: getText, source: 'ai', relatedNews, relatedKaysis };
+        }
+      }
+    } catch {
+      // fall through to archive-aware local fallback
+    }
+    return {
+      text: getLocalFallbackAnswer(question, relatedNews, relatedKaysis),
+      source: 'local',
+      relatedNews,
+      relatedKaysis,
+    };
   }
 }
 
