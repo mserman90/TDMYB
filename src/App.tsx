@@ -523,7 +523,6 @@ export default function App() {
 
         {/* Breeder Livestock Subsidy Calculator (#calculator) */}
         <SubsidyCalculator t={t} lang={lang} />
-        <LegislationAssistant lang={lang} />
 
         <section id="collaborations" className="py-12 sm:py-16 bg-emerald-900 text-white">
           <div className="container mx-auto px-4 text-center max-w-6xl">
@@ -618,6 +617,10 @@ export default function App() {
                   </div>
                 ))}
               </div>
+            </div>
+
+            <div className="mt-10 sm:mt-12">
+              <LegislationAssistant lang={lang} />
             </div>
           </div>
         </section>
