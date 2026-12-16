@@ -622,6 +622,9 @@ export default function App() {
             <div className="mt-10 sm:mt-12">
               <LegislationAssistant lang={lang} />
             </div>
+            <div className="mt-10 sm:mt-12">
+              <FAQ t={t} />
+            </div>
           </div>
         </section>
 
@@ -673,7 +676,6 @@ export default function App() {
           </div>
         </section>
 
-        <FAQ t={t} />
       </main>
 
       <footer
