@@ -515,6 +515,8 @@ export default function App() {
         </section>
 
         {/* Interactive National Buffalo Atlas & Statistics (#stats) */}
+        <Members t={t} externalCityFilter={selectedUnionCity} />
+
         <StatsAtlas
           t={t}
           lang={lang}
@@ -627,8 +629,6 @@ export default function App() {
             </div>
           </div>
         </section>
-
-        <Members t={t} externalCityFilter={selectedUnionCity} />
 
         <section id="board" className="py-12 sm:py-16 bg-white border-t border-gray-100">
           <div className="container mx-auto px-4 max-w-6xl">
