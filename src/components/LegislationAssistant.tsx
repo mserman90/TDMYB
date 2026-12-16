@@ -12,6 +12,7 @@ interface ChatMessage {
   text: string;
   source?: 'ai' | 'local';
   relatedNews?: MinistryNewsItem[];
+  relatedKaysis?: Array<{ title: string; url: string }>;
 }
 
 const SAMPLE_QUESTIONS = [
@@ -72,6 +73,41 @@ function getLocalFallbackAnswer(question: string): string {
 }
 
 let cachedMinistryNews: MinistryNewsItem[] | null = null;
+let cachedKaysis: Array<{ title: string; url: string }> | null = null;
+
+async function searchKaysisLegislation(
+  question: string
+): Promise<Array<{ title: string; url: string }>> {
+  try {
+    if (!cachedKaysis) {
+      const res = await fetch(`./kaysis-mevzuat.json?_t=${Math.floor(Date.now() / 300000)}`);
+      if (res.ok) {
+        const data = await res.json();
+        cachedKaysis = Array.isArray(data?.items) ? data.items : [];
+      } else {
+        cachedKaysis = [];
+      }
+    }
+    const words = question
+      .toLocaleLowerCase('tr-TR')
+      .split(/\s+/)
+      .filter((w) => w.length >= 3);
+    if (words.length === 0 || cachedKaysis.length === 0) return [];
+
+    return cachedKaysis
+      .map((item) => {
+        const t = item.title.toLocaleLowerCase('tr-TR');
+        const score = words.reduce((acc, w) => (t.includes(w) ? acc + 1 : acc), 0);
+        return { item, score };
+      })
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 4)
+      .map((x) => x.item);
+  } catch {
+    return [];
+  }
+}
 
 async function searchMinistryArchive(question: string): Promise<MinistryNewsItem[]> {
   try {
@@ -105,14 +141,26 @@ async function searchMinistryArchive(question: string): Promise<MinistryNewsItem
   }
 }
 
-async function askKeylessAi(
-  question: string
-): Promise<{ text: string; source: 'ai' | 'local'; relatedNews: MinistryNewsItem[] }> {
-  const relatedNews = await searchMinistryArchive(question);
+async function askKeylessAi(question: string): Promise<{
+  text: string;
+  source: 'ai' | 'local';
+  relatedNews: MinistryNewsItem[];
+  relatedKaysis: Array<{ title: string; url: string }>;
+}> {
+  const [relatedNews, relatedKaysis] = await Promise.all([
+    searchMinistryArchive(question),
+    searchKaysisLegislation(question),
+  ]);
   const archiveContext =
     relatedNews.length > 0
       ? `\n\nSon 1 yıllık T.C. Tarım ve Orman Bakanlığı Haber Arşivi eşleşmeleri:\n${relatedNews
           .map((n) => `- ${n.date ? `[${n.date}] ` : ''}${n.title} (${n.url})`)
+          .join('\n')}`
+      : '';
+  const kaysisContext =
+    relatedKaysis.length > 0
+      ? `\n\nKAYSİS Bakanlık Mevzuatı eşleşmeleri:\n${relatedKaysis
+          .map((k) => `- ${k.title} (${k.url})`)
           .join('\n')}`
       : '';
 
@@ -132,7 +180,7 @@ async function askKeylessAi(
       body: JSON.stringify({
         messages: [
           { role: 'system', content: systemPrompt },
-          { role: 'user', content: `${question}${archiveContext}` },
+          { role: 'user', content: `${question}${archiveContext}${kaysisContext}` },
         ],
         model: 'openai',
         seed: 42,
@@ -142,10 +190,10 @@ async function askKeylessAi(
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const text = (await res.text()).trim();
     if (!text || text.length < 15) throw new Error('Empty AI response');
-    return { text, source: 'ai', relatedNews };
+    return { text, source: 'ai', relatedNews, relatedKaysis };
   } catch {
     clearTimeout(timeoutId);
-    return { text: getLocalFallbackAnswer(question), source: 'local', relatedNews };
+    return { text: getLocalFallbackAnswer(question), source: 'local', relatedNews, relatedKaysis };
   }
 }
 
@@ -178,6 +226,7 @@ export function LegislationAssistant({ lang }: { lang: string }) {
         text: reply.text,
         source: reply.source,
         relatedNews: reply.relatedNews,
+        relatedKaysis: reply.relatedKaysis,
       },
     ]);
     setLoading(false);
@@ -250,6 +299,25 @@ export function LegislationAssistant({ lang }: { lang: string }) {
                             {n.date ? `[${n.date}] ` : ''}
                             {n.title}
                           </span>
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                  {m.relatedKaysis && m.relatedKaysis.length > 0 && (
+                    <div className="mt-3 pt-2.5 border-t border-gray-100 space-y-1.5">
+                      <div className="text-[11px] font-bold text-emerald-800">
+                        T.C. Tarım ve Orman Bakanlığı Mevzuatı (KAYSİS):
+                      </div>
+                      {m.relatedKaysis.map((k, kIdx) => (
+                        <a
+                          key={kIdx}
+                          href={k.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-1.5 text-xs text-emerald-700 hover:text-emerald-900 hover:underline"
+                        >
+                          <ExternalLink size={11} className="shrink-0" />
+                          <span>{k.title}</span>
                         </a>
                       ))}
                     </div>
