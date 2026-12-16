@@ -158,9 +158,6 @@ export function LegislationAssistant({ lang }: { lang: string }) {
                 <div className="text-[11px] text-emerald-200">5996 Sayılı Kanun & Birlik Yönetmeliği</div>
               </div>
             </div>
-            <span className="text-[11px] bg-emerald-800 px-2.5 py-1 rounded-full text-emerald-100 font-semibold">
-              Ücretsiz • Keyless AI
-            </span>
           </div>
 
           <div className="p-4 sm:p-6 space-y-4 max-h-[380px] overflow-y-auto bg-slate-50/60">
