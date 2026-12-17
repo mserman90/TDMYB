@@ -301,9 +301,9 @@ export function ProvinceUnionPage({
     const general = all.filter((n) => !local.includes(n) && !n.targetProvince);
     return {
       localCount: local.length,
-      items: [...local, ...general].slice(0, 4),
+      items: [...local, ...general].slice(0, 6),
     };
-  }, [cmsNews, rssNews, member.city]);
+  }, [cmsNews, provinceSocialNews, rssNews, member.city]);
 
   // Previous / Next provincial union for browsing
   const { prevUnion, nextUnion } = useMemo(() => {

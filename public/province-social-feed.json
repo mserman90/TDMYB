@@ -1,17 +1,65 @@
 {
-  "updatedAt": "2026-12-17T04:45:02.251Z",
+  "updatedAt": "2026-12-17T09:56:00.000Z",
   "provinces": {
-    "sivas": [
+    "tokat": [
       {
-        "id": "prov-sivas-fb-34eda9af7a5d",
-        "title": "Sivas Ili Damizlik Manda Yetiştiricileri Birliği",
-        "summary": "Sivas Ili Damizlik Manda Yetiştiricileri Birliği\n30 Ekim 2026 Cuma, 11:02\n30 Ekim\n \n·\n0:00 / 0:15\nSivas Ili Damizlik Manda Yetiştiricileri Birliği, TC Sonat Cetin ile birlikte.\n30 Ekim 2026 Cuma, 10:27\n30 Ekim\n \n·\nTüm ifadeler:\n1\nBeğen\nYorum Yap",
-        "fullText": "Sivas Ili Damizlik Manda Yetiştiricileri Birliği\n30 Ekim 2026 Cuma, 11:02\n30 Ekim\n \n·\n0:00 / 0:15\nSivas Ili Damizlik Manda Yetiştiricileri Birliği, TC Sonat Cetin ile birlikte.\n30 Ekim 2026 Cuma, 10:27\n30 Ekim\n \n·\nTüm ifadeler:\n1\nBeğen\nYorum Yap",
-        "source": "SİVAS Birliği (Facebook)",
-        "link": "https://www.facebook.com/SivasIliDamizlikMandaYetistiricileriBirligi/posts/pfbid02GkZG5t5rZ2EAAPRJoHtfGCUjRvTAatd33RrvgSxGXF9Fkpn4ngsBeXqYymNW6QuZl",
-        "image": "./fb-media/prov-sivas-fb-d9ab912b4a5a.jpg",
-        "date": "2026-12-16",
-        "targetProvince": "sivas",
+        "id": "prov-tokat-fb-1906391683853416",
+        "title": "ANKARA — Tarım ve Hayvancılık Sektör Temsilcileriyle İstişare Buluşması",
+        "summary": "TARSİM Genel Müdürü Bekir Engürülü, Bitkisel Üretim Genel Müdürü Uğur Erdem, Tarım Reformu Genel Müdür Yardımcısı Mehmet Kilci, TAGEM Genel Müdür Yardımcısı Doç. Dr. Fatih Özdemir ve Genel Başkanlarımızla bir araya gelerek sektörümüz adına önemli konular üzerine fikir alışverişinde bulunduk.",
+        "fullText": "ANKARA\nTarım ve Hayvancılık sektörümüzün değerli temsilcileri;\nTarım Sigortaları Havuz İşletmesi (TARSİM) Genel Müdürü ve Yönetim Kurulu Üyesi Bekir ENGÜRÜLÜ,\nBitkisel Üretim Genel Müdürü Uğur ERDEM,\nTarım Reformu Genel Müdür Yardımcısı Mehmet KİLCİ,\nTAGEM Genel Müdür Yardımcısı Doç. Dr. Fatih ÖZDEMİR ve kıymetli Genel Başkanlarım İlhan KÖTEN, Turan SALDIRICIER ve Ali DEMİR ile bir araya gelerek sektörümüz adına önemli konular üzerine fikir alışverişinde bulunduk.\nKarşılıklı görüşlerin paylaşıldığı, dostluk ve samimiyetin ön planda olduğu bu güzel buluşmanın, birlikteliğimizi daha da güçlendirmesini temenni ediyorum.",
+        "source": "Tokat Manda Birliği (Facebook)",
+        "link": "https://www.facebook.com/photo/?fbid=1906391683853416&set=a.134384831054119",
+        "image": "./fb-media/prov-tokat-fb-1.jpg",
+        "date": "2026-12-15",
+        "targetProvince": "tokat",
+        "featured": true
+      },
+      {
+        "id": "prov-tokat-fb-1885781645914420",
+        "title": "Genel Başkanımız Muzaffer Keser’den Tokat Ticaret Borsası Başkanı Lütfü Bora’ya Hayırlı Olsun Ziyareti",
+        "summary": "Genel Başkanımız Sayın Muzaffer Keser, güven tazeleyerek yeniden Tokat Ticaret Borsası Başkanlığına seçilen Sayın Lütfü Bora’yı makamında ziyaret ederek hayırlı olsun dileklerini iletti.",
+        "fullText": "GENEL BAŞKANIMIZ MUZAFFER KESER’DEN TOKAT TİCARET BORSASI BAŞKANI SAYIN LÜTFÜ BORA’YA HAYIRLI OLSUN ZİYARETİ\nGenel Başkanımız Sayın Muzaffer Keser, güven tazeleyerek yeniden Tokat Ticaret Borsası Başkanlığına seçilen Sayın Lütfü Bora’yı makamında ziyaret ederek hayırlı olsun dileklerini iletti.\nNazik ev sahipliği, samimi misafirperverliği ve bizlere takdim ettiği kıymetli hediyesi için Sayın Lütfü Bora’ya gönülden teşekkür ediyoruz.\nSayın Başkanımıza, yeniden üstlendiği bu önemli görevinde başarılar diliyor; yeni dönemin Tokat’ımıza, iş dünyamıza ve tüm üyelerimize hayırlı olmasını temenni ediyoruz.",
+        "source": "Tokat Manda Birliği (Facebook)",
+        "link": "https://www.facebook.com/photo/?fbid=1885781645914420&set=pcb.1885786249247293",
+        "image": "./fb-media/prov-tokat-fb-2.jpg",
+        "date": "2026-12-10",
+        "targetProvince": "tokat",
+        "featured": true
+      },
+      {
+        "id": "prov-tokat-fb-1874358390390079",
+        "title": "Genel Başkanımız Muzaffer Keser, Tokat Milletvekilleri Av. Mustafa Arslan ve Dt. Cüneyt Aldemir’i TBMM’de Ziyaret Etti",
+        "summary": "Gerçekleştirilen ziyarette, ülkemizde manda yetiştiriciliğinin mevcut durumu, sektörde yaşanan gelişmeler ve yetiştiricilerimizin beklentileri üzerine verimli bir görüş alışverişinde bulunuldu.",
+        "fullText": "Genel Başkanımız Sayın Muzaffer Keser, AK Parti Tokat Milletvekili Sayın Av. Mustafa Arslan ve Sayın Dt. Cüneyt Aldemir’i Türkiye Büyük Millet Meclisi’nde ziyaret etti.\nGerçekleştirilen ziyarette, ülkemizde manda yetiştiriciliğinin mevcut durumu, sektörde yaşanan gelişmeler ve yetiştiricilerimizin beklentileri üzerine verimli bir görüş alışverişinde bulunuldu.\nNazik ev sahiplikleri, misafirperverlikleri ve manda yetiştiriciliğine gösterdikleri ilgi için Sayın Milletvekillerimize teşekkür ediyoruz.",
+        "source": "Tokat Manda Birliği (Facebook)",
+        "link": "https://www.facebook.com/photo/?fbid=1874358390390079&set=pcb.1874361897056395",
+        "image": "./fb-media/prov-tokat-fb-3.jpg",
+        "date": "2026-12-05",
+        "targetProvince": "tokat",
+        "featured": true
+      },
+      {
+        "id": "prov-tokat-fb-1850736356085616",
+        "title": "İstanbul 7. Tokat Tanıtım Günleri Stant Ziyareti",
+        "summary": "Genel Başkanımız Sayın Muzaffer Keser, 7. Tokat Tanıtım Günleri kapsamında faaliyet gösteren stantlarımızı ziyaret ederek hemşehrilerimizle ve protokol üyeleriyle bir araya geldi.",
+        "fullText": "İstanbul\nGenel Başkanımız Sayın Muzaffer KESER, 7. Tokat Tanıtım Günleri kapsamında faaliyet gösteren stantlarımızı ziyaret ederek hemşehrilerimizle bir araya geldi.\nZiyaret kapsamında;\nCHP Tokat Milletvekili Sayın Kadim DURMAZ\nTurhal Belediye Başkanı Sayın Erdem URAL\nArtova Belediye Başkanı Sayın Ali GÜNER\nPazar Kaymakamı Sayın Halaf DEMİR ile birlikte bir araya geldik.\nŞehrimizin sahip olduğu değerleri daha geniş kitlelere ulaştırmak, kültürel mirasımızı yaşatmak ve hemşehrilerimiz arasındaki birlik ve beraberliği güçlendirmek amacıyla çalışan ve emek veren herkese teşekkür ediyorum.",
+        "source": "Tokat Manda Birliği (Facebook)",
+        "link": "https://www.facebook.com/photo/?fbid=1850736356085616&set=pcb.1850736692752249",
+        "image": "./fb-media/prov-tokat-fb-4.jpg",
+        "date": "2026-11-28",
+        "targetProvince": "tokat",
+        "featured": true
+      },
+      {
+        "id": "prov-tokat-fb-1841382040354381",
+        "title": "Manda, Anadolu’nun Bereketidir!",
+        "summary": "1. Derece Örgüt unvanıyla Tokat'ta damızlık manda yetiştiriciliği, yerli üretim ve üreticiye destek çalışmalarımız tüm hızıyla sürüyor.",
+        "fullText": "Manda, Anadolu’nun bereketidir!\n#Tokat #MandaYetiştiriciliği #Manda #DamızlıkManda #Hayvancılık #TarımVeHayvancılık #TokatTarım #YerliÜretim #ÜreticiyeDestek #BirlikteGüçlüyüz #BirlikVeBeraberlik #AnadoluBereketi #TürkiyeGeneli #1DereceÖrgüt #HayırlıOlsun #MuzafferKeser",
+        "source": "Tokat Manda Birliği (Facebook)",
+        "link": "https://www.facebook.com/photo/?fbid=1841382040354381&set=a.134384831054119",
+        "image": "./fb-media/prov-tokat-fb-5.jpg",
+        "date": "2026-11-22",
+        "targetProvince": "tokat",
         "featured": true
       }
     ]
