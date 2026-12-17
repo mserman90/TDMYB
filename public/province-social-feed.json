@@ -1,6 +1,20 @@
 {
-  "updatedAt": "2026-12-17T10:01:13.577Z",
+  "updatedAt": "2026-12-17T10:05:00.000Z",
   "provinces": {
+    "sivas": [
+      {
+        "id": "prov-sivas-fb-1548526813741632",
+        "title": "2026 PYK Toplantısı Sivas İl Tarım ve Orman Müdürlüğünde Gerçekleşti",
+        "summary": "Halk Elinde Anadolu Mandası Islahı Ülkesel Projesi 2026 yılı Proje Yürütme Kurulu (PYK) toplantısı Sivas İl Tarım ve Orman Müdürlüğünde gerçekleştirildi.",
+        "fullText": "2026 PYK toplantısı Sivas il Tarım ve Orman Müdürlüğünde gerçekleşti.",
+        "source": "Sivas Manda Birliği (Facebook)",
+        "link": "https://www.facebook.com/photo/?fbid=1548526813741632&set=pcb.1548529320408048",
+        "image": "./fb-media/prov-sivas-fb-1.jpg",
+        "date": "2026-11-15",
+        "targetProvince": "sivas",
+        "featured": true
+      }
+    ],
     "tokat": [
       {
         "id": "prov-tokat-fb-1906391683853416",
@@ -60,20 +74,6 @@
         "image": "./fb-media/prov-tokat-fb-5.jpg",
         "date": "2026-11-22",
         "targetProvince": "tokat",
-        "featured": true
-      }
-    ],
-    "sivas": [
-      {
-        "id": "prov-sivas-fb-821ba658ac10",
-        "title": "Sivas Ili Damizlik Manda Yetiştiricileri Birliği",
-        "summary": "Sivas Ili Damizlik Manda Yetiştiricileri Birliği\n30 Ekim, gönderiyi gör\n30 Ekim 2026 Cuma, 11:02\n30 Ekim\n \n·\n0:00 / 0:15\nSivas Ili Damizlik Manda Yetiştiricileri Birliği, TC Sonat Cetin ile birlikte.\n30 Ekim 2026 Cuma, 10:27\n30 Ekim\n \n·\nTüm ifadeler:\n1\nBeğen\nY",
-        "fullText": "Sivas Ili Damizlik Manda Yetiştiricileri Birliği\n30 Ekim, gönderiyi gör\n30 Ekim 2026 Cuma, 11:02\n30 Ekim\n \n·\n0:00 / 0:15\nSivas Ili Damizlik Manda Yetiştiricileri Birliği, TC Sonat Cetin ile birlikte.\n30 Ekim 2026 Cuma, 10:27\n30 Ekim\n \n·\nTüm ifadeler:\n1\nBeğen\nYorum Yap",
-        "source": "SİVAS Birliği (Facebook)",
-        "link": "https://www.facebook.com/SivasIliDamizlikMandaYetistiricileriBirligi/posts/pfbid0DCv5AiTVhtgRctZ1QtExfDwUKQic8oXQHFoAvnKdATKWkBVskZSAC2ZakFuoYpxSl",
-        "image": "./fb-media/prov-sivas-fb-f5f3f7d13e0e.jpg",
-        "date": "2026-12-17",
-        "targetProvince": "sivas",
         "featured": true
       }
     ]
