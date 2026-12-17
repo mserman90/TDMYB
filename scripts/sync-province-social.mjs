@@ -136,14 +136,82 @@ async function scrapeFacebookPage(context, slug, fbUrl) {
       // ignore
     }
 
-    for (let s = 0; s < 3; s++) {
-      await page.evaluate(() => window.scrollBy(0, 900));
-      await page.waitForTimeout(1500);
+    for (let s = 0; s < 4; s++) {
+      await page.evaluate(() => window.scrollBy(0, 1200));
+      await page.waitForTimeout(1400);
+      try {
+        const closeBtn = page.locator('[role="dialog"] [aria-label="Close"], [role="dialog"] [aria-label="Kapat"]').first();
+        if (await closeBtn.isVisible({ timeout: 500 })) await closeBtn.click();
+      } catch {
+        // ignore
+      }
     }
 
+    await page.evaluate(() => {
+      const btns = Array.from(document.querySelectorAll('div[role="button"]')).filter((b) =>
+        /(Daha fazlası|Daha fazlasını gör|See more)/i.test((b.innerText || '').trim())
+      );
+      for (const b of btns.slice(0, 8)) {
+        try {
+          b.click();
+        } catch {}
+      }
+    });
+    await page.waitForTimeout(1000);
+
     const rawPosts = await page.evaluate(() => {
-      const articles = Array.from(document.querySelectorAll('[aria-posinset], [role="article"]'))
-        .filter((art) => !art.parentElement?.closest('[role="article"]'));
+      const msgNodes = Array.from(
+        document.querySelectorAll('[data-ad-preview="message"], [data-ad-comet-preview="message"]')
+      );
+      const out = [];
+      const seen = new Set();
+
+      for (const msg of msgNodes) {
+        const text = (msg.innerText || '').replace(/\s*Daha azını gör\s*$/i, '').trim();
+        if (!text || text.length < 25) continue;
+        const key = text.slice(0, 80).toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+
+        let container = msg.closest('[aria-posinset]') || msg.closest('[role="article"]');
+        if (!container) {
+          let p = msg.parentElement;
+          for (let d = 0; d < 10 && p; d++) {
+            if (p.querySelectorAll('img').length >= 2) {
+              container = p;
+              break;
+            }
+            p = p.parentElement;
+          }
+        }
+
+        let image = '';
+        let link = '';
+        if (container) {
+          const imgs = Array.from(container.querySelectorAll('img'))
+            .map((img) => ({
+              src: img.src || '',
+              w: img.naturalWidth || img.width || 0,
+              h: img.naturalHeight || img.height || 0,
+            }))
+            .filter((i) => i.src.startsWith('https://scontent') && (i.w >= 200 || i.w === 0));
+          image = imgs[0]?.src || '';
+          const linkEl = container.querySelector(
+            'a[href*="/posts/"], a[href*="permalink.php"], a[href*="/photo"], a[href*="/videos/"], a[href*="story_fbid"]'
+          );
+          link = linkEl ? linkEl.href : '';
+        }
+
+        out.push({ text, image, link });
+        if (out.length >= 5) break;
+      }
+
+      if (out.length > 0) return out;
+
+      // Fallback to article/posinset extraction if message selector yielded nothing
+      const articles = Array.from(document.querySelectorAll('[aria-posinset], [role="article"]')).filter(
+        (art) => !art.parentElement?.closest('[role="article"]')
+      );
       return articles.slice(0, 5).map((art) => {
         const text = (art.innerText || '').trim();
         const imgs = Array.from(art.querySelectorAll('img'))
@@ -153,7 +221,9 @@ async function scrapeFacebookPage(context, slug, fbUrl) {
             h: img.naturalHeight || img.height || 0,
           }))
           .filter((i) => i.src.startsWith('http') && !i.src.includes('emoji') && (i.w >= 120 || i.w === 0));
-        const linkEl = art.querySelector('a[href*="/posts/"], a[href*="permalink.php"], a[href*="/photos/"], a[href*="/videos/"]');
+        const linkEl = art.querySelector(
+          'a[href*="/posts/"], a[href*="permalink.php"], a[href*="/photo"], a[href*="/videos/"]'
+        );
         return {
           text,
           image: imgs[0]?.src || '',
