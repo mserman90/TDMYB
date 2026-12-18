@@ -16,6 +16,7 @@ import {
   Globe,
   GraduationCap,
   HelpCircle,
+  Home,
   Instagram,
   Lock,
   Mail,
@@ -85,6 +86,28 @@ interface ProvinceUnionPageProps {
   onSelectUnionSlug: (slug: string) => void;
   onOpenAdmin: () => void;
   showOwnerControls: boolean;
+}
+
+function renderProvinceMenuIcon(id: string, size: number) {
+  const cls = size >= 20 ? 'mb-1 text-emerald-600' : 'text-emerald-600 shrink-0';
+  switch (id) {
+    case 'union-home':
+      return <Home size={size} className={cls} />;
+    case 'union-corporate':
+      return <Building2 size={size} className={cls} />;
+    case 'union-stats':
+      return <BarChart3 size={size} className={cls} />;
+    case 'union-news':
+      return <Newspaper size={size} className={cls} />;
+    case 'calculator':
+      return <Calculator size={size} className={cls} />;
+    case 'union-legislation':
+      return <Scale size={size} className={cls} />;
+    case 'union-contact':
+      return <Phone size={size} className={cls} />;
+    default:
+      return <FileText size={size} className={cls} />;
+  }
 }
 
 function extractYear(dateStr: string): string {
@@ -393,9 +416,10 @@ export function ProvinceUnionPage({
                 key={lnk.id}
                 type="button"
                 onClick={() => scrollToSection(lnk.id)}
-                className="text-xs font-semibold text-gray-700 hover:text-emerald-700 transition-colors cursor-pointer"
+                className="flex flex-col items-center text-[11px] font-semibold text-gray-700 hover:text-emerald-700 transition-colors cursor-pointer"
               >
-                {lnk.label}
+                {renderProvinceMenuIcon(lnk.id, 20)}
+                <span>{lnk.label}</span>
               </button>
             ))}
           </div>
@@ -463,9 +487,10 @@ export function ProvinceUnionPage({
                   key={lnk.id}
                   type="button"
                   onClick={() => scrollToSection(lnk.id)}
-                  className="text-left text-gray-800 font-medium min-h-11 px-3 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-700 transition-colors cursor-pointer"
+                  className="flex items-center gap-3 text-left text-gray-800 font-medium min-h-11 px-3 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-700 transition-colors cursor-pointer"
                 >
-                  {lnk.label}
+                  {renderProvinceMenuIcon(lnk.id, 18)}
+                  <span>{lnk.label}</span>
                 </button>
               ))}
             </div>
