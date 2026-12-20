@@ -282,11 +282,13 @@ function doPost(e) {
 
     if (action === 'saveSiteContent') {
       saveScopedSiteContentJson_(ss, adminRecord, payload.contentOverrides || {}, user.email);
+      appendAuditLog_(ss, user.email, adminRecord.role, 'saveContent', 'Merkez Sayfa İçerikleri', 'Merkez içerik alanları güncellendi');
       return jsonResponse_({ ok: true, message: 'Yetkili olduğunuz site içerikleri kaydedildi.' });
     }
 
     if (action === 'saveProvinceProfile') {
       var provResult = saveProvinceProfile_(ss, adminRecord, payload, user.email);
+      appendAuditLog_(ss, user.email, adminRecord.role, 'saveProvinceProfile', payload.city || payload.provinceSlug || 'İl', 'İl sayfası profili güncellendi');
       return jsonResponse_({
         ok: true,
         message: (payload.city || payload.provinceSlug) + ' il birliği sayfası güncellendi.',
@@ -296,12 +298,35 @@ function doPost(e) {
     }
 
     if (action === 'upsertNews') {
-      var savedItem = upsertNewsRow_(ss, payload.item || {}, user.email, adminRecord);
+      var incomingItem = payload.item || {};
+      var requiresApproval = adminRecord.role !== 'admin' && adminRecord.permissions.scope !== 'central';
+      if (requiresApproval && incomingItem.status === 'published') {
+        incomingItem.status = 'pending_approval';
+      }
+      var savedItem = upsertNewsRow_(ss, incomingItem, user.email, adminRecord);
+      appendAuditLog_(ss, user.email, adminRecord.role, 'saveNews', savedItem.targetProvince || 'Merkez', '"' + savedItem.title + '" (' + savedItem.status + ')');
       return jsonResponse_({ ok: true, item: savedItem });
+    }
+
+    if (action === 'reviewNews') {
+      if (adminRecord.role !== 'admin') {
+        return jsonResponse_({ ok: false, error: 'Haber onaylama/reddetme yetkisi yalnızca Merkez Birliği yöneticisine aittir.' });
+      }
+      var reviewed = reviewNewsRow_(ss, payload.id, payload.status || 'published', user.email);
+      appendAuditLog_(ss, user.email, adminRecord.role, 'reviewNews', reviewed.targetProvince || 'Merkez', '"' + reviewed.title + '" -> ' + reviewed.status);
+      return jsonResponse_({ ok: true, id: reviewed.id, status: reviewed.status });
+    }
+
+    if (action === 'getAuditLogs') {
+      if (adminRecord.role !== 'admin') {
+        return jsonResponse_({ ok: false, error: 'Denetim günlüğünü yalnızca tam yönetici (admin) görüntüleyebilir.' });
+      }
+      return jsonResponse_({ ok: true, logs: getAuditLogs_(ss) });
     }
 
     if (action === 'deleteNews') {
       deleteNewsRow_(ss, payload.id, adminRecord);
+      appendAuditLog_(ss, user.email, adminRecord.role, 'deleteNews', 'Haberler', 'Haber silindi (ID: ' + payload.id + ')');
       return jsonResponse_({ ok: true });
     }
 
@@ -310,6 +335,7 @@ function doPost(e) {
         return jsonResponse_({ ok: false, error: 'Genel üye birlikler listesini değiştirme yetkiniz bulunmuyor.' });
       }
       saveMembersRows_(ss, payload.members || []);
+      appendAuditLog_(ss, user.email, adminRecord.role, 'saveMembers', 'Üye İl Birlikleri', (payload.members || []).length + ' üye birliği güncellendi');
       return jsonResponse_({ ok: true, message: 'Üye birlikler listesi güncellendi.' });
     }
 
@@ -318,6 +344,7 @@ function doPost(e) {
         return jsonResponse_({ ok: false, error: 'Yetkili listesini yalnızca tam yönetici (admin) değiştirebilir.' });
       }
       saveAdminsRows_(ss, payload.admins || [], user.email);
+      appendAuditLog_(ss, user.email, adminRecord.role, 'saveAdminUsers', 'Yetkili & İzin Yönetimi', (payload.admins || []).length + ' yetkili izinleri güncellendi');
       return jsonResponse_({ ok: true, message: 'Yetkili kullanıcı listesi ve izin seviyeleri güncellendi.' });
     }
 
@@ -1412,4 +1439,71 @@ function seedTokatUnionData() {
     upsertNewsRow_(ss, tokatNews[t], adminEmail, adminRec);
   }
   Logger.log('Tokat DMYB verileri Google Sheets veritabanına işlendi.');
+}
+
+function ensureAuditSheet_(ss) {
+  var sheet = ss.getSheetByName('Denetim_Gunlugu');
+  if (!sheet) {
+    sheet = ss.insertSheet('Denetim_Gunlugu');
+    sheet.appendRow(['ID', 'Tarih_Saat', 'Kullanici_Email', 'Rol', 'Islem', 'Hedef_Alan', 'Ozet']);
+  }
+  return sheet;
+}
+
+function appendAuditLog_(ss, email, role, action, target, summary) {
+  try {
+    var sheet = ensureAuditSheet_(ss);
+    var id = 'log-' + new Date().getTime() + '-' + Math.floor(Math.random() * 10000);
+    sheet.appendRow([
+      id,
+      new Date().toISOString(),
+      String(email || ''),
+      String(role || ''),
+      String(action || ''),
+      String(target || ''),
+      String(summary || ''),
+    ]);
+  } catch (err) {
+    Logger.log('Denetim günlüğü yazma hatası: ' + err);
+  }
+}
+
+function getAuditLogs_(ss) {
+  var sheet = ensureAuditSheet_(ss);
+  var values = sheet.getDataRange().getValues();
+  if (values.length <= 1) return [];
+  var logs = [];
+  for (var i = values.length - 1; i >= 1 && logs.length < 200; i--) {
+    var row = values[i];
+    if (!row[1]) continue;
+    logs.push({
+      id: String(row[0] || 'log-' + i),
+      timestamp: row[1] instanceof Date ? row[1].toISOString() : String(row[1]),
+      actorEmail: String(row[2] || ''),
+      actorRole: String(row[3] || ''),
+      action: String(row[4] || ''),
+      target: String(row[5] || ''),
+      summary: String(row[6] || ''),
+    });
+  }
+  return logs;
+}
+
+function reviewNewsRow_(ss, id, nextStatus, reviewerEmail) {
+  var sheet = ss.getSheetByName('Haberler');
+  if (!sheet) throw new Error('Haberler sekmesi bulunamadı.');
+  var values = sheet.getDataRange().getValues();
+  for (var i = 1; i < values.length; i++) {
+    if (String(values[i][0]) === String(id)) {
+      sheet.getRange(i + 1, 10).setValue(String(nextStatus));
+      return {
+        id: String(values[i][0]),
+        title: String(values[i][1] || ''),
+        status: String(nextStatus),
+        targetProvince: String(values[i][12] || ''),
+        reviewedBy: reviewerEmail,
+      };
+    }
+  }
+  throw new Error('İlgili haber kaydı bulunamadı.');
 }

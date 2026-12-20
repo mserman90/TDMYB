@@ -8,6 +8,8 @@ import {
 
 export type { ProvincePageOverride, UserPermissions };
 
+export type NewsWorkflowStatus = 'published' | 'draft' | 'pending_approval' | 'rejected';
+
 export interface CmsNewsItem {
   id: string;
   title: string;
@@ -18,10 +20,23 @@ export interface CmsNewsItem {
   videoUrl: string;
   externalLink: string;
   featured: boolean;
-  status: 'published' | 'draft';
+  status: NewsWorkflowStatus;
   publishedAt: string;
   authorEmail?: string;
   targetProvince?: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  reviewNote?: string;
+}
+
+export interface CmsAuditLogEntry {
+  id: string;
+  timestamp: string;
+  actorEmail: string;
+  actorRole: string;
+  action: string;
+  target: string;
+  summary: string;
 }
 
 export interface CmsAdminUser {
@@ -346,4 +361,65 @@ export async function uploadMediaToGoogleDrive(idToken: string, file: File) {
     mimeType: file.type,
     base64Data,
   });
+}
+
+const LOCAL_AUDIT_KEY = 'tdmymb_cms_audit_log_v1';
+
+export function appendLocalAuditLog(entry: Omit<CmsAuditLogEntry, 'id' | 'timestamp'>) {
+  try {
+    const existing = getLocalAuditLogs();
+    const next: CmsAuditLogEntry = {
+      id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      timestamp: new Date().toISOString(),
+      ...entry,
+    };
+    localStorage.setItem(LOCAL_AUDIT_KEY, JSON.stringify([next, ...existing].slice(0, 150)));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function getLocalAuditLogs(): CmsAuditLogEntry[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_AUDIT_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function reviewCmsNews(
+  idToken: string,
+  payload: { id: string; status: 'published' | 'rejected' | 'draft'; reviewNote?: string }
+) {
+  return callAppsScriptPost<{ ok: boolean; id: string; status: NewsWorkflowStatus }>({
+    action: 'reviewNews',
+    idToken,
+    ...payload,
+  });
+}
+
+export async function fetchCmsAuditLogs(idToken: string): Promise<CmsAuditLogEntry[]> {
+  try {
+    const res = await callAppsScriptPost<{ ok: boolean; logs?: CmsAuditLogEntry[] }>({
+      action: 'getAuditLogs',
+      idToken,
+    });
+    const remote = Array.isArray(res?.logs) ? res.logs : [];
+    const local = getLocalAuditLogs();
+    const seen = new Set<string>();
+    return [...remote, ...local]
+      .filter((item) => {
+        const key = `${item.timestamp.slice(0, 16)}|${item.actorEmail}|${item.action}|${item.target}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+      .slice(0, 200);
+  } catch {
+    return getLocalAuditLogs();
+  }
 }

@@ -24,17 +24,21 @@ import {
   Check,
   MapPin,
   Lock,
+  History,
+  XCircle,
 } from 'lucide-react';
 import {
   CmsAdminUser,
   CmsAuthSession,
   CmsNewsItem,
   CmsOverrides,
+  appendLocalAuditLog,
   deleteCmsNews,
   fetchAdminDashboardData,
   getStoredSession,
   loadGoogleIdentityScript,
   normalizeDriveImageUrl,
+  reviewCmsNews,
   saveCmsAdmins,
   saveCmsMembers,
   saveCmsSiteContent,
@@ -53,13 +57,14 @@ import { content as defaultContent, Lang, MemberUnion } from '../data';
 import { MediaEmbed } from './MediaEmbed';
 import { AdminProvinceTab } from './AdminProvinceTab';
 import { AdminPermissionsTab } from './AdminPermissionsTab';
+import { AdminAuditTab } from './AdminAuditTab';
 import {
   canAccessProvinceNews,
   getEffectivePermissions,
 } from '../utils/permissions';
 import { cityToSlug } from '../utils/unionSlug';
 
-type AdminTab = 'news' | 'province' | 'content' | 'members' | 'admins' | 'setup';
+type AdminTab = 'news' | 'province' | 'content' | 'members' | 'admins' | 'audit' | 'setup';
 
 interface AdminPortalProps {
   onClosePortal: () => void;
@@ -310,8 +315,15 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
 
     setBusyAction(true);
     try {
+      const requiresCentralApproval = !isAdmin && perms.scope !== 'central';
+      const effectiveStatus =
+        requiresCentralApproval && newsForm.status === 'published'
+          ? 'pending_approval'
+          : newsForm.status;
+
       const payload: Partial<CmsNewsItem> = {
         ...newsForm,
+        status: effectiveStatus,
         id: editingNewsId || undefined,
         imageUrl: normalizeDriveImageUrl(newsForm.imageUrl),
       };
@@ -325,12 +337,69 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
         }
         return [res.item, ...prev];
       });
+      appendLocalAuditLog({
+        actorEmail: session.email,
+        actorRole: session.role,
+        action: 'saveNews',
+        target: res.item.targetProvince || 'Merkez',
+        summary: `"${res.item.title}" (${res.item.status})`,
+      });
       setEditingNewsId(null);
       setNewsForm(EMPTY_NEWS);
       await refreshPublicCms();
-      showToast('ok', 'Haber / duyuru Google Sheets veritabanına kaydedildi ve yayına alındı.');
+      showToast(
+        'ok',
+        effectiveStatus === 'pending_approval'
+          ? 'Haberiniz Merkez Birliği onayına gönderildi. Onaylandığında canlı sitede yayınlanacaktır.'
+          : 'Haber / duyuru Google Sheets veritabanına kaydedildi ve yayına alındı.'
+      );
     } catch (err: any) {
       showToast('err', err?.message || 'Haber kaydedilemedi.');
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
+  const handleReviewNews = async (
+    item: CmsNewsItem,
+    nextStatus: 'published' | 'rejected' | 'draft'
+  ) => {
+    if (!session || !isAdmin) return;
+    setBusyAction(true);
+    try {
+      try {
+        await reviewCmsNews(session.idToken, { id: item.id, status: nextStatus });
+      } catch {
+        await upsertCmsNews(session.idToken, { ...item, status: nextStatus });
+      }
+      setNewsList((prev) =>
+        prev.map((n) =>
+          n.id === item.id
+            ? {
+                ...n,
+                status: nextStatus,
+                reviewedBy: session.email,
+                reviewedAt: new Date().toISOString(),
+              }
+            : n
+        )
+      );
+      appendLocalAuditLog({
+        actorEmail: session.email,
+        actorRole: session.role,
+        action: 'reviewNews',
+        target: item.targetProvince || 'Merkez',
+        summary: `"${item.title}" -> ${nextStatus === 'published' ? 'Onaylandı ve Yayınlandı' : nextStatus === 'rejected' ? 'Reddedildi' : 'Taslağa Alındı'}`,
+      });
+      await refreshPublicCms();
+      showToast(
+        'ok',
+        nextStatus === 'published'
+          ? 'Haber onaylandı ve canlı sitede yayınlandı.'
+          : 'Haber durumu güncellendi.'
+      );
+    } catch (err: any) {
+      showToast('err', err?.message || 'Onay işlemi başarısız.');
     } finally {
       setBusyAction(false);
     }
@@ -343,6 +412,13 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
     try {
       await deleteCmsNews(session.idToken, id);
       setNewsList((prev) => prev.filter((n) => n.id !== id));
+      appendLocalAuditLog({
+        actorEmail: session.email,
+        actorRole: session.role,
+        action: 'deleteNews',
+        target: 'Haberler',
+        summary: `Haber silindi (ID: ${id})`,
+      });
       await refreshPublicCms();
       showToast('ok', 'Kayıt silindi.');
     } catch (err: any) {
@@ -357,6 +433,13 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
     setBusyAction(true);
     try {
       await saveCmsSiteContent(session.idToken, draftOverrides);
+      appendLocalAuditLog({
+        actorEmail: session.email,
+        actorRole: session.role,
+        action: 'saveContent',
+        target: 'Merkez Sayfa İçerikleri',
+        summary: `Merkez içerik alanları güncellendi (${editLang.toUpperCase()})`,
+      });
       applyLocalPreviewOverrides(draftOverrides);
       await refreshPublicCms();
       showToast('ok', 'Tüm site içerik alanları kaydedildi ve canlı sitede güncellendi!');
@@ -372,6 +455,13 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
     setBusyAction(true);
     try {
       await saveCmsMembers(session.idToken, membersDraft);
+      appendLocalAuditLog({
+        actorEmail: session.email,
+        actorRole: session.role,
+        action: 'saveMembers',
+        target: 'Üye İl Birlikleri',
+        summary: `${membersDraft.length} üye il birliği kaydı güncellendi`,
+      });
       applyLocalPreviewOverrides(draftOverrides, undefined, membersDraft);
       await refreshPublicCms();
       showToast('ok', 'Üye il birlikleri Google E-Tablosu güncellendi.');
@@ -387,6 +477,13 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
     setBusyAction(true);
     try {
       await saveCmsAdmins(session.idToken, adminsDraft);
+      appendLocalAuditLog({
+        actorEmail: session.email,
+        actorRole: session.role,
+        action: 'saveAdminUsers',
+        target: 'Yetkili & İzin Yönetimi',
+        summary: `${adminsDraft.length} yetkili kullanıcı izinleri güncellendi`,
+      });
       showToast('ok', 'Yetkili Google kullanıcıları listesi güncellendi.');
     } catch (err: any) {
       showToast('err', err?.message || 'Yetkili listesi güncellenemedi.');
@@ -432,6 +529,7 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
       { id: 'content' as const, label: 'Merkez Sayfa İçerikleri', icon: LayoutTemplate, allowed: isAdmin || perms.pages.centralHome },
       { id: 'members' as const, label: 'Üye İl Birlikleri', icon: Users, allowed: isAdmin || (perms.scope === 'central' && perms.pages.membersDirectory) },
       { id: 'admins' as const, label: 'Yetkili & İzin Yönetimi', icon: Shield, allowed: isAdmin },
+      { id: 'audit' as const, label: 'Denetim Günlüğü', icon: History, allowed: isAdmin },
       { id: 'setup' as const, label: 'Bağlantı & Dışa Aktar', icon: Settings, allowed: true },
     ]
   ).filter((t) => t.allowed);
@@ -1058,10 +1156,20 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
                               className={`text-[10px] font-bold px-2 py-0.5 rounded ${
                                 item.status === 'published'
                                   ? 'bg-blue-100 text-blue-800'
-                                  : 'bg-amber-100 text-amber-800'
+                                  : item.status === 'pending_approval'
+                                    ? 'bg-orange-100 text-orange-800'
+                                    : item.status === 'rejected'
+                                      ? 'bg-red-100 text-red-800'
+                                      : 'bg-amber-100 text-amber-800'
                               }`}
                             >
-                              {item.status === 'published' ? 'Yayında' : 'Taslak'}
+                              {item.status === 'published'
+                                ? 'Yayında'
+                                : item.status === 'pending_approval'
+                                  ? 'Onay Bekliyor'
+                                  : item.status === 'rejected'
+                                    ? 'Reddedildi'
+                                    : 'Taslak'}
                             </span>
                             {item.videoUrl && (
                               <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-red-100 text-red-700 inline-flex items-center gap-1">
@@ -1073,7 +1181,27 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
                           <p className="text-xs text-gray-500 line-clamp-2 mt-0.5">
                             {item.summary || item.content}
                           </p>
-                          <div className="flex gap-3 mt-2.5">
+                          <div className="flex flex-wrap gap-3 mt-2.5">
+                            {isAdmin && item.status !== 'published' && (
+                              <button
+                                type="button"
+                                disabled={busyAction}
+                                onClick={() => handleReviewNews(item, 'published')}
+                                className="text-xs font-bold text-emerald-700 hover:text-emerald-900 inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <CheckCircle2 size={13} /> Onayla & Yayınla
+                              </button>
+                            )}
+                            {isAdmin && item.status === 'pending_approval' && (
+                              <button
+                                type="button"
+                                disabled={busyAction}
+                                onClick={() => handleReviewNews(item, 'rejected')}
+                                className="text-xs font-bold text-red-600 hover:text-red-800 inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <XCircle size={13} /> Reddet
+                              </button>
+                            )}
                             {(isAdmin || perms.fields.newsPublish) && (
                               <button
                                 type="button"
@@ -1786,6 +1914,10 @@ export function AdminPortal({ onClosePortal }: AdminPortalProps) {
           )}
 
           {/* TAB 4: AUTHORIZED GOOGLE USERS & PERMISSIONS */}
+          {activeTab === 'audit' && isAdmin && session && (
+            <AdminAuditTab idToken={session.idToken} />
+          )}
+
           {activeTab === 'admins' && isAdmin && (
             <AdminPermissionsTab
               isAdmin={Boolean(isAdmin)}
