@@ -1,7 +1,19 @@
 {
-  "updatedAt": "2026-12-21T09:42:16.473Z",
+  "updatedAt": "2026-12-21T09:56:22.797Z",
   "provinces": {
     "sivas": [
+      {
+        "id": "prov-sivas-fb-d81c34da7a61",
+        "title": "Sivas Ili Damizlik Manda Yetiştiricileri Birliği",
+        "summary": "Sivas Ili Damizlik Manda Yetiştiricileri Birliği\n30 Ekim, gönderiyi gör\n30 Ekim 2026 Cuma, 11:02\n30 Ekim\n \n·\n0:00 / 0:15\nSivas Ili Damizlik Manda Yetiştiricileri Birliği\n30 Ekim 2026 Cuma, 10:27\n30 Ekim\n \n·\nTüm ifadeler:\n1\nBeğen\nYorum Yap",
+        "fullText": "Sivas Ili Damizlik Manda Yetiştiricileri Birliği\n30 Ekim, gönderiyi gör\n30 Ekim 2026 Cuma, 11:02\n30 Ekim\n \n·\n0:00 / 0:15\nSivas Ili Damizlik Manda Yetiştiricileri Birliği\n30 Ekim 2026 Cuma, 10:27\n30 Ekim\n \n·\nTüm ifadeler:\n1\nBeğen\nYorum Yap",
+        "source": "SİVAS Birliği (Facebook)",
+        "link": "https://www.facebook.com/SivasIliDamizlikMandaYetistiricileriBirligi/posts/pfbid0DLZb95VDtUKyN9q27oBgWwnZn3mrRtNx2QossWfhEyAfNBZv9TVjJbdNuVbSh3url",
+        "image": "./fb-media/prov-sivas-fb-f3f2e1338309.jpg",
+        "date": "2026-12-21",
+        "targetProvince": "sivas",
+        "featured": true
+      },
       {
         "id": "prov-sivas-ig-76eba5243894",
         "title": "Photo by Sivasmanda BUFFALO on October 01, 2026.",
@@ -46,18 +58,6 @@
         "source": "SİVAS Birliği (Instagram)",
         "link": "https://www.instagram.com/sivasmanda/p/DYVBX4GIXC8/",
         "image": "./fb-media/prov-sivas-ig-676cefe54ec2.jpg",
-        "date": "2026-12-21",
-        "targetProvince": "sivas",
-        "featured": true
-      },
-      {
-        "id": "prov-sivas-ig-d40cfe4534c6",
-        "title": "Photo by Sivasmanda BUFFALO on January 01, 2026.",
-        "summary": "Photo by Sivasmanda BUFFALO on January 01, 2026.",
-        "fullText": "Photo by Sivasmanda BUFFALO on January 01, 2026.",
-        "source": "SİVAS Birliği (Instagram)",
-        "link": "https://www.instagram.com/sivasmanda/p/DS-sTukjXom/",
-        "image": "./fb-media/prov-sivas-ig-0ebbceb51d63.jpg",
         "date": "2026-12-21",
         "targetProvince": "sivas",
         "featured": true
@@ -122,6 +122,56 @@
         "image": "./fb-media/prov-tokat-fb-5.jpg",
         "date": "2026-11-22",
         "targetProvince": "tokat",
+        "featured": true
+      }
+    ],
+    "diyarbakir": [
+      {
+        "id": "prov-diyarbakir-wp-483",
+        "title": "2026 Yılı Halk Elinde Manda Islahı Projesi Veri Girişleri ve İşletme Ziyaretleri Hakkında",
+        "summary": "Değerli Yetiştiricilerimiz, Diyarbakır İli Damızlık Manda Yetiştiricileri Birliği ve Tarım ve Orman Bakanlığı iş birliğiyle yürütülmekte olan “Halk Elinde Manda Islahı Projesi” kapsamında, 2026 yılı saha çalışma takvimi belirlenmiştir. Proje teknik personelimi",
+        "fullText": "Değerli Yetiştiricilerimiz, \n\n Diyarbakır İli Damızlık Manda Yetiştiricileri Birliği ve Tarım ve Orman Bakanlığı iş birliğiyle yürütülmekte olan “Halk Elinde Manda Islahı Projesi” kapsamında, 2026 yılı saha çalışma takvimi belirlenmiştir.\n\n Proje teknik personelimiz tarafından gerçekleştirilecek işletme ziyaretlerinde aşağıdaki hususlara dikkat edilmesi önem arz etmektedir:\n\n \n Veri Kayıtları: Yeni doğan malakların doğum ağırlıkları, büyüme endeksleri ve anaç mandaların günlük/haftalık süt verim ölçümleri dijital sisteme aktarılacaktır.\n\n Küpe ve Bildirim: Yeni doğan malakların ve işletmeye dahil olan hayvanların kulak küpesi bildirimlerinin yasal süresi içinde birliğimize iletilmesi gerekmektedir.\n\n Destekleme Şartı: Bakanlık tarafından sağlanan ıslah ve anaç manda desteklemelerinden tam yararlanabilmek için işletme kayıtlarının güncel tutulması ve personelin veri toplama sürecine yardımcı olunması zorunlundur.\n\n \n\n Saha ekiplerimizin ziyaret takvimi ve detaylı bilgi için birliğimizin merkez ofisi ile iletişime geçebilir veya bölge temsilcilerinizden bilgi alabilirsiniz.\n\n Tüm üreticilerimize bereketli ve verimli bir sezon dileriz.\n\n Diyarbakır İli Damızlık Manda Yetiştiricileri Birliği Yönetim Kurulu \n\n 🌐 diyarbakirmandabirligi.com.tr",
+        "source": "DİYARBAKİR Birliği (Web Sitesi)",
+        "link": "https://diyarbakirmandabirligi.com.tr/%f0%9f%93%a2-2026-yili-halk-elinde-manda-islahi-projesi-veri-girisleri-ve-isletme-ziyaretleri-hakkinda/",
+        "image": "https://images.unsplash.com/photo-1700164805522-83b6f272a8cb?auto=format&fit=crop&q=80&w=1200",
+        "date": "2026-06-22",
+        "targetProvince": "diyarbakir",
+        "featured": true
+      },
+      {
+        "id": "prov-diyarbakir-wp-474",
+        "title": "Suni Tohumlama ve Genetik İlerleme Projesi",
+        "summary": "Yüksek süt verimine sahip Anadolu Mandası ırkı boğaların spermaları ile suni tohumlama yaygınlaştırılır. Akrabalı yetiştirmenin önüne geçilmesi ve sürü verimliliğinin 25% oranında artırılması.",
+        "fullText": "Yüksek süt verimine sahip Anadolu Mandası ırkı boğaların spermaları ile suni tohumlama yaygınlaştırılır.\n\n Akrabalı yetiştirmenin önüne geçilmesi ve sürü verimliliğinin 25% oranında artırılması.",
+        "source": "DİYARBAKİR Birliği (Web Sitesi)",
+        "link": "https://diyarbakirmandabirligi.com.tr/suni-tohumlama-ve-genetik-ilerleme/",
+        "image": "./fb-media/prov-diyarbakir-wp-8fc4a7404b5b.webp",
+        "date": "2026-06-22",
+        "targetProvince": "diyarbakir",
+        "featured": true
+      },
+      {
+        "id": "prov-diyarbakir-wp-471",
+        "title": "Bilimsel Islah ve Dijital Veri Kayıt Sistemi Projesi",
+        "summary": "Geleneksel gözleme dayalı damızlık seçimi yerine, birliğe bağlı işletmelerde günlük ve haftalık süt ölçümleri yapılır. Malakların doğum ağırlıkları ve büyüme endeksleri dijital veri tabanına kaydedilerek yüksek verimli soy hatları (damızlıklar) belirlenir.",
+        "fullText": "Geleneksel gözleme dayalı damızlık seçimi yerine, birliğe bağlı işletmelerde günlük ve haftalık süt ölçümleri yapılır.\n\n Malakların doğum ağırlıkları ve büyüme endeksleri dijital veri tabanına kaydedilerek yüksek verimli soy hatları (damızlıklar) belirlenir.",
+        "source": "DİYARBAKİR Birliği (Web Sitesi)",
+        "link": "https://diyarbakirmandabirligi.com.tr/bilimsel-islah-ve-dijital-veri-kayit-sistemi-projesi/",
+        "image": "./fb-media/prov-diyarbakir-wp-51d96b105db7.webp",
+        "date": "2026-06-22",
+        "targetProvince": "diyarbakir",
+        "featured": true
+      },
+      {
+        "id": "prov-diyarbakir-wp-430",
+        "title": "2. Diyarbakır Manda Yetiştiriciliği Sempozyumu Gerçekleştirildi",
+        "summary": "Diyarbakır İli Damızlık Manda Yetiştiricileri Birliği, Diyarbakır İl Tarım ve Orman Müdürlüğü, Dicle Üniversitesi Veteriner Fakültesi ve GAPUTAEM iş birliğiyle düzenlenen 2. Diyarbakır Manda Yetiştiriciliği Sempozyumu, 15 Nisan 2026 tarihinde GAP Uluslararası ",
+        "fullText": "Diyarbakır İli Damızlık Manda Yetiştiricileri Birliği, Diyarbakır İl Tarım ve Orman Müdürlüğü, Dicle Üniversitesi Veteriner Fakültesi ve GAPUTAEM iş birliğiyle düzenlenen 2. Diyarbakır Manda Yetiştiriciliği Sempozyumu , 15 Nisan 2026 tarihinde GAP Uluslararası Tarımsal Araştırma ve Eğitim Merkezi Toplantı Salonu’nda (GAPUTAEM) yoğun bir katılımla gerçekleştirildi.\n\n Sempozyum Başkanı ve Birlik Başkanımız Recep BİRTANE, İl Tarım ve Orman Müdürü Adil ALAN ile Dicle Üniversitesi Veteriner Fakültesi Dekanı Prof. Dr. Sadık YAYLA’nın açılış konuşmalarıyla başlayan etkinlikte; mandacılığın dünü, bugünü ve geleceği akademik ve sektörel boyutlarıyla ele alındı.\n\n Sempozyum Programı ve Sunum Konuları: \n\n \n Mandalarda Suni Tohumlamanın Avantajları – Doç. Dr. Mehmet Ferit ÖZMEN\n\n Mandalarda Gebelik ve Doğum Sürecinin Yönetilmesi – Prof. Dr. İbrahim KÜÇÜKLASLAN\n\n Mandalarda Enfeksiyöz Hastalıklar ve Önleyici Tedbirler – Doç. Dr. Akın KOÇHAN\n\n Manda Yetiştiriciliğinde Güncel Desteklemeler – Mustafa Lütfü MENDİ (Hayvan Sağlığı ve Yetiştiriciliği Şube Müdürü)\n\n Halk Elinde Anadolu Mandası Islahı Projesi: Dünü, Bugünü ve Yarını – Dr. Yavuz HAN\n\n \n\n Sektör paydaşlarını, yetiştiricileri ve bilim insanlarını bir araya getiren sempozyum, kapanış ve değerlendirme oturumu ile başarıyla tamamlandı. Emeği geçen tüm düzenleme kurulu üyelerine, akademisyenlerimize ve katılımcılarımıza teşekkür ederiz.",
+        "source": "DİYARBAKİR Birliği (Web Sitesi)",
+        "link": "https://diyarbakirmandabirligi.com.tr/manda-yetistiriciligi-sempozyumu/",
+        "image": "./fb-media/prov-diyarbakir-wp-7fdfeb0b18c7.webp",
+        "date": "2026-06-22",
+        "targetProvince": "diyarbakir",
         "featured": true
       }
     ]
