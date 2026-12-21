@@ -35,3 +35,18 @@ export function downloadTextTemplate(filename: string, body: string): void {
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
+
+export function parsePhoneNumbers(contact?: string): { display: string; href: string }[] {
+  if (!contact || contact.trim() === '' || contact.trim() === '-') return [];
+  return contact
+    .split(/\s*(?:-|\||\/|,|;)\s*/)
+    .map((part) => part.trim())
+    .filter((part) => part.replace(/\D/g, '').length >= 7)
+    .map((display) => {
+      const digits = display.replace(/\D/g, '').replace(/^90(?=\d{10}$)/, '').replace(/^0/, '');
+      return {
+        display,
+        href: `tel:+90${digits}`,
+      };
+    });
+}

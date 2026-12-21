@@ -19,6 +19,10 @@ export const DEFAULT_PROVINCE_PROFILES: Record<string, ProvincePageOverride> = {
     visionText:
       'Diyarbakır ilimizde manda yetiştiriciliğini bilimsel ve modern yöntemlerle geliştirerek, bölgemizi Türkiye’nin manda sütü ve hayvancılık üslerinden biri haline getirmek; üreticilerimizin refah düzeyini sürdürülebilir bir çizgide yükseltmek.',
     instagramUrl: 'https://www.instagram.com/diyarbakirdmyb/',
+    address: 'Şeyh Şamil Mah. 500/1 Sk. Azel Plaza No: 6/3 İçkapı No: 48 Bağlar/Diyarbakır',
+    contact: '0533 035 16 48 - 0535 543 74 90 - 0530 244 95 73',
+    kepAddress: 'diyarbakirili@hs06.kep.tr',
+    websiteUrl: 'diyarbakirmandabirligi.com.tr',
     boardMembers: [
       { name: 'Recep BİRTANE', role: 'Birlik Başkanı' },
       { name: 'Mehmet Şerif AKBURAK', role: 'Başkan Yardımcısı' },
@@ -101,7 +105,7 @@ export const DEFAULT_PROVINCE_PROFILES: Record<string, ProvincePageOverride> = {
       },
       {
         q: 'Diyarbakır DMYB iletişim ve KEP bilgileri nelerdir?',
-        a: 'Adres: Şeyh Şamil Mah. 500/1 Sk. Azel Plaza No:6/3 İçkapı No:48 Bağlar/Diyarbakır. Sabit Hat: (412) 229 00 84 | GSM: 0533 035 16 48 - 0535 543 74 90 - 0530 244 95 73 | KEP: diyarbakirili@hs06.kep.tr',
+        a: 'Adres: Şeyh Şamil Mah. 500/1 Sk. Azel Plaza No: 6/3 İçkapı No: 48 Bağlar/Diyarbakır. Telefon: 0533 035 16 48 - 0535 543 74 90 - 0530 244 95 73 | KEP Adresi: diyarbakirili@hs06.kep.tr',
       },
     ],
     partnerLinks: [

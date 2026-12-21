@@ -1,8 +1,8 @@
 import React, { useState, useMemo, useEffect, memo } from 'react';
-import { Search, User, Phone, MapPin, Globe, Mail, X, ArrowRight } from 'lucide-react';
+import { Search, User, Phone, MapPin, Globe, Mail, ShieldCheck, X, ArrowRight } from 'lucide-react';
 import { CSV_DATA, MemberUnion, parseMembersCsv } from '../data';
 import { useCms } from '../context/CmsContext';
-import { cityToSlug } from '../utils/unionSlug';
+import { cityToSlug, parsePhoneNumbers } from '../utils/unionSlug';
 
 interface MembersProps {
   t: any;
@@ -15,7 +15,7 @@ const MEMBERS_CACHE_KEY = 'tdmymb_members_csv_v2';
 const MEMBERS_CACHE_TTL = 60 * 60 * 1000; // 1 hour
 
 export const Members = memo(({ t, externalCityFilter }: MembersProps) => {
-  const { cmsMembers, isCmsConnected } = useCms();
+  const { cmsMembers, isCmsConnected, overrides } = useCms();
   const [searchTerm, setSearchTerm] = useState('');
   const [showAllMobile, setShowAllMobile] = useState(false);
   const [membersData, setMembersData] = useState<MemberUnion[]>(() => parseMembersCsv(CSV_DATA));
@@ -83,16 +83,30 @@ export const Members = memo(({ t, externalCityFilter }: MembersProps) => {
     };
   }, []);
 
+  const effectiveMembers = useMemo(() => {
+    const provMap = overrides.provinces || {};
+    return membersData.map((m) => {
+      const ov = provMap[cityToSlug(m.city)];
+      if (!ov) return m;
+      return {
+        ...m,
+        address: ov.address || m.address,
+        contact: ov.contact || m.contact,
+        website: ov.websiteUrl || m.website,
+      };
+    });
+  }, [membersData, overrides.provinces]);
+
   const filtered = useMemo(() => {
     const query = searchTerm.trim().toLocaleLowerCase('tr-TR');
-    if (!query) return membersData;
-    return membersData.filter(
+    if (!query) return effectiveMembers;
+    return effectiveMembers.filter(
       (m) =>
         m.city.toLocaleLowerCase('tr-TR').includes(query) ||
         m.president.toLocaleLowerCase('tr-TR').includes(query) ||
         m.address.toLocaleLowerCase('tr-TR').includes(query)
     );
-  }, [membersData, searchTerm]);
+  }, [effectiveMembers, searchTerm]);
 
   return (
     <section id="members" className="py-12 sm:py-16 lg:py-24 bg-white">
@@ -168,17 +182,30 @@ export const Members = memo(({ t, externalCityFilter }: MembersProps) => {
                       {t.members.president_title}
                     </span>
                     <div className="mt-auto pt-4 border-t border-gray-100 text-sm text-gray-600 space-y-2.5 min-w-0">
-                      {m.contact && m.contact !== '-' && (
-                        <div className="flex gap-2 items-center">
-                          <Phone size={14} className="text-gray-400 shrink-0" />
-                          <a
-                            href={`tel:+90${m.contact.replace(/\D/g, '')}`}
-                            className="text-xs hover:text-emerald-700 font-medium py-1 inline-block"
-                          >
-                            {m.contact}
-                          </a>
-                        </div>
-                      )}
+                      {(() => {
+                        const phones = parsePhoneNumbers(m.contact);
+                        if (phones.length === 0) return null;
+                        return (
+                          <div className="flex gap-2 items-start">
+                            <Phone size={14} className="mt-1 text-gray-400 shrink-0" />
+                            <div className="flex flex-wrap gap-x-2 gap-y-0.5">
+                              {phones.map((p, idx) => (
+                                <React.Fragment key={p.href}>
+                                  <a
+                                    href={p.href}
+                                    className="text-xs hover:text-emerald-700 font-medium py-0.5 inline-block"
+                                  >
+                                    {p.display}
+                                  </a>
+                                  {idx < phones.length - 1 && (
+                                    <span className="text-xs text-gray-300 py-0.5">-</span>
+                                  )}
+                                </React.Fragment>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })()}
                       {m.email && (
                         <div className="flex gap-2 items-center min-w-0">
                           <Mail size={14} className="text-gray-400 shrink-0" />
@@ -190,6 +217,21 @@ export const Members = memo(({ t, externalCityFilter }: MembersProps) => {
                           </a>
                         </div>
                       )}
+                      {(() => {
+                        const kep = overrides.provinces?.[cityToSlug(m.city)]?.kepAddress;
+                        if (!kep) return null;
+                        return (
+                          <div className="flex gap-2 items-center min-w-0">
+                            <ShieldCheck size={14} className="text-emerald-600 shrink-0" />
+                            <a
+                              href={`mailto:${kep}`}
+                              className="text-xs text-emerald-700 hover:underline font-medium truncate py-0.5"
+                            >
+                              KEP: {kep}
+                            </a>
+                          </div>
+                        );
+                      })()}
                       {m.address && (
                         <div className="flex gap-2 items-start">
                           <MapPin size={14} className="mt-0.5 text-gray-400 shrink-0" />

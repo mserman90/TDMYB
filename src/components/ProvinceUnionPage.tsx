@@ -46,7 +46,7 @@ import {
   fetchProvinceSocialNews,
   mapCmsNewsToCleanItems,
 } from '../services/newsService';
-import { cityToSlug, downloadTextTemplate } from '../utils/unionSlug';
+import { cityToSlug, downloadTextTemplate, parsePhoneNumbers } from '../utils/unionSlug';
 import { applyPageSeo } from '../utils/seo';
 import { DEFAULT_PROVINCE_NEWS } from '../data/provinceProfiles';
 
@@ -361,6 +361,7 @@ export function ProvinceUnionPage({
   const mapsUrl = member.address
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(member.address)}`
     : '';
+  const phoneNumbers = parsePhoneNumbers(member.contact);
 
   const navLinks = [
     { id: 'union-home', label: isEn ? 'Overview' : 'Genel Bakış' },
@@ -1247,14 +1248,28 @@ export function ProvinceUnionPage({
                 </div>
 
                 <div className="md:col-span-5 flex flex-col gap-3">
-                  {member.contact && member.contact !== '-' && (
+                  {phoneNumbers.length === 1 && (
                     <a
-                      href={`tel:+90${member.contact.replace(/\D/g, '')}`}
+                      href={phoneNumbers[0].href}
                       className="min-h-11 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors"
                     >
                       <Phone size={16} />
-                      {member.contact}
+                      {phoneNumbers[0].display}
                     </a>
+                  )}
+                  {phoneNumbers.length > 1 && (
+                    <div className="flex flex-col gap-2">
+                      {phoneNumbers.map((phone) => (
+                        <a
+                          key={phone.href}
+                          href={phone.href}
+                          className="min-h-10 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors"
+                        >
+                          <Phone size={15} className="shrink-0" />
+                          {phone.display}
+                        </a>
+                      ))}
+                    </div>
                   )}
                   {member.email && (
                     <a
@@ -1263,6 +1278,15 @@ export function ProvinceUnionPage({
                     >
                       <Mail size={16} className="shrink-0" />
                       <span className="truncate">{member.email}</span>
+                    </a>
+                  )}
+                  {provOverride.kepAddress && (
+                    <a
+                      href={`mailto:${provOverride.kepAddress}`}
+                      className="min-h-11 px-4 py-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-emerald-700/60 text-emerald-200 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors truncate"
+                    >
+                      <ShieldCheck size={16} className="text-emerald-400 shrink-0" />
+                      <span className="truncate">KEP: {provOverride.kepAddress}</span>
                     </a>
                   )}
                   {mapsUrl && (

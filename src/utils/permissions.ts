@@ -39,6 +39,10 @@ export interface ProvincePageOverride {
   facebookUrl?: string;
   youtubeUrl?: string;
   instagramUrl?: string;
+  address?: string;
+  contact?: string;
+  kepAddress?: string;
+  websiteUrl?: string;
   boardMembers?: { name: string; role: string }[];
   supervisoryMembers?: { name: string; role: string }[];
   activities?: { title: string; desc: string }[];

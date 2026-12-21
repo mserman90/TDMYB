@@ -219,7 +219,16 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
   );
 
   const effectiveMembers = useMemo<MemberUnion[]>(() => {
-    const base = cmsMembers || parseMembersCsv(CSV_DATA);
+    const base = (cmsMembers || parseMembersCsv(CSV_DATA)).map((m) => {
+      const ov = mergedProvinces[cityToSlug(m.city)] as any;
+      if (!ov) return m;
+      return {
+        ...m,
+        address: ov.address || m.address,
+        contact: ov.contact || ov.phone || m.contact,
+        website: ov.websiteUrl || m.website,
+      };
+    });
     const existingSlugs = new Set(base.map((m) => cityToSlug(m.city)));
     const extra: MemberUnion[] = [];
 
