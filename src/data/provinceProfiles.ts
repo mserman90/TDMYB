@@ -2,6 +2,116 @@ import type { CmsNewsItem } from '../services/cmsService';
 import type { ProvincePageOverride } from '../utils/permissions';
 
 export const DEFAULT_PROVINCE_PROFILES: Record<string, ProvincePageOverride> = {
+  diyarbakir: {
+    logoUrl: 'https://diyarbakirmandabirligi.com.tr/wp-content/uploads/2026/06/logo.webp',
+    heroImageUrl:
+      'https://diyarbakirmandabirligi.com.tr/wp-content/uploads/2026/06/diyarbakir-manda-yetistiriciligi.webp',
+    heroSubtitle:
+      'İlimizde manda yetiştiriciliğini bilimsel yöntemlerle geliştiriyor, Anadolu mandamızı ıslah ediyor ve Diyarbakırlı üreticimizi destekliyoruz.',
+    presidentName: 'Recep BİRTANE',
+    presidentTitle: 'Diyarbakır DMYB Başkanı',
+    presidentPhotoUrl:
+      'https://diyarbakirmandabirligi.com.tr/wp-content/uploads/2026/06/recep-birtane.jpeg',
+    presidentMessage:
+      'Şeffaf, katılımcı ve üretici odaklı yönetim anlayışımızla; üyelerimizin haklarını koruyor, yerel manda ırkımızı bilimsel ıslah yöntemleriyle geleceğe taşıyor ve Diyarbakır’ın bereketli topraklarına değer katıyoruz.',
+    missionText:
+      'Yerel manda popülasyonumuzun genetik kalitesini korumak, verimliliğini artırmak ve kaliteli damızlık ihtiyacını karşılamak; üreticilerimize güncel yetiştiricilik teknikleri, sağlık yönetimi ve modern tesis kurulumları konusunda danışmanlık sunmak; manda sütü ve ürünlerinin katma değerini artırarak sürdürülebilir tarımı desteklemek.',
+    visionText:
+      'Diyarbakır ilimizde manda yetiştiriciliğini bilimsel ve modern yöntemlerle geliştirerek, bölgemizi Türkiye’nin manda sütü ve hayvancılık üslerinden biri haline getirmek; üreticilerimizin refah düzeyini sürdürülebilir bir çizgide yükseltmek.',
+    instagramUrl: 'https://www.instagram.com/diyarbakirdmyb/',
+    boardMembers: [
+      { name: 'Recep BİRTANE', role: 'Birlik Başkanı' },
+      { name: 'Mehmet Şerif AKBURAK', role: 'Başkan Yardımcısı' },
+      { name: 'Zülküf VARLIK', role: 'Muhasip Üye' },
+      { name: 'Ramazan BİTKİN', role: 'Yönetim Kurulu Üyesi' },
+      { name: 'Mehmet Sait TUNCAY', role: 'Yönetim Kurulu Üyesi' },
+    ],
+    supervisoryMembers: [
+      { name: 'Azat EFE', role: 'Denetim Kurulu Üyesi' },
+      { name: 'Yunus ENİYİ', role: 'Denetim Kurulu Üyesi' },
+    ],
+    activities: [
+      {
+        title: 'Damızlık Islahı ve Kayıt Sistemi',
+        desc: 'Soy kütüğü oluşturma, verim kayıtları tutma ve üstün nitelikli damızlık seçimi.',
+      },
+      {
+        title: 'Teknik Danışmanlık ve Eğitim',
+        desc: 'Besleme, sürü yönetimi, ahır hijyeni ve manda sağlığı konularında saha desteği.',
+      },
+      {
+        title: 'Destekleme Süreçlerinin Takibi',
+        desc: 'Devlet destekleri ve sübvansiyonlu kredi başvuru süreçlerinde rehberlik.',
+      },
+      {
+        title: 'Pazar ve Ürün Geliştirme',
+        desc: 'Manda sütü, yoğurdu ve kaymağının markalaşması ve pazar payının artırılması.',
+      },
+      {
+        title: 'İş Birliği ve Projeler',
+        desc: 'Bakanlık, Dicle Üniversitesi, GAPUTAEM ve yerel yönetimlerle kalkınma projeleri.',
+      },
+      {
+        title: 'Manda Irkının Korunması',
+        desc: 'Yerel manda gen kaynağının korunması ve sektörün sürdürülebilirliğinin sağlanması.',
+      },
+    ],
+    projects: [
+      {
+        title: 'Halk Elinde Anadolu Mandası Islahı',
+        partner: 'TARIM VE ORMAN BAKANLIĞI',
+        desc: 'Günlük/haftalık süt verimi ölçümleri, doğum ağırlığı ve büyüme endeksi takibiyle bilimsel ıslah çalışmaları.',
+      },
+      {
+        title: 'Suni Tohumlama ve Genetik İlerleme',
+        partner: 'DİCLE ÜNİV. & GAPUTAEM',
+        desc: 'Yüksek süt verimli Anadolu Mandası boğalarının spermaları ile akrabalı yetiştirmenin önlenmesi ve verim artışı.',
+      },
+      {
+        title: 'Bilimsel Islah ve Dijital Veri Kayıt Sistemi',
+        partner: 'TAGEM & BİRLİK',
+        desc: 'Malak doğum ağırlıkları, büyüme endeksleri ve süt verimlerinin dijital veri tabanına kaydedilmesi.',
+      },
+      {
+        title: 'Düve Manda İstasyonu Projesi',
+        partner: 'BAKANLIK & ZİRAAT BANKASI',
+        desc: '2018 yılında 153 baş kapasiteyle kurulan ve 300’e yakın manda varlığına ulaşan gebe düve yetiştirme istasyonu.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Diyarbakır’ın Türkiye genelindeki manda varlığı sırası nedir?',
+        a: 'Diyarbakır, manda varlığı ve popülasyonu bakımından Türkiye’nin önde gelen illerinden biridir; manda yetiştiriciliği ilimizin önemli bir ekonomik simgesi haline gelmiştir.',
+      },
+      {
+        q: 'Manda ürünlerinin (süt, kaymak, et) özellikleri nelerdir?',
+        a: 'Manda sütü yüksek yağ oranına ve yoğun bir kıvama sahiptir; bu da manda kaymağını ve yoğurdunu benzersiz kılar. Manda eti ise yüksek protein ve kalsiyum değerlerine sahip besleyici bir protein kaynağıdır.',
+      },
+      {
+        q: 'Manda Islah Projesi nedir ve yetiştiricilere ne fayda sağlar?',
+        a: 'Birliğimiz tarafından yürütülen ıslah projesi kapsamında mandaların günlük ve haftalık süt verimleri ile kilo artışları bilimsel olarak kayıt altına alınır; damızlık seçimi verilerle yapılarak süt ve et kalitesi artırılır.',
+      },
+      {
+        q: 'Yetiştiriciler için hangi devlet destekleri ve finansal kolaylıklar mevcuttur?',
+        a: 'Tarım ve Orman Bakanlığı tarafından sağlanan dönemsel desteklerin yanı sıra Ziraat Bankası tarafından manda yetiştiricilerine özel düşük faizli ve sübvansiyonlu krediler sunulmaktadır.',
+      },
+      {
+        q: 'Düve Manda İstasyonu projenizin kapasitesi nedir?',
+        a: '2018 yılında Tarım Bakanlığı desteğiyle 153 baş kapasiteyle kurulan Düve Manda İstasyonumuz, başarılı çalışmalarla kapasitesini artırarak 300’e yakın manda varlığına ulaşmıştır. İstasyonda küçük malaklar alınıp gebe düve haline getirilerek sektöre kazandırılmaktadır.',
+      },
+      {
+        q: 'Diyarbakır DMYB iletişim ve KEP bilgileri nelerdir?',
+        a: 'Adres: Şeyh Şamil Mah. 500/1 Sk. Azel Plaza No:6/3 İçkapı No:48 Bağlar/Diyarbakır. Sabit Hat: (412) 229 00 84 | GSM: 0533 035 16 48 - 0535 543 74 90 - 0530 244 95 73 | KEP: diyarbakirili@hs06.kep.tr',
+      },
+    ],
+    partnerLinks: [
+      { name: 'Diyarbakır DMYB Resmi Sitesi', url: 'https://diyarbakirmandabirligi.com.tr/' },
+      { name: 'Diyarbakır İl Tarım ve Orman Müd.', url: 'https://diyarbakir.tarimorman.gov.tr/' },
+      { name: 'GAPUTAEM', url: 'https://arastirma.tarimorman.gov.tr/gaputaem' },
+      { name: 'Tarım ve Orman Bakanlığı', url: 'https://www.tarimorman.gov.tr/' },
+      { name: 'TAGEM', url: 'https://arastirma.tarimorman.gov.tr/tagem' },
+    ],
+  },
   sivas: {
     logoUrl:
       'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjHgbemdi5j0oNDHb3NizFbIPGDPtHTeqNF85MsGVeZzwaih7-WQ_nUCFoMm_0-D3O3y3ekGu5akBLk2MTec355MljT9WwOKgqIZTKu-1i-Z4JCvATJpe1g6UpX9AWeB6Vy3gA-6gzGyKjbnh-kcG_8QTfX1VmUUzErzs1i3bkawC8dL5bYFn7KhQDc3rc/s320/sonlogo.png',
@@ -176,6 +286,76 @@ export const DEFAULT_PROVINCE_PROFILES: Record<string, ProvincePageOverride> = {
 };
 
 export const DEFAULT_PROVINCE_NEWS: CmsNewsItem[] = [
+  {
+    id: 'diyarbakir-news-1',
+    title: '2. Diyarbakır Manda Yetiştiriciliği Sempozyumu Gerçekleştirildi',
+    summary:
+      'Diyarbakır İli Damızlık Manda Yetiştiricileri Birliği, Diyarbakır İl Tarım ve Orman Müdürlüğü, Dicle Üniversitesi Veteriner Fakültesi ve GAPUTAEM iş birliğiyle düzenlenen sempozyum yoğun katılımla tamamlandı.',
+    content:
+      'Diyarbakır İli Damızlık Manda Yetiştiricileri Birliği, Diyarbakır İl Tarım ve Orman Müdürlüğü, Dicle Üniversitesi Veteriner Fakültesi ve GAPUTAEM iş birliğiyle düzenlenen 2. Diyarbakır Manda Yetiştiriciliği Sempozyumu, 15 Nisan 2026 tarihinde GAP Uluslararası Tarımsal Araştırma ve Eğitim Merkezi Toplantı Salonu’nda (GAPUTAEM) yoğun bir katılımla gerçekleştirildi.\n\nSempozyum Başkanı ve Birlik Başkanımız Recep BİRTANE, İl Tarım ve Orman Müdürü Adil ALAN ile Dicle Üniversitesi Veteriner Fakültesi Dekanı Prof. Dr. Sadık YAYLA’nın açılış konuşmalarıyla başlayan etkinlikte; mandalarda suni tohumlama, gebelik ve doğum yönetimi, enfeksiyöz hastalıklar, güncel desteklemeler ve Halk Elinde Anadolu Mandası Islahı Projesi ele alındı.',
+    category: 'Haber',
+    imageUrl: 'https://diyarbakirmandabirligi.com.tr/wp-content/uploads/2026/06/sempozyum-3.webp',
+    videoUrl: '',
+    externalLink: 'https://diyarbakirmandabirligi.com.tr/manda-yetistiriciligi-sempozyumu/',
+    featured: false,
+    status: 'published',
+    publishedAt: '2026-06-22T11:58:03+03:00',
+    authorEmail: 'diyarbakirmanda.21@gmail.com',
+    targetProvince: 'Diyarbakır',
+  },
+  {
+    id: 'diyarbakir-news-2',
+    title: '2026 Yılı Halk Elinde Manda Islahı Projesi Veri Girişleri ve İşletme Ziyaretleri Hakkında',
+    summary:
+      'Diyarbakır DMYB ve Tarım ve Orman Bakanlığı iş birliğiyle yürütülen Halk Elinde Manda Islahı Projesi kapsamında 2026 yılı saha çalışma takvimi, veri kayıtları ve küpe bildirim esasları paylaşıldı.',
+    content:
+      'Diyarbakır İli Damızlık Manda Yetiştiricileri Birliği ve Tarım ve Orman Bakanlığı iş birliğiyle yürütülmekte olan “Halk Elinde Manda Islahı Projesi” kapsamında 2026 yılı saha çalışma takvimi belirlenmiştir.\n\nProje teknik personeli tarafından gerçekleştirilecek işletme ziyaretlerinde yeni doğan malakların doğum ağırlıkları, büyüme endeksleri ve anaç mandaların günlük/haftalık süt verim ölçümleri dijital sisteme aktarılacak; yeni doğan malakların kulak küpesi bildirimlerinin yasal süresi içinde birliğe iletilmesi desteklemelerden tam yararlanmak için önem taşımaktadır.',
+    category: 'Duyuru',
+    imageUrl: 'https://diyarbakirmandabirligi.com.tr/wp-content/uploads/2026/06/malak-islah.webp',
+    videoUrl: '',
+    externalLink:
+      'https://diyarbakirmandabirligi.com.tr/%f0%9f%93%a2-2026-yili-halk-elinde-manda-islahi-projesi-veri-girisleri-ve-isletme-ziyaretleri-hakkinda/',
+    featured: false,
+    status: 'published',
+    publishedAt: '2026-06-22T14:49:22+03:00',
+    authorEmail: 'diyarbakirmanda.21@gmail.com',
+    targetProvince: 'Diyarbakır',
+  },
+  {
+    id: 'diyarbakir-news-3',
+    title: 'Suni Tohumlama ve Genetik İlerleme Projesi',
+    summary:
+      'Yüksek süt verimine sahip Anadolu Mandası ırkı boğaların spermaları ile suni tohumlama yaygınlaştırılarak akrabalı yetiştirmenin önüne geçilmesi ve sürü verimliliğinin artırılması hedefleniyor.',
+    content:
+      'Yüksek süt verimine sahip Anadolu Mandası ırkı boğaların spermaları ile suni tohumlama yaygınlaştırılır. Proje ile akrabalı yetiştirmenin önüne geçilmesi ve sürü verimliliğinin %25 oranında artırılması hedeflenmektedir.',
+    category: 'Haber',
+    imageUrl: 'https://diyarbakirmandabirligi.com.tr/wp-content/uploads/2026/06/malaklar.webp',
+    videoUrl: '',
+    externalLink: 'https://diyarbakirmandabirligi.com.tr/suni-tohumlama-ve-genetik-ilerleme/',
+    featured: false,
+    status: 'published',
+    publishedAt: '2026-06-22T14:46:40+03:00',
+    authorEmail: 'diyarbakirmanda.21@gmail.com',
+    targetProvince: 'Diyarbakır',
+  },
+  {
+    id: 'diyarbakir-news-4',
+    title: 'Bilimsel Islah ve Dijital Veri Kayıt Sistemi Projesi',
+    summary:
+      'Birliğe bağlı işletmelerde günlük/haftalık süt ölçümleri ile malak doğum ağırlıkları ve büyüme endeksleri dijital veri tabanına kaydedilerek yüksek verimli damızlık hatlar belirleniyor.',
+    content:
+      'Geleneksel gözleme dayalı damızlık seçimi yerine, birliğe bağlı işletmelerde günlük ve haftalık süt ölçümleri yapılır. Malakların doğum ağırlıkları ve büyüme endeksleri dijital veri tabanına kaydedilerek yüksek verimli soy hatları (damızlıklar) belirlenir.',
+    category: 'Haber',
+    imageUrl: 'https://diyarbakirmandabirligi.com.tr/wp-content/uploads/2026/06/malak-islah.webp',
+    videoUrl: '',
+    externalLink:
+      'https://diyarbakirmandabirligi.com.tr/bilimsel-islah-ve-dijital-veri-kayit-sistemi-projesi/',
+    featured: false,
+    status: 'published',
+    publishedAt: '2026-06-22T14:38:45+03:00',
+    authorEmail: 'diyarbakirmanda.21@gmail.com',
+    targetProvince: 'Diyarbakır',
+  },
   {
     id: 'sivas-news-1',
     title: 'Islah Çalışmaları Süt ve Canlı Ağırlıkta Önemli Artış Sağladı',
