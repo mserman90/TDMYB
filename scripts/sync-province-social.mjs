@@ -72,7 +72,7 @@ function parseProvinceSocialAccounts() {
   if (!fs.existsSync(PROFILES_PATH)) return [];
   const src = fs.readFileSync(PROFILES_PATH, 'utf8');
   const results = [];
-  // Match top-level keys inside DEFAULT_PROVINCE_PROFILES: { sivas: { ... }, tokat: { ... } }
+  // Match top-level keys inside DEFAULT_PROVINCE_PROFILES: { diyarbakir: { ... }, sivas: { ... }, tokat: { ... } }
   const blockRegex = /^\s{2}([a-z0-9-]+):\s*\{([\s\S]*?)^\s{2}\},/gm;
   let match;
   while ((match = blockRegex.exec(src)) !== null) {
@@ -80,15 +80,59 @@ function parseProvinceSocialAccounts() {
     const body = match[2];
     const fbMatch = body.match(/facebookUrl:\s*['"]([^'"]+)['"]/);
     const igMatch = body.match(/instagramUrl:\s*['"]([^'"]+)['"]/);
-    if (fbMatch || igMatch) {
+    const webMatch = body.match(/websiteUrl:\s*['"]([^'"]+)['"]/);
+    if (fbMatch || igMatch || webMatch) {
       results.push({
         slug,
         facebookUrl: fbMatch ? fbMatch[1] : undefined,
         instagramUrl: igMatch ? igMatch[1] : undefined,
+        websiteUrl: webMatch ? webMatch[1] : undefined,
       });
     }
   }
   return results;
+}
+
+function decodeHtmlEntities(input) {
+  return String(input || '')
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => {
+      try {
+        return String.fromCodePoint(parseInt(hex, 16));
+      } catch {
+        return '';
+      }
+    })
+    .replace(/&#(\d+);/g, (_, dec) => {
+      try {
+        return String.fromCodePoint(parseInt(dec, 10));
+      } catch {
+        return '';
+      }
+    })
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#039;|&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&ndash;/gi, '–')
+    .replace(/&mdash;/gi, '—')
+    .replace(/&lsquo;/gi, '‘')
+    .replace(/&rsquo;/gi, '’')
+    .replace(/&ldquo;/gi, '“')
+    .replace(/&rdquo;/gi, '”');
+}
+
+function htmlToPlainText(html) {
+  return decodeHtmlEntities(
+    String(html || '')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(?:p|div|li|h[1-6])>/gi, '\n')
+      .replace(/<[^>]+>/g, ' ')
+  )
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
 function readExistingFeed() {
@@ -263,7 +307,20 @@ async function scrapeInstagramProfile(context, slug, igUrl) {
   const items = [];
   try {
     await page.goto(igUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await page.waitForTimeout(3000);
+    await page.waitForTimeout(3500);
+
+    // Try dismissing cookie/login overlays if present
+    for (const label of ['Allow all cookies', 'Tüm çerezlere izin ver', 'Close', 'Kapat']) {
+      try {
+        const btn = page.getByRole('button', { name: label }).first();
+        if (await btn.isVisible({ timeout: 600 })) {
+          await btn.click({ timeout: 1000 });
+          await page.waitForTimeout(600);
+        }
+      } catch {
+        // ignore
+      }
+    }
 
     const rawPosts = await page.evaluate(() => {
       const links = Array.from(document.querySelectorAll('a[href*="/p/"], a[href*="/reel/"]'));
@@ -276,6 +333,8 @@ async function scrapeInstagramProfile(context, slug, igUrl) {
         };
       });
     });
+
+    console.log(`[${slug}] Instagram tarama: ${rawPosts.length} gönderi bağlantısı (url: ${page.url()})`);
 
     for (const post of rawPosts) {
       if (!post.image) continue;
@@ -300,6 +359,87 @@ async function scrapeInstagramProfile(context, slug, igUrl) {
   } finally {
     await page.close();
   }
+  return items;
+}
+
+async function scrapeWordPressPosts(context, slug, websiteUrl) {
+  const items = [];
+  if (!websiteUrl) return items;
+
+  let origin = '';
+  try {
+    const normalized = /^https?:\/\//i.test(websiteUrl) ? websiteUrl : `https://${websiteUrl}`;
+    origin = new URL(normalized).origin;
+  } catch {
+    return items;
+  }
+
+  const endpoint = `${origin}/wp-json/wp/v2/posts?per_page=8&_embed`;
+  try {
+    const res = await context.request.get(endpoint, {
+      timeout: 15000,
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok()) {
+      console.log(`[${slug}] WordPress REST yanıtı (${endpoint}): HTTP ${res.status()}`);
+      return items;
+    }
+
+    const posts = await res.json();
+    if (!Array.isArray(posts) || posts.length === 0) return items;
+
+    const seenBodyIndex = new Map();
+    for (const post of posts) {
+      const rawTitle = htmlToPlainText(post?.title?.rendered || '')
+        .replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\s]+/u, '')
+        .trim();
+      const fullText = htmlToPlainText(post?.content?.rendered || post?.excerpt?.rendered || '');
+      if (!rawTitle || fullText.length < 20) continue;
+
+      const bodyKey = normalizeTextKey(fullText);
+      const existingIdx = bodyKey ? seenBodyIndex.get(bodyKey) : undefined;
+      if (existingIdx !== undefined) {
+        // Prefer cleaner title if a duplicate draft ended with " 1"
+        if (items[existingIdx].title.startsWith(rawTitle) && rawTitle.length < items[existingIdx].title.length) {
+          items[existingIdx].title = rawTitle;
+          items[existingIdx].link = String(post?.link || items[existingIdx].link);
+        }
+        continue;
+      }
+
+      const featuredUrl =
+        post?._embedded?.['wp:featuredmedia']?.[0]?.source_url ||
+        (String(post?.content?.rendered || '').match(/<img[^>]+src=["'](https?:\/\/[^"']+)["']/i)?.[1] || '');
+      const localImg = featuredUrl ? await downloadMedia(context, featuredUrl, `prov-${slug}-wp`) : '';
+
+      const excerptText = htmlToPlainText(post?.excerpt?.rendered || '') || fullText;
+      const summary = excerptText.replace(/\s+/g, ' ').slice(0, 260);
+      const link = String(post?.link || origin);
+      const date = String(post?.date || '').slice(0, 10) || new Date().toISOString().slice(0, 10);
+      const id = `prov-${slug}-wp-${post?.id || sha1Hex(link).slice(0, 12)}`;
+
+      if (bodyKey) seenBodyIndex.set(bodyKey, items.length);
+      items.push({
+        id,
+        title: rawTitle,
+        summary,
+        fullText,
+        source: `${slug.toLocaleUpperCase('tr-TR')} Birliği (Web Sitesi)`,
+        link,
+        image: localImg || featuredUrl || FALLBACK_IMG,
+        date,
+        targetProvince: slug,
+        featured: true,
+      });
+
+      if (items.length >= MAX_POSTS_PER_PROVINCE) break;
+    }
+
+    console.log(`[${slug}] WordPress REST senkronizasyonu: ${items.length} gönderi.`);
+  } catch (err) {
+    console.warn(`[${slug}] WordPress REST uyarısı:`, err.message);
+  }
+
   return items;
 }
 
@@ -335,6 +475,9 @@ async function run() {
       }
       if (acc.instagramUrl) {
         fresh.push(...(await scrapeInstagramProfile(context, acc.slug, acc.instagramUrl)));
+      }
+      if (acc.websiteUrl) {
+        fresh.push(...(await scrapeWordPressPosts(context, acc.slug, acc.websiteUrl)));
       }
 
       const prevList = Array.isArray(nextProvinces[acc.slug]) ? nextProvinces[acc.slug] : [];
