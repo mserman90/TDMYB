@@ -22,7 +22,7 @@ export const DEFAULT_PROVINCE_PROFILES: Record<string, ProvincePageOverride> = {
     address: 'Şeyh Şamil Mah. 500/1 Sk. Azel Plaza No: 6/3 İçkapı No: 48 Bağlar/Diyarbakır',
     contact: '0533 035 16 48 - 0535 543 74 90 - 0530 244 95 73',
     kepAddress: 'diyarbakirili@hs06.kep.tr',
-    websiteUrl: 'diyarbakirmandabirligi.com.tr',
+    websiteUrl: 'https://diyarbakirmandabirligi.com.tr/',
     boardMembers: [
       { name: 'Recep BİRTANE', role: 'Birlik Başkanı' },
       { name: 'Mehmet Şerif AKBURAK', role: 'Başkan Yardımcısı' },

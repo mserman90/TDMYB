@@ -535,7 +535,7 @@ export function AdminProvinceTab({
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-gray-700 mb-1">Web Sitesi</label>
+              <label className="block text-xs font-bold text-gray-700 mb-1">Derneğin Özel Web Sitesi</label>
               <input
                 type="text"
                 value={memberForm.website || ''}
