@@ -1,7 +1,19 @@
 {
-  "updatedAt": "2026-12-23T13:10:16.906Z",
+  "updatedAt": "2026-12-23T22:37:24.016Z",
   "provinces": {
     "sivas": [
+      {
+        "id": "prov-sivas-fb-34c93dcf4765",
+        "title": "Sivas Ili Damizlik Manda Yetiştiricileri Birliği",
+        "summary": "Sivas Ili Damizlik Manda Yetiştiricileri Birliği\n30 October, gönderiyi gör\n30 October 2026 Friday, 11:02\n30 October\n \n·\n0:00 / 0:15\nSivas Ili Damizlik Manda Yetiştiricileri Birliği, TC Sonat Cetin ile birlikte.\n30 October 2026 Friday, 10:27\n30 October\n \n·\nTüm ",
+        "fullText": "Sivas Ili Damizlik Manda Yetiştiricileri Birliği\n30 October, gönderiyi gör\n30 October 2026 Friday, 11:02\n30 October\n \n·\n0:00 / 0:15\nSivas Ili Damizlik Manda Yetiştiricileri Birliği, TC Sonat Cetin ile birlikte.\n30 October 2026 Friday, 10:27\n30 October\n \n·\nTüm ifadeler:\n1\nBeğen\nYorum Yap",
+        "source": "SİVAS Birliği (Facebook)",
+        "link": "https://www.facebook.com/SivasIliDamizlikMandaYetistiricileriBirligi/posts/pfbid0DAQaqwDV52ugafKWtHvyDstiw9ztTf1LSAYFm12b7JSDn8CkREdpAACP796ZaPvGl",
+        "image": "./fb-media/prov-sivas-fb-af6b73cc79e1.jpg",
+        "date": "2026-12-23",
+        "targetProvince": "sivas",
+        "featured": true
+      },
       {
         "id": "prov-sivas-fb-222e06554595",
         "title": "Sivas Ili Damizlik Manda Yetiştiricileri Birliği",
@@ -46,18 +58,6 @@
         "source": "SİVAS Birliği (Instagram)",
         "link": "https://www.instagram.com/sivasmanda/p/DbssSouNve2/",
         "image": "./fb-media/prov-sivas-ig-b7b778ae902f.jpg",
-        "date": "2026-12-21",
-        "targetProvince": "sivas",
-        "featured": true
-      },
-      {
-        "id": "prov-sivas-ig-a9adec1737d5",
-        "title": "Photo by Sivasmanda BUFFALO on June 12, 2026.",
-        "summary": "Photo by Sivasmanda BUFFALO on June 12, 2026.",
-        "fullText": "Photo by Sivasmanda BUFFALO on June 12, 2026.",
-        "source": "SİVAS Birliği (Instagram)",
-        "link": "https://www.instagram.com/sivasmanda/p/DZfFmDbNBYO/",
-        "image": "./fb-media/prov-sivas-ig-ffa1c23b8118.jpg",
         "date": "2026-12-21",
         "targetProvince": "sivas",
         "featured": true
